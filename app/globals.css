@@ -1,0 +1,224 @@
+@import "tailwindcss";
+
+@theme {
+  /* Skool palette */
+  --color-ink: #222222;
+  --color-ink-2: #262626;
+  --color-surface: #2b2b2b;
+  --color-surface-2: #2b2b2b;
+  --color-surface-3: #333333;
+  --color-line: #3a3a3a;
+  --color-fg: #e4e4e4;
+  --color-mut: #a0a0a0;
+  --color-dim: #8b8b8b;
+  --color-accent: #f5d97b;
+  --color-link: #7fa9e8;
+  --color-ok: #2ecc71;
+  --color-danger: #e5484d;
+
+  /* Legacy tokens still used by support/auth utility pages */
+  --color-off-white: #f8f9f4;
+  --color-pistachio: #93c572;
+  --color-mustard: #e1ad01;
+  --color-blue-slate: #2f4f7d;
+  --color-slate-text: #111318;
+
+  --font-sans: var(--font-roboto);
+  --font-heading: var(--font-roboto);
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-ink);
+  color: var(--color-fg);
+  font-family: var(--font-roboto), Roboto, Helvetica, Arial, sans-serif;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+
+::selection {
+  background: rgba(245, 217, 123, 0.3);
+  color: #fff;
+}
+
+/* Thin dark scrollbars, like Skool */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #3a3a3a transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background: #3a3a3a;
+  border-radius: 999px;
+}
+
+/* ---------- Skool primitives ---------- */
+.sk-card {
+  background: var(--color-surface-2);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 12px;
+}
+
+.sk-card-flat {
+  background: var(--color-surface);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+}
+
+.sk-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 8px;
+  border: 1px solid var(--color-line);
+  background: transparent;
+  color: var(--color-fg);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+.sk-btn:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.sk-btn-accent {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: #191919;
+}
+.sk-btn-accent:hover {
+  background: #f7e3a1;
+}
+
+.sk-btn-primary {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #191919;
+}
+.sk-btn-primary:hover {
+  background: #e9e9e9;
+}
+
+.sk-input {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  color: var(--color-fg);
+  font-size: 16px;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+.sk-input::placeholder {
+  color: var(--color-dim);
+}
+.sk-input:focus {
+  border-color: #6b6b6b;
+}
+
+.sk-overline {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-dim);
+}
+
+.sk-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 56px;
+  padding: 0 4px;
+  font-size: 17px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.55);
+  white-space: nowrap;
+  transition: color 0.15s ease;
+}
+.sk-tab:hover {
+  color: rgba(255, 255, 255, 0.85);
+}
+.sk-tab[data-active="true"] {
+  color: #ffffff;
+  font-weight: 600;
+}
+.sk-tab[data-active="true"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: #ffffff;
+  border-radius: 3px 3px 0 0;
+}
+
+.sk-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: var(--color-surface-2);
+  color: var(--color-mut);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.sk-pill:hover {
+  background: var(--color-surface-3);
+  color: var(--color-fg);
+}
+.sk-pill[data-active="true"] {
+  background: #ffffff;
+  color: #191919;
+}
+
+.sk-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.sk-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.sk-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}

@@ -1,0 +1,338 @@
+import { createClient } from "@/utils/supabase/server";
+import type {
+  CommunityCategory,
+  CommunitySummary,
+  CourseRow,
+  EventRow,
+  MemberRow,
+  PostRow,
+  PublicProfile,
+} from "./format";
+
+const COMMUNITY_COLUMNS = [
+  "id",
+  "slug",
+  "name",
+  "description",
+  "avatar_url",
+  "cover_url",
+  "category",
+  "language",
+  "member_count",
+  "pricing_type",
+  "price_amount",
+  "price_currency",
+  "billing_interval",
+  "is_published",
+  "creator_id",
+  "created_at",
+  "settings",
+  "rating_avg",
+  "rating_count",
+].join(",");
+
+const PUBLIC_PROFILE_COLUMNS = [
+  "id",
+  "username",
+  "full_name",
+  "display_name",
+  "avatar_url",
+  "bio",
+  "role",
+  "xp_total",
+  "country",
+  "city",
+].join(",");
+
+export async function getPublishedCommunities(options?: { category?: string; q?: string }) {
+  const supabase = await createClient();
+  let query = supabase
+    .from("communities")
+    .select(COMMUNITY_COLUMNS)
+    .eq("is_published", true)
+    .eq("is_deleted", false)
+    .order("created_at", { ascending: false });
+
+  if (options?.category && options.category !== "all") {
+    query = query.eq("category", options.category);
+  }
+  if (options?.q) {
+    query = query.ilike("name", `%${options.q}%`);
+  }
+
+  const { data, error } = await query;
+  return {
+    communities: (data ?? []) as unknown as CommunitySummary[],
+    error: error?.message ?? null,
+  };
+}
+
+export async function getCommunityBySlug(slug: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("communities")
+    .select(COMMUNITY_COLUMNS)
+    .eq("slug", slug)
+    .eq("is_published", true)
+    .eq("is_deleted", false)
+    .maybeSingle();
+
+  return {
+    community: (data ?? null) as CommunitySummary | null,
+    error: error?.message ?? null,
+  };
+}
+
+export async function getPublicProfile(id: string) {
+  if (!id) return null;
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("public_profiles")
+    .select(PUBLIC_PROFILE_COLUMNS)
+    .eq("id", id)
+    .maybeSingle();
+
+  return (data ?? null) as PublicProfile | null;
+}
+
+export async function getPublicProfiles(ids: string[]) {
+  if (!ids.length) return [] as PublicProfile[];
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("public_profiles")
+    .select(PUBLIC_PROFILE_COLUMNS)
+    .in("id", ids);
+
+  return (data ?? []) as unknown as PublicProfile[];
+}
+
+export async function getViewer() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  return { supabase, user };
+}
+
+export async function isCommunityMember(communityId: string, userId: string) {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("memberships")
+    .select("id")
+    .eq("community_id", communityId)
+    .eq("member_id", userId)
+    .eq("status", "active")
+    .maybeSingle();
+
+  return Boolean(data);
+}
+
+export async function getViewerCommunities(userId: string) {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("memberships")
+    .select(`community_id, communities (${COMMUNITY_COLUMNS})`)
+    .eq("member_id", userId)
+    .eq("status", "active");
+
+  const rows = (data ?? []) as unknown as Array<{ communities: CommunitySummary | CommunitySummary[] | null }>;
+  return rows
+    .flatMap((row) => (Array.isArray(row.communities) ? row.communities : row.communities ? [row.communities] : []))
+    .filter(Boolean);
+}
+
+export async function getCommunityCategories(communityId: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("community_categories")
+    .select("id, community_id, name, emoji, position")
+    .eq("community_id", communityId)
+    .order("position", { ascending: true });
+
+  if (error || !data) return [] as CommunityCategory[];
+  return data as unknown as CommunityCategory[];
+}
+
+export async function getCommunityPosts(communityId: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("posts")
+    .select(
+      "id, community_id, author_id, content, title, image_urls, type, is_pinned, likes_count, comments_count, created_at, category_id, video_url, poll, attachments"
+    )
+    .eq("community_id", communityId)
+    .eq("is_deleted", false)
+    .eq("status", "published")
+    .order("is_pinned", { ascending: false })
+    .order("created_at", { ascending: false })
+    .limit(30);
+
+  if (error || !data) return [] as PostRow[];
+
+  const posts = data as unknown as PostRow[];
+  const authorIds = Array.from(new Set(posts.map((post) => post.author_id)));
+
+  const { data: commentRows } = await supabase
+    .from("comments")
+    .select("post_id, author_id, created_at")
+    .in(
+      "post_id",
+      posts.map((post) => post.id)
+    )
+    .eq("is_deleted", false)
+    .order("created_at", { ascending: false })
+    .limit(200);
+
+  const commentsByPost = new Map<string, { authorIds: string[]; lastAt: string }>();
+  for (const comment of ((commentRows ?? []) as unknown as Array<{
+    post_id: string;
+    author_id: string;
+    created_at: string;
+  }>)) {
+    const entry = commentsByPost.get(comment.post_id);
+    if (!entry) {
+      commentsByPost.set(comment.post_id, { authorIds: [comment.author_id], lastAt: comment.created_at });
+      continue;
+    }
+    if (!entry.authorIds.includes(comment.author_id) && entry.authorIds.length < 5) {
+      entry.authorIds.push(comment.author_id);
+    }
+  }
+
+  const commenterIds = Array.from(
+    new Set(Array.from(commentsByPost.values()).flatMap((entry) => entry.authorIds))
+  );
+
+  const [profiles, commenterProfiles] = await Promise.all([
+    getPublicProfiles(authorIds),
+    commenterIds.length > 0 ? getPublicProfiles(commenterIds) : Promise.resolve([] as PublicProfile[]),
+  ]);
+
+  const byId = new Map(profiles.map((profile) => [profile.id, profile]));
+  const commentersById = new Map<string, PublicProfile>();
+  for (const profile of commenterProfiles) commentersById.set(profile.id, profile);
+  for (const profile of profiles) if (!commentersById.has(profile.id)) commentersById.set(profile.id, profile);
+
+  const categories = await getCommunityCategories(communityId);
+  const categoryById = new Map(categories.map((category) => [category.id, category]));
+
+  const pollPostIds = posts.filter((post) => post.poll).map((post) => post.id);
+  const pollCounts = new Map<string, Record<string, number>>();
+  const myVotes = new Map<string, string>();
+
+  const { data: authData } = await supabase.auth.getUser();
+  const viewerId = authData.user?.id ?? null;
+
+  if (pollPostIds.length > 0) {
+    const { data: voteRows } = await supabase
+      .from("poll_votes")
+      .select("post_id, option_id, user_id")
+      .in("post_id", pollPostIds);
+
+    for (const vote of ((voteRows ?? []) as unknown as Array<{
+      post_id: string;
+      option_id: string;
+      user_id: string;
+    }>)) {
+      const bucket = pollCounts.get(vote.post_id) ?? {};
+      bucket[vote.option_id] = (bucket[vote.option_id] ?? 0) + 1;
+      pollCounts.set(vote.post_id, bucket);
+      if (viewerId && vote.user_id === viewerId) myVotes.set(vote.post_id, vote.option_id);
+    }
+  }
+
+  const readIds = new Set<string>();
+  if (viewerId && posts.length > 0) {
+    const { data: readRows } = await supabase
+      .from("post_reads")
+      .select("post_id")
+      .eq("user_id", viewerId)
+      .in(
+        "post_id",
+        posts.map((post) => post.id)
+      );
+    for (const row of ((readRows ?? []) as unknown as Array<{ post_id: string }>)) readIds.add(row.post_id);
+  }
+
+  return posts.map((post) => {
+    const commentInfo = commentsByPost.get(post.id);
+    return {
+      ...post,
+      author: byId.get(post.author_id) ?? null,
+      category: post.category_id ? categoryById.get(post.category_id) ?? null : null,
+      pollCounts: pollCounts.get(post.id) ?? {},
+      myVote: myVotes.get(post.id) ?? null,
+      unread: viewerId ? post.author_id !== viewerId && !readIds.has(post.id) : false,
+      commenters: (commentInfo?.authorIds ?? [])
+        .map((id) => commentersById.get(id))
+        .filter(Boolean) as PublicProfile[],
+      last_comment_at: commentInfo?.lastAt ?? null,
+    };
+  });
+}
+
+export async function getCommunityCourses(communityId: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("courses")
+    .select("id, title, description, thumbnail_url, status")
+    .eq("community_id", communityId)
+    .eq("is_deleted", false)
+    .order("created_at", { ascending: true });
+
+  if (error) return [] as CourseRow[];
+  return (data ?? []) as unknown as CourseRow[];
+}
+
+export async function getCommunityEvents(communityId: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("events")
+    .select("id, title, description, starts_at, ends_at, type, join_url, rsvp_count, cover_url")
+    .eq("community_id", communityId)
+    .eq("is_deleted", false)
+    .order("starts_at", { ascending: true });
+
+  if (error) return [] as EventRow[];
+  return (data ?? []) as unknown as EventRow[];
+}
+
+export async function getCommunityMembers(communityId: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("public_memberships")
+    .select("member_id, joined_at")
+    .eq("community_id", communityId)
+    .eq("status", "active")
+    .order("joined_at", { ascending: false })
+    .limit(30);
+
+  if (error || !data) return [] as MemberRow[];
+
+  const rows = data as unknown as MemberRow[];
+  const profiles = await getPublicProfiles(rows.map((row) => row.member_id));
+  const byId = new Map(profiles.map((profile) => [profile.id, profile]));
+
+  return rows.map((row) => ({ ...row, profile: byId.get(row.member_id) ?? null }));
+}
+
+export async function getCommunityLeaderboard(communityId: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("xp_events")
+    .select("member_id, xp_earned")
+    .eq("community_id", communityId);
+
+  if (error || !data) return [] as Array<{ member: PublicProfile; points: number }>;
+
+  const totals = new Map<string, number>();
+  for (const row of data as unknown as Array<{ member_id: string; xp_earned: number }>) {
+    totals.set(row.member_id, (totals.get(row.member_id) ?? 0) + (row.xp_earned ?? 0));
+  }
+
+  const profiles = await getPublicProfiles(Array.from(totals.keys()));
+  return profiles
+    .map((profile) => ({ member: profile, points: totals.get(profile.id) ?? 0 }))
+    .sort((a, b) => b.points - a.points)
+    .slice(0, 10);
+}

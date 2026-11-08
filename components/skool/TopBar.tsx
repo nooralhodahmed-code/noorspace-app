@@ -1,0 +1,353 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import {
+  Bell,
+  ChevronsUpDown,
+  Compass,
+  House,
+  MessageSquare,
+  Plus,
+  Search,
+  Settings,
+} from "lucide-react";
+import Logo from "./Logo";
+import NotificationsPopup from "./NotificationsPopup";
+import ChatPopup from "./ChatPopup";
+import { createClient } from "@/utils/supabase/client";
+import { TABS, type TabKey } from "@/lib/format";
+
+export type NavGroup = {
+  slug: string;
+  name: string;
+  avatar_url: string | null;
+};
+
+type Props = {
+  group?: NavGroup | null;
+  groups?: NavGroup[];
+  activeTab?: TabKey;
+  isLoggedIn?: boolean;
+  viewer?: { name: string; avatar_url: string | null; username?: string | null } | null;
+  variant?: "app" | "marketing";
+  searchPlaceholder?: string;
+};
+
+function GroupMark({ group, size = 40, radius = 10 }: { group?: NavGroup | null; size?: number; radius?: number }) {
+  return (
+    <span
+      className="flex shrink-0 items-center justify-center overflow-hidden bg-surface-3 text-[15px] font-medium text-white"
+      style={{ width: size, height: size, borderRadius: radius }}
+    >
+      {group?.avatar_url ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={group.avatar_url} alt="" className="h-full w-full object-cover" />
+      ) : (
+        (group?.name ?? "N").charAt(0)
+      )}
+    </span>
+  );
+}
+
+export default function TopBar({
+  group,
+  groups = [],
+  activeTab = "community",
+  isLoggedIn = false,
+  viewer,
+  variant = "app",
+  searchPlaceholder,
+}: Props) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [menuQuery, setMenuQuery] = useState("");
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
+  const [unread, setUnread] = useState(0);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const bellRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const onClick = (event: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) setMenuOpen(false);
+      if (bellRef.current && !bellRef.current.contains(event.target as Node)) setNotifOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        setNotifOpen(false);
+        setChatOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isLoggedIn) return;
+
+    const supabase = createClient();
+    let cancelled = false;
+
+    const load = async () => {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user || cancelled) return;
+
+      const { count } = await supabase
+        .from("notifications")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", user.id)
+        .eq("is_read", false);
+
+      if (!cancelled) setUnread(count ?? 0);
+    };
+
+    void load();
+
+    const channel = supabase
+      .channel("topbar-notifications")
+      .on("postgres_changes", { event: "*", schema: "public", table: "notifications" }, () => {
+        void load();
+      })
+      .subscribe();
+
+    return () => {
+      cancelled = true;
+      void supabase.removeChannel(channel);
+    };
+  }, [isLoggedIn]);
+
+  const searchAction = group ? `/${group.slug}/-/search` : "/discovery";
+  const placeholder = searchPlaceholder ?? (group ? "Search" : "Search for anything");
+  const filteredGroups = groups.filter((item) => item.name.toLowerCase().includes(menuQuery.trim().toLowerCase()));
+
+  return (
+    <>
+      <header className="sticky top-0 z-50 bg-ink">
+        <div className="mx-auto flex h-16 w-full max-w-[1085px] items-center gap-1 px-3">
+          <div className="relative flex items-center">
+            {variant === "marketing" ? (
+              <div className="flex h-16 items-center px-1">
+                <Logo />
+              </div>
+            ) : group ? (
+              <Link
+                href={`/${group.slug}`}
+                className="flex h-12 max-w-[260px] items-center gap-2 rounded-[10px] pl-1 pr-2 transition-colors hover:bg-white/[0.06]"
+              >
+                <GroupMark group={group} />
+                <span className="hidden truncate text-[18px] font-medium leading-[22px] text-fg sm:block">
+                  {group.name}
+                </span>
+              </Link>
+            ) : (
+              <div className="flex h-16 items-center px-1">
+                <Logo />
+              </div>
+            )}
+
+            {variant === "app" && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setMenuOpen((value) => !value)}
+                  aria-label="Open menu"
+                  aria-expanded={menuOpen}
+                  className="flex h-12 w-12 items-center justify-center rounded-full text-fg/80 transition-colors hover:bg-white/[0.06] hover:text-fg"
+                >
+                  <ChevronsUpDown size={19} />
+                </button>
+
+                {menuOpen && (
+                  <div
+                    ref={menuRef}
+                    className="absolute left-0 top-full z-[75] w-[336px] rounded-[8px] border border-white/[0.06] bg-surface p-2 shadow-[0_18px_50px_rgba(0,0,0,0.55)]"
+                  >
+                    <div className="flex h-10 items-center gap-2 rounded-md bg-[#3a3a3a] px-3">
+                      <Search size={16} className="shrink-0 text-mut" />
+                      <input
+                        value={menuQuery}
+                        onChange={(event) => setMenuQuery(event.target.value)}
+                        placeholder="Search"
+                        className="h-full min-w-0 flex-1 bg-transparent text-[14px] text-fg outline-none placeholder:text-mut"
+                      />
+                      <Link href="/settings" aria-label="Settings" className="text-mut hover:text-fg">
+                        <Settings size={16} />
+                      </Link>
+                    </div>
+
+                    <div className="mt-2">
+                      <Link
+                        href="/-/feed"
+                        onClick={() => setMenuOpen(false)}
+                        className="flex h-[52px] items-center gap-3 rounded-md px-3 text-[15px] font-medium text-fg hover:bg-white/[0.06]"
+                      >
+                        <House size={20} className="text-mut" />
+                        Global feed
+                      </Link>
+                      <Link
+                        href="/discovery"
+                        onClick={() => setMenuOpen(false)}
+                        className="flex h-[52px] items-center gap-3 rounded-md px-3 text-[15px] font-medium text-fg hover:bg-white/[0.06]"
+                      >
+                        <Compass size={20} className="text-mut" />
+                        Discover communities
+                      </Link>
+                      <Link
+                        href="/signup/create"
+                        onClick={() => setMenuOpen(false)}
+                        className="flex h-[52px] items-center gap-3 rounded-md px-3 text-[15px] font-medium text-fg hover:bg-white/[0.06]"
+                      >
+                        <Plus size={20} className="text-mut" />
+                        Create a community
+                      </Link>
+                    </div>
+
+                    {filteredGroups.length > 0 && (
+                      <div className="mt-1 border-t border-white/[0.08] pt-1">
+                        {filteredGroups.map((item) => (
+                          <Link
+                            key={item.slug}
+                            href={`/${item.slug}`}
+                            onClick={() => setMenuOpen(false)}
+                            className="flex h-[52px] items-center gap-3 rounded-md px-3 text-[15px] font-medium text-fg hover:bg-white/[0.06]"
+                          >
+                            <GroupMark group={item} size={32} radius={6} />
+                            <span className="truncate">{item.name}</span>
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+
+          {variant === "app" && group && (
+            <form action={searchAction} className="mx-auto hidden min-w-0 flex-1 justify-center px-2 md:flex">
+              <div className="relative flex h-12 w-full max-w-[625px] items-center">
+                <Search size={18} className="pointer-events-none absolute left-4 text-mut" />
+                <input
+                  name="q"
+                  placeholder={placeholder}
+                  className="h-12 w-full rounded-[10px] bg-[#444444] pl-10 pr-3 text-[16px] text-fg outline-none placeholder:text-mut"
+                />
+              </div>
+            </form>
+          )}
+
+          <div className="ml-auto flex items-center">
+            {variant === "app" ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setChatOpen((value) => !value);
+                    setNotifOpen(false);
+                    setMenuOpen(false);
+                  }}
+                  aria-label="Open chats"
+                  className="flex h-12 w-12 items-center justify-center rounded-full text-fg/85 transition-colors hover:bg-white/[0.06] hover:text-fg"
+                >
+                  <MessageSquare size={23} strokeWidth={1.7} />
+                </button>
+
+                <div className="relative" ref={bellRef}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setNotifOpen((value) => !value);
+                      setChatOpen(false);
+                      setMenuOpen(false);
+                    }}
+                    aria-label="Notifications"
+                    className="relative flex h-12 w-12 items-center justify-center rounded-full text-fg/85 transition-colors hover:bg-white/[0.06] hover:text-fg"
+                  >
+                    <Bell size={25} strokeWidth={1.6} />
+                    {unread > 0 && (
+                      <span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-danger" />
+                    )}
+                  </button>
+
+                  {notifOpen && (
+                    <NotificationsPopup
+                      onClose={() => setNotifOpen(false)}
+                      communitySlug={group?.slug ?? null}
+                    />
+                  )}
+                </div>
+
+                {isLoggedIn ? (
+                  <Link
+                    href={viewer?.username ? `/@${viewer.username}` : "/settings"}
+                    aria-label="Your profile"
+                    className="ml-1 flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-surface-3 text-[12px] font-medium text-white"
+                  >
+                    {viewer?.avatar_url ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={viewer.avatar_url} alt={viewer.name} className="h-full w-full object-cover" />
+                    ) : (
+                      (viewer?.name ?? "N").charAt(0)
+                    )}
+                  </Link>
+                ) : (
+                  <div className="ml-1 hidden items-center gap-2 sm:flex">
+                    <Link href="/login" className="px-2 text-[15px] font-medium text-fg/80 hover:text-fg">
+                      Log In
+                    </Link>
+                    <Link href="/signup" className="sk-btn sk-btn-accent h-9 px-4 text-[13px]">
+                      Sign Up
+                    </Link>
+                  </div>
+                )}
+              </>
+            ) : (
+              <div className="flex items-center gap-2">
+                <Link href="/login" className="px-2 text-[15px] font-medium text-fg/80 hover:text-fg">
+                  Log In
+                </Link>
+                <Link href="/signup" className="sk-btn sk-btn-accent h-9 px-4 text-[13px]">
+                  Sign Up
+                </Link>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {group && (
+          <div className="border-b border-white/10">
+            <div className="mx-auto w-full max-w-[1085px] px-3">
+              <nav className="flex h-10 items-stretch gap-6 overflow-x-auto">
+                {TABS.map((tab) => {
+                  const active = tab.key === activeTab;
+                  return (
+                    <Link
+                      key={tab.key}
+                      href={`/${group.slug}${tab.href}`}
+                      className={`relative flex items-center whitespace-nowrap text-[15px] transition-colors ${
+                        active
+                          ? "font-medium text-white after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-white"
+                          : "text-[#9b9b9b] hover:text-fg"
+                      }`}
+                    >
+                      {tab.label}
+                    </Link>
+                  );
+                })}
+              </nav>
+            </div>
+          </div>
+        )}
+      </header>
+
+      {chatOpen && <ChatPopup onClose={() => setChatOpen(false)} />}
+    </>
+  );
+}
