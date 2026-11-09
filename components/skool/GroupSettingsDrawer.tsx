@@ -17,6 +17,7 @@ type Community = {
   media_urls?: string[] | null;
   join_mode?: string | null;
   post_min_level?: number | null;
+  allow_member_chat?: boolean | null;
   is_published: boolean;
   creator_id: string;
 };
@@ -91,6 +92,9 @@ export default function GroupSettingsDrawer({
   const [postMinLevel, setPostMinLevel] = useState(community.post_min_level === 2 ? 2 : 0);
   const [postLevelBusy, setPostLevelBusy] = useState(false);
   const [postLevelError, setPostLevelError] = useState("");
+  const [memberChat, setMemberChat] = useState(community.allow_member_chat !== false);
+  const [memberChatBusy, setMemberChatBusy] = useState(false);
+  const [memberChatError, setMemberChatError] = useState("");
   const [published, setPublished] = useState(community.is_published);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
@@ -310,6 +314,22 @@ export default function GroupSettingsDrawer({
       return;
     }
     setPostMinLevel(next);
+  };
+
+  const saveMemberChat = async (next: boolean) => {
+    if (memberChatBusy) return;
+    setMemberChatBusy(true);
+    setMemberChatError("");
+    const { error: updateError } = await supabase
+      .from("communities")
+      .update({ allow_member_chat: next })
+      .eq("id", community.id);
+    setMemberChatBusy(false);
+    if (updateError) {
+      setMemberChatError(updateError.message);
+      return;
+    }
+    setMemberChat(next);
   };
 
   const saveGeneral = async () => {
@@ -793,6 +813,19 @@ export default function GroupSettingsDrawer({
                         </div>
 
                         {postLevelError && <p className="mt-3 text-[12px] text-danger">{postLevelError}</p>}
+                      </div>
+
+                      <div className="mt-5 border-t border-white/[0.07] pt-5">
+                        <div className="flex items-start justify-between gap-4">
+                          <div>
+                            <p className="text-[15px] font-medium text-fg">Member-to-member chat</p>
+                            <p className="mt-1 text-[13px] text-mut">
+                              When off, members cannot message each other. You and your admins can still message anyone.
+                            </p>
+                          </div>
+                          <Toggle on={memberChat} onChange={(value) => void saveMemberChat(value)} />
+                        </div>
+                        {memberChatError && <p className="mt-2 text-[12px] text-danger">{memberChatError}</p>}
                       </div>
 
                       <p className="mt-4 border-t border-white/[0.07] pt-4 text-[13px] text-mut">

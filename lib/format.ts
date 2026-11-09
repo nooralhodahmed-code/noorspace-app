@@ -18,6 +18,7 @@ export type CommunitySummary = {
   created_at: string;
   join_mode?: string | null;
   post_min_level?: number | null;
+  allow_member_chat?: boolean | null;
   settings?: { tags?: unknown } | null;
   rating_avg?: number | null;
   rating_count?: number | null;
@@ -34,6 +35,7 @@ export type PublicProfile = {
   xp_total: number | null;
   country?: string | null;
   city?: string | null;
+  allow_dms?: boolean | null;
 };
 
 export type PostRow = {

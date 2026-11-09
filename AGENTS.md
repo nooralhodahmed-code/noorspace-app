@@ -82,4 +82,13 @@ as a queue on `/-/members` for the owner (notification links to `/-/members?tab=
 `handle_new_user()` copies the `full_name` the person typed at signup into `profiles.full_name`;
 without that every account was nameless and showed up as "Community admin".
 
+## Chat permissions
+- `profiles.allow_dms` (default on) — a member can switch off "Members can message me" in
+  Settings → Chat.
+- `communities.allow_member_chat` (default on) — the creator's switch in Settings → Membership.
+- The community creator and admins are **never blocked**; they can always message a member.
+- Enforced by `can_send_in_conversation(conversation_id)` in the `messages` INSERT policy, so it
+  holds even if the UI is bypassed. The members list greys the Chat button with the reason, and
+  the popup explains a refused message.
+
 <!-- END:noor-space-rules -->

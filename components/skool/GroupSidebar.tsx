@@ -85,6 +85,7 @@ export default async function GroupSidebar({ community, creator, isMember, isLog
                   media_urls: community.media_urls ?? null,
                   join_mode: community.join_mode ?? "auto",
                   post_min_level: community.post_min_level ?? 0,
+                  allow_member_chat: community.allow_member_chat !== false,
                   is_published: community.is_published,
                   creator_id: community.creator_id,
                 }}

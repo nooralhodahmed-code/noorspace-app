@@ -29,6 +29,7 @@ const COMMUNITY_COLUMNS = [
   "creator_id",
   "join_mode",
   "post_min_level",
+  "allow_member_chat",
   "created_at",
   "settings",
   "rating_avg",
@@ -46,6 +47,7 @@ const PUBLIC_PROFILE_COLUMNS = [
   "xp_total",
   "country",
   "city",
+  "allow_dms",
 ].join(",");
 
 export async function getPublishedCommunities(options?: { category?: string; q?: string }) {

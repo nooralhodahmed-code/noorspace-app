@@ -11,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
+import { friendlyDbError } from "@/lib/errors";
 import { displayName, initialsFrom, relativeTime, type PublicProfile } from "@/lib/format";
 
 type ChatMember = PublicProfile & { member_id: string };
@@ -69,6 +70,7 @@ export default function ChatPopup({ onClose, withMemberId = null }: { onClose: (
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -289,6 +291,8 @@ export default function ChatPopup({ onClose, withMemberId = null }: { onClose: (
   };
 
   // Opened from a "Chat" button: jump straight into that member's conversation.
+  // This intentionally runs once the member list has loaded.
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     if (!withMemberId || !viewerId) return;
     const existing = conversations.find((conversation) => conversation.other?.id === withMemberId);
@@ -303,10 +307,12 @@ export default function ChatPopup({ onClose, withMemberId = null }: { onClose: (
     if (member) void startChat(member);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [withMemberId, viewerId, conversations.length, members.length]);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   const send = async () => {
     if (!active || !viewerId || !text.trim()) return;
     setSending(true);
+    setSendError("");
     const content = text.trim();
     const { data, error } = await supabase
       .from("messages")
@@ -315,7 +321,14 @@ export default function ChatPopup({ onClose, withMemberId = null }: { onClose: (
       .single();
 
     setSending(false);
-    if (error || !data) return;
+    if (error || !data) {
+      setSendError(
+        error && /row-level security|permission denied/i.test(error.message)
+          ? `${displayName(active.other)} is not accepting messages right now.`
+          : friendlyDbError(error?.message)
+      );
+      return;
+    }
 
     setMessages((current) => [...current, data as Message]);
     setText("");
@@ -399,6 +412,12 @@ export default function ChatPopup({ onClose, withMemberId = null }: { onClose: (
               </>
             )}
           </div>
+
+          {sendError && (
+            <p className="shrink-0 border-t border-white/[0.06] bg-[#333333] px-4 pt-2 text-[12px] text-danger">
+              {sendError}
+            </p>
+          )}
 
           <div className="flex h-[70px] shrink-0 items-center gap-3 bg-[#333333] px-4">
             <input

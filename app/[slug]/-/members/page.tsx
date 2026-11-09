@@ -20,14 +20,20 @@ export default async function MembersPage({
 }) {
   const { slug } = await params;
   const { tab } = await searchParams;
-  const { community, user } = await getJoinedCommunity(slug);
+  const { community, user, supabase } = await getJoinedCommunity(slug);
   const isOwner = user.id === community.creator_id;
 
-  const [members, creator, requests] = await Promise.all([
+  const [members, creator, requests, viewerMembership] = await Promise.all([
     getCommunityMembers(community.id),
     getPublicProfile(community.creator_id),
     isOwner ? getJoinRequests(community.id) : Promise.resolve([]),
+    supabase.from("memberships").select("role").eq("community_id", community.id).eq("member_id", user.id).maybeSingle(),
   ]);
+
+  // Owner and admins may always message a member; everyone else has to respect both switches.
+  const viewerRole = (viewerMembership.data as { role: string } | null)?.role ?? "member";
+  const viewerIsAdmin = isOwner || viewerRole === "owner" || viewerRole === "admin";
+  const memberChatAllowed = community.allow_member_chat !== false;
 
   const rows: MemberRow[] =
     members.length > 0
@@ -109,7 +115,16 @@ export default async function MembersPage({
                 </div>
 
                 {row.member_id === user.id ? null : (
-                  <ChatMemberButton memberId={row.member_id} />
+                  <ChatMemberButton
+                    memberId={row.member_id}
+                    blockedReason={
+                      !viewerIsAdmin && !memberChatAllowed
+                        ? "Member-to-member chat is turned off in this community"
+                        : !viewerIsAdmin && profile?.allow_dms === false
+                          ? "This member turned off messages"
+                          : null
+                    }
+                  />
                 )}
               </div>
             );

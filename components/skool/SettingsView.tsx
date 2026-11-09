@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
@@ -101,26 +101,25 @@ export default function SettingsView({
     }
   };
 
-  const [prefs, setPrefs] = useState(() => {
-    if (typeof window === "undefined") return { weekly: true, daily: false, events: true, chat: true, sound: true };
-    try {
-      return {
-        weekly: true,
-        daily: false,
-        events: true,
-        chat: true,
-        sound: true,
-        ...JSON.parse(window.localStorage.getItem("ns_notification_prefs") ?? "{}"),
-      };
-    } catch {
-      return { weekly: true, daily: false, events: true, chat: true, sound: true };
-    }
-  });
+  // "Members can message me" is a real account setting (profiles.allow_dms), not a local toggle.
+  const [allowDms, setAllowDms] = useState(true);
+  const [allowDmsSaving, setAllowDmsSaving] = useState(false);
 
-  const updatePref = (key: keyof typeof prefs, value: boolean) => {
-    const next = { ...prefs, [key]: value };
-    setPrefs(next);
-    window.localStorage.setItem("ns_notification_prefs", JSON.stringify(next));
+  useEffect(() => {
+    if (!userId) return;
+    void (async () => {
+      const { data } = await supabase.from("profiles").select("allow_dms").eq("id", userId).maybeSingle();
+      if (data) setAllowDms((data as { allow_dms: boolean | null }).allow_dms !== false);
+    })();
+  }, [userId, supabase]);
+
+  const toggleAllowDms = async (value: boolean) => {
+    if (!userId || allowDmsSaving) return;
+    setAllowDms(value);
+    setAllowDmsSaving(true);
+    const { error } = await supabase.from("profiles").update({ allow_dms: value }).eq("id", userId);
+    setAllowDmsSaving(false);
+    if (error) setAllowDms(!value);
   };
 
   const uploadAvatar = async (file: File) => {
@@ -429,10 +428,10 @@ export default function SettingsView({
                         <p className="text-[14px] font-semibold text-white">Members can message me</p>
                         <p className="text-[12px] text-dim">Allow direct messages from members of your communities.</p>
                       </div>
-                      <Switch on={prefs.chat} onChange={(value) => updatePref("chat", value)} />
+                      <Switch on={allowDms} onChange={(value) => void toggleAllowDms(value)} />
                     </div>
-                    <p className="text-[11px] text-dim">
-                      Direct messaging is UI-only for now; messages are not persisted yet.
+                    <p className="text-[11px] leading-5 text-dim">
+                      Community owners and admins can always message you, even when this is off.
                     </p>
                   </>
                 )}
