@@ -763,7 +763,7 @@ export default function ChatPopup({
               <Pin size={14} className="shrink-0 text-accent" />
               <span className="min-w-0 flex-1 truncate text-fg">
                 <span className="text-dim">
-                  {pinnedMessage.sender_id === viewerId ? displayName(viewerProfile) : otherName}:{" "}
+                  {pinnedMessage.sender_id === viewerId ? "You" : otherName}:{" "}
                 </span>
                 {pinnedPreview(pinnedMessage)}
               </span>
@@ -787,14 +787,15 @@ export default function ChatPopup({
                 {messages.map((message) => {
                   const mine = message.sender_id === viewerId;
                   const author = mine ? viewerProfile : active.other;
-                  const authorName = mine ? displayName(viewerProfile) : otherName;
+                  const authorLabel = mine ? "You" : otherName;
+                  const avatarName = mine ? displayName(viewerProfile) : otherName;
                   const canEditText = mine && !message.audio_url && !message.image_url;
                   const menuOpen = menuFor === message.id;
                   const editing = editingId === message.id;
                   return (
                     <div
                       key={message.id}
-                      className="group relative mt-3 flex gap-3 rounded-[8px] px-1 py-1"
+                      className={`group relative mt-3 flex gap-2 ${mine ? "flex-row-reverse" : ""}`}
                       onTouchStart={() => {
                         longPressRef.current = window.setTimeout(() => setMenuFor(message.id), 550);
                       }}
@@ -811,88 +812,95 @@ export default function ChatPopup({
                         }
                       }}
                     >
-                      <Avatar profile={author} size={32} name={authorName} />
-                      <div className="min-w-0 flex-1 pr-8">
-                        <div className="flex items-baseline gap-2">
-                          <span className="text-[15px] font-medium text-fg">{authorName}</span>
-                          <span className="ml-auto flex items-center gap-1 text-[12px] text-dim">
+                      <Avatar profile={author} size={32} name={avatarName} />
+                      <div
+                        className={`flex min-w-0 max-w-[78%] flex-col ${mine ? "items-end" : "items-start"}`}
+                      >
+                        <div className="flex items-baseline gap-2 px-1">
+                          <span className="text-[13px] font-medium text-[#c9c9c9]">{authorLabel}</span>
+                          <span className="flex items-center gap-1 text-[11px] text-dim">
                             {clock(message.created_at)}
                             {mine &&
                               (message.read_at ? (
-                                <CheckCheck size={15} className="text-[#53bdeb]" aria-label="Read" />
+                                <CheckCheck size={14} className="text-[#53bdeb]" aria-label="Read" />
                               ) : message.delivered_at ? (
-                                <CheckCheck size={15} className="text-mut" aria-label="Delivered" />
+                                <CheckCheck size={14} className="text-mut" aria-label="Delivered" />
                               ) : (
-                                <Check size={15} className="text-mut" aria-label="Sent" />
+                                <Check size={14} className="text-mut" aria-label="Sent" />
                               ))}
                           </span>
                         </div>
-                        {editing ? (
-                          <div className="mt-1">
-                            <textarea
-                              value={editText}
-                              onChange={(event) => setEditText(event.target.value)}
-                              rows={2}
-                              autoFocus
-                              className="w-full resize-none rounded-[6px] border border-line bg-[#2b2b2b] px-2 py-1.5 text-[15px] text-fg outline-none focus:border-white/40"
-                              onKeyDown={(event) => {
-                                if (event.key === "Enter" && !event.shiftKey) {
-                                  event.preventDefault();
-                                  void saveEdit();
-                                }
-                                if (event.key === "Escape") setEditingId(null);
-                              }}
-                            />
-                            <div className="mt-1 flex justify-end gap-3 text-[13px]">
-                              <button
-                                type="button"
-                                onClick={() => setEditingId(null)}
-                                className="text-mut hover:text-fg"
-                              >
-                                Cancel
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => void saveEdit()}
-                                disabled={!editText.trim()}
-                                className="font-semibold text-accent hover:underline disabled:opacity-40"
-                              >
-                                Save
-                              </button>
+
+                        <div
+                          className={`mt-1 max-w-full rounded-[10px] px-3 py-2 ${
+                            mine ? "bg-[#1f5f47]" : "bg-[#333333]"
+                          }`}
+                        >
+                          {editing ? (
+                            <div className="w-[260px] max-w-full">
+                              <textarea
+                                value={editText}
+                                onChange={(event) => setEditText(event.target.value)}
+                                rows={2}
+                                autoFocus
+                                className="w-full resize-none bg-transparent text-[15px] leading-6 text-fg outline-none"
+                                onKeyDown={(event) => {
+                                  if (event.key === "Enter" && !event.shiftKey) {
+                                    event.preventDefault();
+                                    void saveEdit();
+                                  }
+                                  if (event.key === "Escape") setEditingId(null);
+                                }}
+                              />
+                              <div className="mt-1 flex justify-end gap-3 text-[13px]">
+                                <button
+                                  type="button"
+                                  onClick={() => setEditingId(null)}
+                                  className="text-mut hover:text-fg"
+                                >
+                                  Cancel
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => void saveEdit()}
+                                  disabled={!editText.trim()}
+                                  className="font-semibold text-accent hover:underline disabled:opacity-40"
+                                >
+                                  Save
+                                </button>
+                              </div>
                             </div>
-                          </div>
-                        ) : (
-                          <>
-                            {message.audio_url ? (
-                              <audio
-                                controls
-                                preload="metadata"
-                                src={message.audio_url}
-                                className="mt-1 h-9 w-[260px] max-w-full"
-                              />
-                            ) : message.image_url ? (
-                              // eslint-disable-next-line @next/next/no-img-element
-                              <img
-                                src={message.image_url}
-                                alt=""
-                                loading="lazy"
-                                className="mt-1 max-h-[280px] rounded-lg object-cover"
-                              />
-                            ) : (
-                              <p className="mt-0.5 whitespace-pre-wrap text-[15px] leading-6 text-fg">
-                                {message.content}
-                              </p>
-                            )}
-                            {message.pinned_at && (
-                              <p className="mt-1 flex items-center gap-1 text-[11px] text-dim">
-                                <Pin size={11} /> Pinned
-                              </p>
-                            )}
-                          </>
+                          ) : message.audio_url ? (
+                            <audio
+                              controls
+                              preload="metadata"
+                              src={message.audio_url}
+                              className="h-9 w-[240px] max-w-full"
+                            />
+                          ) : message.image_url ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={message.image_url}
+                              alt=""
+                              loading="lazy"
+                              className="max-h-[280px] rounded-lg object-cover"
+                            />
+                          ) : (
+                            <p className="whitespace-pre-wrap text-[15px] leading-6 text-fg">{message.content}</p>
+                          )}
+                        </div>
+
+                        {!editing && message.pinned_at && (
+                          <p className="mt-1 flex items-center gap-1 px-1 text-[11px] text-dim">
+                            <Pin size={11} /> Pinned
+                          </p>
                         )}
                       </div>
 
-                      <div data-message-menu className="absolute right-0 top-0">
+                      <div
+                        data-message-menu
+                        className={`absolute top-0 ${mine ? "left-0" : "right-0"}`}
+                      >
                         <button
                           type="button"
                           aria-label="Message actions"
