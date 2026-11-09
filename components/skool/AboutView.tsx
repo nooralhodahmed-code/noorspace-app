@@ -113,10 +113,10 @@ export default function AboutView({
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={creator.avatar_url} alt="" className="h-full w-full object-cover" />
                   ) : (
-                    initialsFrom(displayName(creator))
+                    initialsFrom(displayName(creator, "Community admin"))
                   )}
                 </span>
-                By {displayName(creator)}
+                By {displayName(creator, "Community admin")}
               </span>
             </div>
 

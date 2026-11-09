@@ -63,7 +63,7 @@ export default async function GroupSidebar({ community, creator, isMember, isLog
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={creator.avatar_url} alt="" className="h-full w-full object-cover" />
               ) : (
-                initialsFrom(displayName(creator))
+                initialsFrom(displayName(creator, "Community admin"))
               )}
             </span>
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-surface-3 text-[11px] font-semibold text-mut ring-2 ring-surface-2">
@@ -84,6 +84,7 @@ export default async function GroupSidebar({ community, creator, isMember, isLog
                   cover_url: community.cover_url,
                   media_urls: community.media_urls ?? null,
                   join_mode: community.join_mode ?? "auto",
+                  post_min_level: community.post_min_level ?? 0,
                   is_published: community.is_published,
                   creator_id: community.creator_id,
                 }}

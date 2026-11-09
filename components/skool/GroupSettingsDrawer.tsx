@@ -16,6 +16,7 @@ type Community = {
   cover_url: string | null;
   media_urls?: string[] | null;
   join_mode?: string | null;
+  post_min_level?: number | null;
   is_published: boolean;
   creator_id: string;
 };
@@ -87,6 +88,9 @@ export default function GroupSettingsDrawer({
   const [joinMode, setJoinMode] = useState(community.join_mode === "approval" ? "approval" : "auto");
   const [joinModeBusy, setJoinModeBusy] = useState(false);
   const [joinModeError, setJoinModeError] = useState("");
+  const [postMinLevel, setPostMinLevel] = useState(community.post_min_level === 2 ? 2 : 0);
+  const [postLevelBusy, setPostLevelBusy] = useState(false);
+  const [postLevelError, setPostLevelError] = useState("");
   const [published, setPublished] = useState(community.is_published);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
@@ -290,6 +294,22 @@ export default function GroupSettingsDrawer({
       return;
     }
     setJoinMode(next);
+  };
+
+  const savePostLevel = async (next: 0 | 2) => {
+    if (next === postMinLevel || postLevelBusy) return;
+    setPostLevelBusy(true);
+    setPostLevelError("");
+    const { error: updateError } = await supabase
+      .from("communities")
+      .update({ post_min_level: next })
+      .eq("id", community.id);
+    setPostLevelBusy(false);
+    if (updateError) {
+      setPostLevelError(updateError.message);
+      return;
+    }
+    setPostMinLevel(next);
   };
 
   const saveGeneral = async () => {
@@ -730,6 +750,50 @@ export default function GroupSettingsDrawer({
                       </div>
 
                       {joinModeError && <p className="mt-3 text-[12px] text-danger">{joinModeError}</p>}
+
+                      <div className="mt-5 border-t border-white/[0.07] pt-5">
+                        <p className="text-[15px] font-medium text-fg">Who can post</p>
+                        <p className="mt-1 text-[13px] text-mut">
+                          Applies to posts and comments. Level 2 is reached with 5 XP.
+                        </p>
+
+                        <div className="mt-3 space-y-2">
+                          {(
+                            [
+                              { value: 0 as const, title: "Everyone", hint: "Any active member can post and comment." },
+                              { value: 2 as const, title: "Level 2 and above", hint: "Members need 5 XP before they can post." },
+                            ]
+                          ).map((option) => {
+                            const active = postMinLevel === option.value;
+                            return (
+                              <button
+                                key={option.value}
+                                type="button"
+                                onClick={() => void savePostLevel(option.value)}
+                                disabled={postLevelBusy}
+                                className={`flex w-full items-start gap-3 rounded-lg border px-3 py-3 text-left transition-colors ${
+                                  active ? "border-accent/60 bg-accent/10" : "border-white/10 hover:border-white/25"
+                                }`}
+                              >
+                                <span
+                                  className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
+                                    active ? "border-accent" : "border-white/30"
+                                  }`}
+                                >
+                                  {active && <span className="h-2 w-2 rounded-full bg-accent" />}
+                                </span>
+                                <span className="min-w-0">
+                                  <span className="block text-[14px] font-medium text-fg">{option.title}</span>
+                                  <span className="block text-[12px] text-dim">{option.hint}</span>
+                                </span>
+                                {postLevelBusy && active && <Loader2 size={14} className="ml-auto animate-spin text-dim" />}
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        {postLevelError && <p className="mt-3 text-[12px] text-danger">{postLevelError}</p>}
+                      </div>
 
                       <p className="mt-4 border-t border-white/[0.07] pt-4 text-[13px] text-mut">
                         Members join from the public page; paid plans are configured under Plans.

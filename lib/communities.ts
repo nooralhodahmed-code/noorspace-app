@@ -28,6 +28,7 @@ const COMMUNITY_COLUMNS = [
   "is_published",
   "creator_id",
   "join_mode",
+  "post_min_level",
   "created_at",
   "settings",
   "rating_avg",

@@ -76,4 +76,10 @@ leaderboards, search and post pages. Never read member-only data before that che
 CTA reads `REQUEST PENDING` and the person still only sees the About page. Pending requests show up
 as a queue on `/-/members` for the owner (notification links to `/-/members?tab=requests`).
 
+## Display names
+`displayName(profile, fallback = "Member")` — the neutral fallback is `Member`. Pass
+`"Community admin"` only where the creator is being introduced (About page, sidebar card).
+`handle_new_user()` copies the `full_name` the person typed at signup into `profiles.full_name`;
+without that every account was nameless and showed up as "Community admin".
+
 <!-- END:noor-space-rules -->

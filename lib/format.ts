@@ -17,6 +17,7 @@ export type CommunitySummary = {
   creator_id: string;
   created_at: string;
   join_mode?: string | null;
+  post_min_level?: number | null;
   settings?: { tags?: unknown } | null;
   rating_avg?: number | null;
   rating_count?: number | null;
@@ -178,9 +179,9 @@ export function initialsFrom(name?: string | null) {
     .join("");
 }
 
-export function displayName(profile?: PublicProfile | null) {
-  if (!profile) return "Community admin";
-  return profile.display_name || profile.full_name || profile.username || "Community admin";
+export function displayName(profile?: PublicProfile | null, fallback = "Member") {
+  if (!profile) return fallback;
+  return profile.display_name || profile.full_name || profile.username || fallback;
 }
 
 export function communityTags(community: CommunitySummary) {

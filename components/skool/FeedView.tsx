@@ -34,7 +34,7 @@ export default async function FeedView({ community, creator }: Props) {
   const nextEvent = events.find((event) => new Date(event.starts_at).getTime() > Date.now());
   const level = levelForPoints(viewerProfile?.xp_total ?? 0);
   const viewer = {
-    name: displayName(viewerProfile) === "Community admin" ? user?.email?.split("@")[0] ?? "You" : displayName(viewerProfile),
+    name: displayName(viewerProfile, user?.email?.split("@")[0] ?? "You"),
     avatar_url: viewerProfile?.avatar_url ?? null,
   };
 
