@@ -69,31 +69,27 @@ security definer
 set search_path = public
 as $fn$
 declare
-  v_creator uuid;
-  v_slug text;
+  k uuid;
+  s text;
 begin
-  if new.target_type = 'post' then
-    select c.creator_id, c.slug into v_creator, v_slug
-    from public.posts p
-    join public.communities c on c.id = p.community_id
-    where p.id = new.target_id;
-  else
-    select c.creator_id, c.slug into v_creator, v_slug
-    from public.comments cm
-    join public.posts p on p.id = cm.post_id
-    join public.communities c on c.id = p.community_id
-    where cm.id = new.target_id;
-  end if;
+  select coalesce(c1.creator_id, c2.creator_id), coalesce(c1.slug, c2.slug) into k, s
+  from public.content_reports r
+  left join public.posts p1 on r.target_type = 'post' and p1.id = r.target_id
+  left join public.communities c1 on c1.id = p1.community_id
+  left join public.comments m on r.target_type = 'comment' and m.id = r.target_id
+  left join public.posts p2 on p2.id = m.post_id
+  left join public.communities c2 on c2.id = p2.community_id
+  where r.id = new.id;
 
-  if v_creator is not null then
+  if k is not null then
     insert into public.notifications (user_id, actor_id, type, title, body, link)
     values (
-      v_creator,
+      k,
       new.reporter_id,
       'report',
       'New report: ' || new.reason,
       left(coalesce(new.details, ''), 140),
-      '/' || coalesce(v_slug, '') || '/-/reports'
+      '/' || s || '/-/reports'
     );
   end if;
 
