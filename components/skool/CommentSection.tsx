@@ -1,10 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowDown, Loader2, Trash2 } from "lucide-react";
+import { ArrowDown, Loader2 } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
-import ReportButton from "./ReportButton";
+import CommentRow from "./CommentRow";
 import { friendlyDbError } from "@/lib/errors";
 import { displayName, initialsFrom, relativeTime, type PublicProfile } from "@/lib/format";
 
@@ -13,6 +13,8 @@ export type CommentItem = {
   content: string;
   created_at: string;
   author: PublicProfile | null;
+  parent_comment_id?: string | null;
+  likes_count?: number | null;
 };
 
 type Props = {
@@ -32,8 +34,61 @@ export default function CommentSection({ postId, viewer, initialComments, canMod
   const [value, setValue] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [confirmId, setConfirmId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [likedIds, setLikedIds] = useState<string[]>([]);
+
+  // Which of these comments the viewer already liked.
+  useEffect(() => {
+    if (!viewer) return;
+    let cancelled = false;
+    void (async () => {
+      const { data } = await supabase
+        .from("reactions")
+        .select("target_id")
+        .eq("user_id", viewer.id)
+        .eq("target_type", "comment");
+      if (!cancelled) setLikedIds(((data ?? []) as Array<{ target_id: string }>).map((row) => row.target_id));
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [viewer, supabase]);
+
+  const toggleLike = async (comment: CommentItem, next: boolean) => {
+    if (!viewer) return;
+    const wasLiked = likedIds.includes(comment.id);
+    if (wasLiked === next) return;
+
+    setLikedIds((ids) => (next ? [...ids, comment.id] : ids.filter((id) => id !== comment.id)));
+    setComments((list) =>
+      list.map((item) =>
+        item.id === comment.id ? { ...item, likes_count: Math.max(0, (item.likes_count ?? 0) + (next ? 1 : -1)) } : item
+      )
+    );
+
+    const { error: likeError } = next
+      ? await supabase
+          .from("reactions")
+          .insert({ user_id: viewer.id, target_type: "comment", target_id: comment.id, emoji: "❤️" })
+      : await supabase
+          .from("reactions")
+          .delete()
+          .eq("user_id", viewer.id)
+          .eq("target_type", "comment")
+          .eq("target_id", comment.id);
+
+    if (likeError) {
+      setLikedIds((ids) => (next ? ids.filter((id) => id !== comment.id) : [...ids, comment.id]));
+      setComments((list) =>
+        list.map((item) =>
+          item.id === comment.id
+            ? { ...item, likes_count: Math.max(0, (item.likes_count ?? 0) + (next ? -1 : 1)) }
+            : item
+        )
+      );
+      setError(friendlyDbError(likeError.message));
+    }
+  };
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -65,6 +120,20 @@ export default function CommentSection({ postId, viewer, initialComments, canMod
     router.refresh();
   };
 
+  const submitReply = async (parentId: string, content: string) => {
+    if (!viewer) return "Log in to reply.";
+    const { data, error: insertError } = await supabase
+      .from("comments")
+      .insert({ post_id: postId, author_id: viewer.id, content, parent_comment_id: parentId })
+      .select("id, content, created_at, parent_comment_id")
+      .single();
+
+    if (insertError || !data) return friendlyDbError(insertError?.message);
+    setComments((list) => [...list, { ...(data as CommentItem), author: viewer }]);
+    router.refresh();
+    return null;
+  };
+
   const removeComment = async (id: string) => {
     setDeletingId(id);
     // Hard delete: the soft delete (is_deleted = true) can never pass the
@@ -72,7 +141,6 @@ export default function CommentSection({ postId, viewer, initialComments, canMod
     // 403 / 42501. The "Comment owners delete" policy already allows this.
     const { error: deleteError } = await supabase.from("comments").delete().eq("id", id);
     setDeletingId(null);
-    setConfirmId(null);
     if (deleteError) {
       setError(friendlyDbError(deleteError.message));
       return;
@@ -95,63 +163,39 @@ export default function CommentSection({ postId, viewer, initialComments, canMod
             <p className="px-5 py-8 text-center text-[13px] text-mut">Be the first to comment.</p>
           )}
 
-          {comments.map((comment) => (
-            <div key={comment.id} className={`flex gap-3 ${detail ? "px-8 py-4" : "px-5 py-4"}`}>
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-3 text-[11px] font-bold text-white">
-                {comment.author?.avatar_url ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={comment.author.avatar_url} alt="" className="h-full w-full object-cover" />
-                ) : (
-                  initialsFrom(displayName(comment.author))
-                )}
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="text-[13px] text-dim">
-                  <span className="font-bold text-white">{displayName(comment.author)}</span>
-                  <span className="px-1.5">•</span>
-                  {relativeTime(comment.created_at)}
-                </p>
-                <p className="mt-1 whitespace-pre-wrap text-[15px] leading-6 text-white/85">{comment.content}</p>
-              </div>
-              {viewer && (canModerate || comment.author?.id === viewer.id) && confirmId === comment.id && (
-                <div className="shrink-0 self-start rounded-[6px] border border-[#444] bg-[#2b2b2b] px-2 py-1.5 text-right">
-                  <p className="text-[11px] leading-4 text-[#909090]">Delete this comment?</p>
-                  <div className="mt-1.5 flex justify-end gap-1">
-                    <button
-                      type="button"
-                      onClick={() => setConfirmId(null)}
-                      className="rounded px-2 py-1 text-[11px] font-bold uppercase text-[#909090] hover:text-white"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => void removeComment(comment.id)}
-                      disabled={deletingId === comment.id}
-                      className="rounded bg-danger px-2 py-1 text-[11px] font-bold uppercase text-white hover:opacity-90 disabled:opacity-60"
-                    >
-                      {deletingId === comment.id ? "…" : "Delete"}
-                    </button>
-                  </div>
-                </div>
-              )}
-              {viewer && (canModerate || comment.author?.id === viewer.id) && confirmId !== comment.id && (
-                <button
-                  type="button"
-                  onClick={() => setConfirmId(comment.id)}
-                  aria-label="Delete comment"
-                  className="shrink-0 self-start text-dim hover:text-danger"
-                >
-                  <Trash2 size={14} />
-                </button>
-              )}
-              {viewer && comment.author?.id !== viewer.id && (
-                <span className="shrink-0 self-start">
-                  <ReportButton targetType="comment" targetId={comment.id} iconOnly />
-                </span>
-              )}
-            </div>
-          ))}
+          {comments
+            .filter((comment) => !comment.parent_comment_id)
+            .map((comment) => (
+              <CommentRow
+                key={comment.id}
+                comment={comment}
+                viewer={viewer}
+                detail={detail}
+                canModerate={canModerate}
+                liked={likedIds.includes(comment.id)}
+                onToggleLike={toggleLike}
+                onReply={submitReply}
+                onDelete={(id) => void removeComment(id)}
+                deleting={deletingId === comment.id}
+              >
+                {comments
+                  .filter((reply) => reply.parent_comment_id === comment.id)
+                  .map((reply) => (
+                    <CommentRow
+                      key={reply.id}
+                      comment={reply}
+                      viewer={viewer}
+                      detail={detail}
+                      canModerate={canModerate}
+                      liked={likedIds.includes(reply.id)}
+                      onToggleLike={toggleLike}
+                      onReply={submitReply}
+                      onDelete={(id) => void removeComment(id)}
+                      deleting={deletingId === reply.id}
+                    />
+                  ))}
+              </CommentRow>
+            ))}
         </div>
 
         <div ref={endRef} />

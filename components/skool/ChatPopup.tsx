@@ -57,7 +57,7 @@ function Avatar({
   );
 }
 
-export default function ChatPopup({ onClose }: { onClose: () => void }) {
+export default function ChatPopup({ onClose, withMemberId = null }: { onClose: () => void; withMemberId?: string | null }) {
   const supabase = useMemo(() => createClient(), []);
   const [viewerId, setViewerId] = useState<string | null>(null);
   const [viewerProfile, setViewerProfile] = useState<PublicProfile | null>(null);
@@ -287,6 +287,22 @@ export default function ChatPopup({ onClose }: { onClose: () => void }) {
     setActive(next);
     setMessages([]);
   };
+
+  // Opened from a "Chat" button: jump straight into that member's conversation.
+  useEffect(() => {
+    if (!withMemberId || !viewerId) return;
+    const existing = conversations.find((conversation) => conversation.other?.id === withMemberId);
+    if (existing) {
+      if (active?.id !== existing.id) {
+        setActive(existing);
+        void loadMessages(existing.id);
+      }
+      return;
+    }
+    const member = members.find((row) => row.member_id === withMemberId);
+    if (member) void startChat(member);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [withMemberId, viewerId, conversations.length, members.length]);
 
   const send = async () => {
     if (!active || !viewerId || !text.trim()) return;

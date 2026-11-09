@@ -51,12 +51,19 @@ export default async function PostPage({
 
   const { data: commentRows } = await supabase
     .from("comments")
-    .select("id, content, created_at, author_id")
+    .select("id, content, created_at, author_id, parent_comment_id, likes_count")
     .eq("post_id", postId)
     .eq("is_deleted", false)
     .order("created_at", { ascending: true });
 
-  const rows = (commentRows ?? []) as Array<{ id: string; content: string; created_at: string; author_id: string }>;
+  const rows = (commentRows ?? []) as Array<{
+    id: string;
+    content: string;
+    created_at: string;
+    author_id: string;
+    parent_comment_id: string | null;
+    likes_count: number | null;
+  }>;
   const authorIds = Array.from(new Set(rows.map((row) => row.author_id)));
   const commentAuthors = await Promise.all(authorIds.map((id) => getPublicProfile(id)));
   const authorMap = new Map(authorIds.map((id, index) => [id, commentAuthors[index]]));
@@ -65,6 +72,8 @@ export default async function PostPage({
     content: row.content,
     created_at: row.created_at,
     author: authorMap.get(row.author_id) ?? null,
+    parent_comment_id: row.parent_comment_id,
+    likes_count: row.likes_count,
   }));
 
   const viewerProfile = user ? await getPublicProfile(user.id) : null;

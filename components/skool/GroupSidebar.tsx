@@ -119,7 +119,7 @@ export default async function GroupSidebar({ community, creator, isMember, isLog
 
       {leaderboard.length > 0 && (
         <div className="mt-4 rounded-xl border border-white/[0.06] bg-surface-2 p-5">
-          <h3 className="text-[16px] font-bold text-white">Leaderboard (30-day)</h3>
+          <h3 className="text-[16px] font-bold text-white">Leaderboard</h3>
           <div className="mt-3 space-y-2.5">
             {leaderboard.slice(0, 5).map((row, index) => (
               <Link

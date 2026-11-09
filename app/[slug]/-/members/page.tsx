@@ -1,5 +1,6 @@
 import { CalendarDays } from "lucide-react";
 import InviteButton from "@/components/skool/InviteButton";
+import ChatMemberButton from "@/components/skool/ChatMemberButton";
 import JoinRequests from "@/components/skool/JoinRequests";
 import { getCommunityMembers, getJoinRequests, getJoinedCommunity, getPublicProfile } from "@/lib/communities";
 import {
@@ -107,9 +108,9 @@ export default async function MembersPage({
                   </p>
                 </div>
 
-                <button type="button" className="sk-btn h-9 shrink-0 px-4 text-[11px]">
-                  Chat
-                </button>
+                {row.member_id === user.id ? null : (
+                  <ChatMemberButton memberId={row.member_id} />
+                )}
               </div>
             );
           })

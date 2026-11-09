@@ -41,7 +41,7 @@ export default function PostCard({ post, community, viewerId = null, canModerate
       }
     >
       <div className={detail ? "relative px-8 pb-2 pt-5" : "p-4 sm:p-5"}>
-        <div className={detail ? "flex items-start gap-3 pr-24" : "flex items-start gap-3"}>
+        <div className={detail ? "flex items-start gap-3 pr-40" : "flex items-start gap-3"}>
           <Link href={authorHref} className="relative shrink-0">
             <span className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full bg-surface-3 text-sm font-medium text-white">
               {post.author?.avatar_url ? (
@@ -61,11 +61,6 @@ export default function PostCard({ post, community, viewerId = null, canModerate
               <Link href={authorHref} className="text-[17px] font-medium leading-tight text-fg hover:underline">
                 {displayName(post.author)}
               </Link>
-              {post.is_pinned && (
-                <span className="ml-auto flex items-center gap-1 text-[11px] font-semibold text-accent">
-                  <Pin size={12} /> Pinned
-                </span>
-              )}
             </div>
             <p className="mt-0.5 flex items-center gap-1.5 text-[13px] text-dim">
               {relativeTime(post.created_at)}

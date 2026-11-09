@@ -424,23 +424,40 @@ export async function getCommunityReviews(communityId: string, viewerId: string 
   };
 }
 
-export async function getCommunityLeaderboard(communityId: string) {
+/**
+ * Every active member ranked by points, so nobody who has not earned anything yet disappears
+ * from the board. Runs through the community_leaderboard RPC because the memberships SELECT
+ * policy only exposes your own row to a regular member. Top 5 in the feed card, top 10 on the
+ * leaderboards page.
+ */
+export async function getCommunityLeaderboard(communityId: string, limit = 10) {
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("xp_events")
-    .select("member_id, xp_earned")
-    .eq("community_id", communityId);
+  const { data, error } = await supabase.rpc("community_leaderboard", {
+    p_community: communityId,
+    p_limit: limit,
+  });
 
   if (error || !data) return [] as Array<{ member: PublicProfile; points: number }>;
 
-  const totals = new Map<string, number>();
-  for (const row of data as unknown as Array<{ member_id: string; xp_earned: number }>) {
-    totals.set(row.member_id, (totals.get(row.member_id) ?? 0) + (row.xp_earned ?? 0));
-  }
+  const rows = data as Array<{
+    member_id: string;
+    name: string;
+    username: string | null;
+    avatar_url: string | null;
+    points: number;
+  }>;
 
-  const profiles = await getPublicProfiles(Array.from(totals.keys()));
-  return profiles
-    .map((profile) => ({ member: profile, points: totals.get(profile.id) ?? 0 }))
-    .sort((a, b) => b.points - a.points)
-    .slice(0, 10);
+  return rows.map((row) => ({
+    member: {
+      id: row.member_id,
+      username: row.username,
+      full_name: row.name,
+      display_name: null,
+      avatar_url: row.avatar_url,
+      bio: null,
+      role: null,
+      xp_total: row.points,
+    } as PublicProfile,
+    points: row.points,
+  }));
 }

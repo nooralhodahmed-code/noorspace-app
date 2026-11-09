@@ -333,7 +333,13 @@ export default function PostActions({
         </Link>
       )}
 
-      <div className={detail ? "absolute right-8 top-5 z-10 flex items-center" : "ml-auto flex items-center"}>
+      <div className={detail ? "absolute right-8 top-5 z-10 flex items-center gap-2" : "ml-auto flex items-center"}>
+          {detail && pinned && (
+            <span className="mr-1 flex items-center gap-2 text-[14px] font-bold text-[#e4e4e4]">
+              <Pin size={16} />
+              Pinned
+            </span>
+          )}
           {detail && (
             <button
               type="button"
