@@ -12,9 +12,10 @@ type Props = {
   isLoggedIn: boolean;
   isMember: boolean;
   priceLabel?: string;
+  inviteToken?: string | null;
 };
 
-export default function JoinButton({ communityId, slug, isLoggedIn, isMember, priceLabel }: Props) {
+export default function JoinButton({ communityId, slug, isLoggedIn, isMember, priceLabel, inviteToken = null }: Props) {
   const router = useRouter();
   const supabase = createClient();
   const [state, setState] = useState<"idle" | "loading" | "error">("idle");
@@ -28,10 +29,19 @@ export default function JoinButton({ communityId, slug, isLoggedIn, isMember, pr
   }
 
   if (!isLoggedIn) {
+    const next = inviteToken ? `/${slug}?invite=${encodeURIComponent(inviteToken)}&join=1` : `/${slug}?join=1`;
     return (
-      <Link href="/login" className="sk-btn sk-btn-accent h-12 w-full">
-        Join group{priceLabel ? ` · ${priceLabel}` : ""}
-      </Link>
+      <div className="space-y-2">
+        <Link href={`/signup/create?next=${encodeURIComponent(next)}`} className="sk-btn sk-btn-accent h-12 w-full">
+          Join group{priceLabel ? ` · ${priceLabel}` : ""}
+        </Link>
+        <p className="text-center text-[12px] text-dim">
+          Already have an account?{" "}
+          <Link href={`/login?next=${encodeURIComponent(next)}`} className="font-semibold text-white hover:underline">
+            Log in
+          </Link>
+        </p>
+      </div>
     );
   }
 
@@ -45,11 +55,13 @@ export default function JoinButton({ communityId, slug, isLoggedIn, isMember, pr
       return;
     }
 
-    const { error } = await supabase.from("memberships").insert({
-      community_id: communityId,
-      member_id: user.id,
-      status: "active",
-    });
+    const { error } = inviteToken
+      ? await supabase.rpc("redeem_invite", { p_token: inviteToken })
+      : await supabase.from("memberships").insert({
+          community_id: communityId,
+          member_id: user.id,
+          status: "active",
+        });
 
     if (error && error.code !== "23505") {
       setState("error");

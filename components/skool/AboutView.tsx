@@ -14,6 +14,7 @@ type Props = {
   creator: PublicProfile | null;
   isMember: boolean;
   isLoggedIn: boolean;
+  inviteToken?: string | null;
   reviews?: ReviewItem[];
   myReview?: { rating: number; body: string | null } | null;
 };
@@ -23,6 +24,7 @@ export default function AboutView({
   creator,
   isMember,
   isLoggedIn,
+  inviteToken = null,
   reviews = [],
   myReview = null,
 }: Props) {
@@ -55,6 +57,7 @@ export default function AboutView({
                 isLoggedIn={isLoggedIn}
                 isMember={isMember}
                 priceLabel={priceLabel(community)}
+                inviteToken={inviteToken}
               />
             </div>
           </div>

@@ -7,6 +7,11 @@ import { Loader2 } from "lucide-react";
 import Logo from "@/components/skool/Logo";
 import { createClient } from "@/utils/supabase/client";
 
+function safeNext(value: string | null) {
+  if (!value || !value.startsWith("/") || value.startsWith("//")) return null;
+  return value;
+}
+
 export default function LoginPage() {
   const router = useRouter();
   const supabase = createClient();
@@ -33,7 +38,8 @@ export default function LoginPage() {
       return;
     }
 
-    router.push("/discovery");
+    const next = safeNext(new URLSearchParams(window.location.search).get("next"));
+    router.push(next ?? "/discovery");
     router.refresh();
   };
 

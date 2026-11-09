@@ -42,7 +42,7 @@ export default async function MembersPage({ params }: { params: Promise<{ slug: 
           Online <span className="ml-1 text-white/50">0</span>
         </span>
         <div className="ml-auto">
-          <InviteButton slug={community.slug} />
+          <InviteButton slug={community.slug} communityId={community.id} />
         </div>
       </div>
 
