@@ -26,4 +26,29 @@ asks only what Skool asks (group name), never name/email/password again.
 
 ## RULE 4 — Keep `AGENTS.md` honest
 When Skool's behaviour is verified/measured, note the numbers here so later work matches.
+
+## Measured: guest community About page (skool.com/<community>/about)
+Card `770px`, bg `#333`, radius 10, padding `24px 32px 20px` (content width 704).
+- Title `23px/700`, line-height 34.5 → 35px tall.
+- Rating line directly under it (21px tall, 3px gap): five 16px stars `#ffbd25`, 2px apart,
+  then `"4.9 · 138 reviews"` at `14px/700` `#909090`. Only rendered when the group has reviews.
+- Cover `16:9` (704×396), radius 10, 23px under the title block.
+- Media strip: 8px under the cover, `flex`, 8px gap, `overflow:scroll`; tiles `90×90` radius 10,
+  background-image. Owner-managed (`communities.media_urls`).
+- Meta row 40px under the cover block: icons `24px`, label `16px/500` `#e4e4e4`, 40px column gap,
+  8px icon gap. Order: `Private` (lock) · `<n> members` (users) · price (tag) · `By <creator>`.
+  Price uses a **tag** icon (was wrongly a shield) and a free group reads `Free`.
+- Description 40px under the meta row: `16px`, line-height 24.
+- Reviews block is part of the same card, `margin-top: 32px`: header = 22px star +
+  `"4.9 · 138 reviews"` at `23px/700` with a 40×40 sort button (menu options: **Top**, **Recent**).
+  Each review = 40px avatar + `#222` card (radius 15, padding 12/13) with name + 16px stars +
+  `16px/24` body. Five shown, then a `16px/700` `#909090` **See more** link.
+
+## Measured: sidebar join CTA (241×48, radius 4, `16px/700`, ink on `#f5d97b`)
+The label always carries the real terms — never a generic word:
+- free group → `JOIN GROUP` on Skool's own free "Skoolers" community (we render `JOIN FOR FREE`
+  per product-owner instruction).
+- monthly → `JOIN $9/month`; one-time → `JOIN $97`. The `/month` suffix stays lowercase, so the
+  button must not use a CSS `uppercase` transform.
+
 <!-- END:noor-space-rules -->

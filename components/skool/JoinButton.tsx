@@ -12,9 +12,17 @@ type Props = {
   isLoggedIn: boolean;
   isMember: boolean;
   inviteToken?: string | null;
+  label?: string;
 };
 
-export default function JoinButton({ communityId, slug, isLoggedIn, isMember, inviteToken = null }: Props) {
+export default function JoinButton({
+  communityId,
+  slug,
+  isLoggedIn,
+  isMember,
+  inviteToken = null,
+  label = "JOIN FOR FREE",
+}: Props) {
   const router = useRouter();
   const supabase = createClient();
   const [state, setState] = useState<"idle" | "loading" | "error">("idle");
@@ -23,7 +31,7 @@ export default function JoinButton({ communityId, slug, isLoggedIn, isMember, in
     return (
       <Link
         href={`/${slug}`}
-        className="flex h-12 w-full items-center justify-center rounded-[4px] border-[0.8px] border-[#444] bg-[#f5d97b] text-[16px] font-bold uppercase text-[#222]"
+        className="flex h-12 w-full items-center justify-center rounded-[4px] border-[0.8px] border-[#444] bg-[#f5d97b] text-[16px] font-bold text-[#222]"
       >
         Open community
       </Link>
@@ -35,9 +43,9 @@ export default function JoinButton({ communityId, slug, isLoggedIn, isMember, in
     return (
       <Link
         href={`/signup/create?next=${encodeURIComponent(next)}`}
-        className="flex h-12 w-full items-center justify-center rounded-[4px] border-[0.8px] border-[#444] bg-[#f5d97b] text-[16px] font-bold uppercase text-[#222]"
+        className="flex h-12 w-full items-center justify-center rounded-[4px] border-[0.8px] border-[#444] bg-[#f5d97b] text-[16px] font-bold text-[#222]"
       >
-        Join group
+        {label}
       </Link>
     );
   }
@@ -74,10 +82,10 @@ export default function JoinButton({ communityId, slug, isLoggedIn, isMember, in
         type="button"
         onClick={join}
         disabled={state === "loading"}
-        className="flex h-12 w-full items-center justify-center gap-2 rounded-[4px] border-[0.8px] border-[#444] bg-[#f5d97b] text-[16px] font-bold uppercase text-[#222] disabled:opacity-60"
+        className="flex h-12 w-full items-center justify-center gap-2 rounded-[4px] border-[0.8px] border-[#444] bg-[#f5d97b] text-[16px] font-bold text-[#222] disabled:opacity-60"
       >
         {state === "loading" && <Loader2 size={16} className="animate-spin" />}
-        {state === "error" ? "Try again" : "Join group"}
+        {state === "error" ? "TRY AGAIN" : label}
       </button>
     );
 }

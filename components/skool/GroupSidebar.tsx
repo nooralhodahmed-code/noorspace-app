@@ -4,7 +4,7 @@ import GroupSettingsDrawer from "./GroupSettingsDrawer";
 import JoinButton from "./JoinButton";
 import { createClient } from "@/utils/supabase/server";
 import { getCommunityLeaderboard, getViewer } from "@/lib/communities";
-import { displayName, formatMembers, initialsFrom, type CommunitySummary, type PublicProfile } from "@/lib/format";
+import { displayName, formatMembers, initialsFrom, joinLabel, type CommunitySummary, type PublicProfile } from "@/lib/format";
 
 type Props = {
   community: CommunitySummary;
@@ -94,6 +94,7 @@ export default async function GroupSidebar({ community, creator, isMember, isLog
                 isLoggedIn={isLoggedIn}
                 isMember={isMember}
                 inviteToken={inviteToken}
+                label={joinLabel(community)}
               />
             )}
 

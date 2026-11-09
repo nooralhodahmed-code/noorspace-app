@@ -14,6 +14,7 @@ type Community = {
   category: string | null;
   avatar_url: string | null;
   cover_url: string | null;
+  media_urls?: string[] | null;
   is_published: boolean;
   creator_id: string;
 };
@@ -71,15 +72,17 @@ export default function GroupSettingsDrawer({
 }) {
   const supabase = useMemo(() => createClient(), []);
   const [open, setOpen] = useState(false);
-  const [tab, setTab] = useState<"General" | "Categories" | "Members" | "Invite" | "Notifications" | "Membership">(
-    isOwner ? "General" : "Invite"
-  );
+  const [tab, setTab] = useState<
+    "General" | "Media" | "Categories" | "Members" | "Invite" | "Notifications" | "Membership"
+  >(isOwner ? "General" : "Invite");
 
   const [name, setName] = useState(community.name);
   const [description, setDescription] = useState(community.description ?? "");
   const [category, setCategory] = useState(community.category ?? "Other");
   const [avatarUrl, setAvatarUrl] = useState(community.avatar_url ?? "");
   const [coverUrl, setCoverUrl] = useState(community.cover_url ?? "");
+  const [media, setMedia] = useState<string[]>(community.media_urls ?? []);
+  const [mediaBusy, setMediaBusy] = useState(false);
   const [published, setPublished] = useState(community.is_published);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
@@ -230,6 +233,48 @@ export default function GroupSettingsDrawer({
     else setCoverUrl(data.publicUrl);
   };
 
+  const saveMedia = async (next: string[]) => {
+    const { error: updateError } = await supabase.from("communities").update({ media_urls: next }).eq("id", community.id);
+    if (updateError) {
+      setError(updateError.message);
+      return false;
+    }
+    setMedia(next);
+    return true;
+  };
+
+  const addMedia = async (files: FileList) => {
+    if (mediaBusy) return;
+    setError("");
+    setMediaBusy(true);
+
+    const uploaded: string[] = [];
+    for (const file of Array.from(files).slice(0, 10)) {
+      const extension = file.name.split(".").pop() ?? "png";
+      const path = `${community.id}/media-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${extension}`;
+      const { error: uploadError } = await supabase.storage.from("community-media").upload(path, file, { upsert: true });
+      if (uploadError) {
+        setError(`Upload failed: ${uploadError.message}`);
+        break;
+      }
+      uploaded.push(supabase.storage.from("community-media").getPublicUrl(path).data.publicUrl);
+    }
+
+    if (uploaded.length > 0) await saveMedia([...media, ...uploaded]);
+    setMediaBusy(false);
+  };
+
+  const removeMedia = async (url: string) => {
+    setError("");
+    const path = url.split("/community-media/")[1];
+    if (path) {
+      await supabase.storage
+        .from("community-media")
+        .remove([decodeURIComponent(path.split("?")[0])]);
+    }
+    await saveMedia(media.filter((item) => item !== url));
+  };
+
   const saveGeneral = async () => {
     setSaving(true);
     setError("");
@@ -287,7 +332,7 @@ export default function GroupSettingsDrawer({
   };
 
   const tabs = isOwner
-    ? (["General", "Categories", "Members", "Invite", "Notifications", "Membership"] as const)
+    ? (["General", "Media", "Categories", "Members", "Invite", "Notifications", "Membership"] as const)
     : (["Invite", "Notifications", "Membership"] as const);
 
   return (
@@ -428,6 +473,52 @@ export default function GroupSettingsDrawer({
                     {saving && <Loader2 size={14} className="animate-spin" />}
                     Save changes
                   </button>
+                </div>
+              )}
+
+              {tab === "Media" && isOwner && (
+                <div className="space-y-4">
+                  <div>
+                    <h3 className="text-[19px] font-medium text-fg">Community media</h3>
+                    <p className="mt-1 text-[13px] text-mut">
+                      These images appear under the cover on your public page, as 90×90 tiles.
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-4 gap-2">
+                    {media.map((url) => (
+                      <div key={url} className="group relative aspect-square overflow-hidden rounded-[10px] bg-surface-3">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={url} alt="" className="h-full w-full object-cover" />
+                        <button
+                          type="button"
+                          onClick={() => void removeMedia(url)}
+                          aria-label="Delete media"
+                          className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-md bg-black/70 text-white/80 hover:text-danger"
+                        >
+                          <Trash2 size={13} />
+                        </button>
+                      </div>
+                    ))}
+
+                    <label className="flex aspect-square cursor-pointer flex-col items-center justify-center gap-1 rounded-[10px] border border-dashed border-white/20 text-[11px] font-medium text-dim hover:border-white/40 hover:text-fg">
+                      {mediaBusy ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />}
+                      Add
+                      <input
+                        type="file"
+                        accept="image/*"
+                        multiple
+                        className="hidden"
+                        onChange={(event) => {
+                          const files = event.target.files;
+                          if (files && files.length > 0) void addMedia(files);
+                          event.target.value = "";
+                        }}
+                      />
+                    </label>
+                  </div>
+
+                  {error && <p className="text-[12px] text-danger">{error}</p>}
                 </div>
               )}
 

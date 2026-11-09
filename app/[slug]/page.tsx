@@ -4,6 +4,7 @@ import FeedView from "@/components/skool/FeedView";
 import ProfileView from "@/components/skool/ProfileView";
 import {
   getCommunityBySlug,
+  getCommunityReviews,
   getPublicProfile,
   getViewer,
   isCommunityMember,
@@ -53,6 +54,7 @@ export default async function CommunityPage({
   const creator = await getPublicProfile(community.creator_id);
 
   if (!user || !isMember) {
+    const { reviews, myReview } = await getCommunityReviews(community.id, user?.id ?? null);
     return (
       <AboutView
         community={community}
@@ -60,6 +62,8 @@ export default async function CommunityPage({
         isMember={isMember}
         isLoggedIn={Boolean(user)}
         inviteToken={inviteToken || null}
+        reviews={reviews}
+        myReview={myReview}
       />
     );
   }

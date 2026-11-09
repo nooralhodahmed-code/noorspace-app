@@ -5,6 +5,7 @@ export type CommunitySummary = {
   description: string | null;
   avatar_url: string | null;
   cover_url: string | null;
+  media_urls?: string[] | null;
   category: string | null;
   language: string | null;
   member_count: number | null;
@@ -153,6 +154,17 @@ export function priceLabel(
 export function categoryLabel(category?: string | null) {
   if (!category) return "General";
   return category.charAt(0).toUpperCase() + category.slice(1);
+}
+
+/* Skool's community CTA carries the price, it is never a generic label:
+   free group -> "JOIN FOR FREE", monthly -> "JOIN $9/month", one-time -> "JOIN $97". */
+export function joinLabel(
+  community: Pick<CommunitySummary, "pricing_type" | "price_amount" | "price_currency" | "billing_interval">
+) {
+  const type = community.pricing_type ?? "free";
+  if (type === "free" || type === "freemium") return "JOIN FOR FREE";
+  if (type === "tiers") return "JOIN";
+  return `JOIN ${priceLabel(community)}`;
 }
 
 export function initialsFrom(name?: string | null) {

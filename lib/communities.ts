@@ -16,6 +16,7 @@ const COMMUNITY_COLUMNS = [
   "description",
   "avatar_url",
   "cover_url",
+  "media_urls",
   "category",
   "language",
   "member_count",
@@ -314,6 +315,48 @@ export async function getCommunityMembers(communityId: string) {
   const byId = new Map(profiles.map((profile) => [profile.id, profile]));
 
   return rows.map((row) => ({ ...row, profile: byId.get(row.member_id) ?? null }));
+}
+
+export async function getCommunityReviews(communityId: string, viewerId: string | null) {
+  const supabase = await createClient();
+  const { data: reviewRows } = await supabase
+    .from("community_reviews")
+    .select("id, rating, body, created_at, member_id")
+    .eq("community_id", communityId)
+    .order("created_at", { ascending: false })
+    .limit(100);
+
+  const rows = (reviewRows ?? []) as Array<{
+    id: string;
+    rating: number;
+    body: string | null;
+    created_at: string;
+    member_id: string;
+  }>;
+
+  const authorIds = Array.from(new Set(rows.map((row) => row.member_id)));
+  const authors = authorIds.length ? await getPublicProfiles(authorIds) : [];
+  const authorMap = new Map(authors.map((author) => [author.id, author]));
+
+  const reviews = rows.map((row) => {
+    const author = authorMap.get(row.member_id);
+    return {
+      id: row.id,
+      rating: row.rating,
+      body: row.body,
+      created_at: row.created_at,
+      member_id: row.member_id,
+      authorName: author?.display_name || author?.full_name || author?.username || "Member",
+      authorAvatar: author?.avatar_url ?? null,
+    };
+  });
+
+  const mine = viewerId ? rows.find((row) => row.member_id === viewerId) : undefined;
+
+  return {
+    reviews,
+    myReview: mine ? { rating: mine.rating, body: mine.body } : null,
+  };
 }
 
 export async function getCommunityLeaderboard(communityId: string) {

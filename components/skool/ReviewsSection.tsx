@@ -1,4 +1,7 @@
-import { Star } from "lucide-react";
+"use client";
+
+import { useMemo, useState } from "react";
+import { ArrowUpDown, Star } from "lucide-react";
 import ReviewForm from "./ReviewForm";
 import { initialsFrom } from "@/lib/format";
 
@@ -12,20 +15,27 @@ export type ReviewItem = {
   authorAvatar: string | null;
 };
 
-function Stars({ value, size = 14 }: { value: number; size?: number }) {
+const PAGE = 5;
+
+function Stars({ value, size = 16 }: { value: number; size?: number }) {
   return (
-    <span className="flex items-center gap-0.5">
+    <span className="flex items-center gap-[2px] text-[#ffbd25]">
       {[1, 2, 3, 4, 5].map((index) => (
         <Star
           key={index}
           size={size}
-          className={index <= Math.round(value) ? "fill-[#f0b429] text-[#f0b429]" : "text-[#5c5c5c]"}
+          className={index <= Math.round(value) ? "fill-[#ffbd25]" : "fill-transparent"}
         />
       ))}
     </span>
   );
 }
 
+/* Measured on the Skool community About page: the reviews block lives inside the
+   same #333 card, 32px under the description. Header = 22px star + "4.9 · 138 reviews"
+   at 23/700 with a 40x40 sort button (Top / Recent) on the right. Each review is a
+   40px avatar next to a #222 card (radius 15, padding 12/13) with name, 16px stars and
+   16px/24 body. Five are shown, then a 16/700 "See more" link. */
 export default function ReviewsSection({
   communityId,
   ratingAvg,
@@ -41,23 +51,67 @@ export default function ReviewsSection({
   canReview: boolean;
   myReview: { rating: number; body: string | null } | null;
 }) {
+  const [sort, setSort] = useState<"Top" | "Recent">("Top");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [visible, setVisible] = useState(PAGE);
+
+  const sorted = useMemo(() => {
+    const copy = [...reviews];
+    if (sort === "Top") {
+      copy.sort((a, b) => b.rating - a.rating || +new Date(b.created_at) - +new Date(a.created_at));
+    } else {
+      copy.sort((a, b) => +new Date(b.created_at) - +new Date(a.created_at));
+    }
+    return copy;
+  }, [reviews, sort]);
+
   return (
-    <section className="mt-10 border-t border-white/[0.07] pt-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="text-[22px] font-medium text-fg">Reviews</h2>
-          {ratingCount > 0 ? (
-            <div className="mt-1 flex items-center gap-2 text-[14px] text-mut">
-              <Stars value={ratingAvg ?? 0} size={16} />
-              <span className="font-medium text-fg">{(ratingAvg ?? 0).toFixed(1)}</span>
-              <span className="text-dim">
-                ({ratingCount} review{ratingCount === 1 ? "" : "s"})
-              </span>
-            </div>
-          ) : (
-            <p className="mt-1 text-[14px] text-dim">No reviews yet.</p>
-          )}
+    <section className="mt-8">
+      <div className="flex h-[35px] items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <Star size={22} className="fill-[#ffbd25] text-[#ffbd25]" />
+          <span className="text-[23px] font-bold leading-[34px] text-[#e4e4e4]">
+            {ratingCount > 0
+              ? `${(ratingAvg ?? 0).toFixed(1)} · ${ratingCount} review${ratingCount === 1 ? "" : "s"}`
+              : "No reviews yet"}
+          </span>
         </div>
+
+        {reviews.length > 1 && (
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setMenuOpen((open) => !open)}
+              aria-label="Sort reviews"
+              className="flex h-10 w-10 items-center justify-center rounded-md text-white/70 hover:bg-white/10 hover:text-white"
+            >
+              <ArrowUpDown size={16} />
+            </button>
+            {menuOpen && (
+              <>
+                <div className="fixed inset-0 z-[60]" onClick={() => setMenuOpen(false)} />
+                <div className="absolute right-0 top-11 z-[61] w-[132px] rounded-[10px] bg-[#333] py-2 shadow-[0_4px_8.4px_rgba(0,0,0,0.75)]">
+                  {(["Top", "Recent"] as const).map((option) => (
+                    <button
+                      key={option}
+                      type="button"
+                      onClick={() => {
+                        setSort(option);
+                        setMenuOpen(false);
+                        setVisible(PAGE);
+                      }}
+                      className={`block w-full px-4 py-2 text-left text-[16px] font-bold ${
+                        sort === option ? "bg-accent text-ink" : "text-[#e4e4e4] hover:text-white"
+                      }`}
+                    >
+                      {option}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+        )}
       </div>
 
       {canReview && (
@@ -66,10 +120,10 @@ export default function ReviewsSection({
         </div>
       )}
 
-      <div className="mt-5 space-y-4">
-        {reviews.map((review) => (
-          <div key={review.id} className="flex gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-3 text-[11px] font-medium text-white">
+      <div className="mt-6 flex flex-col gap-4">
+        {sorted.slice(0, visible).map((review) => (
+          <div key={review.id} className="flex gap-2">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-3 text-[12px] font-medium text-white">
               {review.authorAvatar ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={review.authorAvatar} alt="" loading="lazy" className="h-full w-full object-cover" />
@@ -77,23 +131,30 @@ export default function ReviewsSection({
                 initialsFrom(review.authorName)
               )}
             </span>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2 text-[13px]">
-                <span className="font-medium text-fg">{review.authorName}</span>
+
+            <div className="min-w-0 flex-1 rounded-[15px] bg-[#222] px-[13px] py-3">
+              <div className="flex items-center gap-3">
+                <span className="text-[14px] font-bold text-[#e4e4e4]">{review.authorName}</span>
                 <Stars value={review.rating} />
-                <span className="text-dim">
-                  {new Date(review.created_at).toLocaleDateString("en-US", {
-                    month: "short",
-                    day: "numeric",
-                    year: "numeric",
-                  })}
-                </span>
               </div>
-              {review.body && <p className="mt-1 whitespace-pre-wrap text-[14px] leading-6 text-mut">{review.body}</p>}
+              {review.body && (
+                <p className="mt-1 whitespace-pre-wrap text-[16px] leading-6 text-[#e4e4e4]">{review.body}</p>
+              )}
             </div>
           </div>
         ))}
       </div>
+
+      {visible < sorted.length && (
+        <button
+          type="button"
+          onClick={() => setVisible((count) => count + PAGE)}
+          className="mt-4 flex h-6 items-center text-[16px] font-bold text-[#909090] hover:text-[#e4e4e4]"
+        >
+          See more
+        </button>
+      )}
     </section>
   );
 }
+
