@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import EmojiPicker, { Theme } from "emoji-picker-react";
 import GifPicker from "./GifPicker";
+import ChatVoiceNote from "./ChatVoiceNote";
 import { createClient } from "@/utils/supabase/client";
 import { friendlyDbError } from "@/lib/errors";
 import { displayName, initialsFrom, relativeTime, type PublicProfile } from "@/lib/format";
@@ -855,6 +856,7 @@ export default function ChatPopup({
                           <span className="text-[13px] font-medium text-[#c9c9c9]">{authorLabel}</span>
                           <span className="flex items-center gap-1 text-[11px] text-dim">
                             {clock(message.created_at)}
+                            {message.edited_at && <span className="text-[11px] text-dim">Edited</span>}
                             {mine &&
                               (message.read_at ? (
                                 <CheckCheck size={14} className="text-[#53bdeb]" aria-label="Read" />
@@ -911,12 +913,7 @@ export default function ChatPopup({
                               </div>
                             </div>
                           ) : message.audio_url ? (
-                            <audio
-                              controls
-                              preload="metadata"
-                              src={message.audio_url}
-                              className="h-9 w-[240px] max-w-full"
-                            />
+                            <ChatVoiceNote src={message.audio_url} />
                           ) : message.image_url ? (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img
