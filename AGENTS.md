@@ -95,6 +95,22 @@ without that every account was nameless and showed up as "Community admin".
 Never open a second tab for a site that is already open (Supabase dashboard, the local app,
 Vercel, Skool, GIPHY…). Check the already-shared pages first and reuse them; only open a new
 page when nothing for that site exists. Duplicates fragment the session and the user has to
-close them.
+close them. Never sign in/out or touch auth cookies in the user's tabs — test auth-dependent
+flows in an isolated browser context instead.
+
+## Themes
+Dark is the default. Light is toggled from the user menu (stored as `noorspace.theme` in
+localStorage and applied as `data-theme="light"` before paint by `app/layout.tsx`).
+New UI must use the palette tokens (`bg-surface`, `text-fg`, `border-line`, …). The light theme
+re-maps the hard-coded dark colours older components use (`bg-[#333]`, `text-[#909090]`,
+`border-white/[0.07]`, …) in `app/theme-light.css` — add a mapping there when introducing a new
+hard-coded colour, or better, switch it to a token.
+
+## i18n
+- Dictionaries and `dirFor()` live in `lib/i18n.ts`; the locale is the `noorspace.locale` cookie.
+- Server components read it with `getLocale()` (`lib/locale-server.ts`); client components use
+  `useLocale()` from `LocaleProvider` → `{ locale, setLocale, t }`.
+- Translated today: app chrome (header, nav tabs, user menu, auth buttons). Page bodies are still
+  English — add keys to both dictionaries as each page gets translated.
 
 <!-- END:noor-space-rules -->

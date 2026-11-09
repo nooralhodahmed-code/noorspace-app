@@ -1,0 +1,166 @@
+/*
+ * Light theme.
+ *
+ * The app was built dark-first, so this file does two things:
+ *  1. re-maps the Skool palette tokens (bg-ink, bg-surface, text-fg, …), and
+ *  2. re-maps the handful of hard-coded colours that were used directly in
+ *     components (bg-[#333], text-[#909090], border-white/[0.07], …).
+ *
+ * New UI should use the palette tokens so it inherits both themes for free.
+ */
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  --color-ink: #f5f5f2;
+  --color-ink-2: #ededea;
+  --color-surface: #ffffff;
+  --color-surface-2: #ffffff;
+  --color-surface-3: #ececea;
+  --color-line: #d9d9d4;
+  --color-fg: #1d1d1b;
+  --color-mut: #5d5d59;
+  --color-dim: #6f6f6a;
+  --color-accent: #b8912a;
+  --color-link: #2f6fd0;
+}
+
+/* ---------- hard-coded surfaces ---------- */
+[data-theme="light"] .bg-\[\#333\],
+[data-theme="light"] .bg-\[\#333333\] {
+  background-color: #e9e9e6;
+}
+[data-theme="light"] .bg-\[\#2b2b2b\] {
+  background-color: #ffffff;
+}
+[data-theme="light"] .bg-\[\#3a3a3a\],
+[data-theme="light"] .bg-\[\#3d3d3d\],
+[data-theme="light"] .bg-\[\#444\],
+[data-theme="light"] .bg-\[\#444444\] {
+  background-color: #f0f0ed;
+}
+[data-theme="light"] .bg-\[\#2f2f2f\] {
+  background-color: #f2f2ef;
+}
+[data-theme="light"] .bg-\[\#222\],
+[data-theme="light"] .bg-\[\#222222\] {
+  background-color: #e4e4e0;
+}
+
+/* ---------- hard-coded text ---------- */
+[data-theme="light"] .text-\[\#e4e4e4\] {
+  color: #1d1d1b;
+}
+[data-theme="light"] .text-\[\#909090\] {
+  color: #64645f;
+}
+[data-theme="light"] .text-\[\#a8a8a8\] {
+  color: #5a5a55;
+}
+[data-theme="light"] .text-\[\#c9c9c9\] {
+  color: #3b3b37;
+}
+[data-theme="light"] .text-\[\#9b9b9b\] {
+  color: #5f5f5a;
+}
+[data-theme="light"] .text-\[\#7a7a7a\] {
+  color: #6b6b66;
+}
+/* White copy on the page background (logo, headlines) must go dark…
+   …but stay white on the accent/green surfaces that keep their colour. */
+[data-theme="light"] .text-white {
+  color: #1d1d1b;
+}
+[data-theme="light"] .bg-\[\#1b9e55\].text-white,
+[data-theme="light"] .bg-\[\#1f5f47\].text-white,
+[data-theme="light"] .bg-black\/50 .text-white,
+[data-theme="light"] .bg-black\/60 .text-white {
+  color: #ffffff;
+}
+/* Chat bubbles: keep the WhatsApp pairing readable in light mode. */
+[data-theme="light"] .bg-\[\#1f5f47\] {
+  background-color: #d9fdd3;
+}
+[data-theme="light"] .bg-\[\#1f5f47\] .text-white\/60,
+[data-theme="light"] .bg-\[\#1f5f47\] .text-white\/70,
+[data-theme="light"] .bg-\[\#1f5f47\] .text-white\/75,
+[data-theme="light"] .bg-\[\#1f5f47\] .text-white\/85,
+[data-theme="light"] .bg-\[\#1f5f47\] .text-fg {
+  color: #1d1d1b;
+}
+[data-theme="light"] .bg-\[\#1f5f47\] .bg-white\/25 {
+  background-color: rgba(0, 0, 0, 0.18);
+}
+
+/* ---------- hairlines and hovers ---------- */
+[data-theme="light"] .border-white\/\[0\.06\],
+[data-theme="light"] .border-white\/\[0\.07\],
+[data-theme="light"] .border-white\/\[0\.08\] {
+  border-color: rgba(0, 0, 0, 0.09);
+}
+[data-theme="light"] .bg-white\/\[0\.04\],
+[data-theme="light"] .bg-white\/\[0\.07\] {
+  background-color: rgba(0, 0, 0, 0.04);
+}
+[data-theme="light"] .hover\:bg-white\/\[0\.04\]:hover,
+[data-theme="light"] .hover\:bg-white\/\[0\.06\]:hover,
+[data-theme="light"] .hover\:bg-white\/\[0\.07\]:hover,
+[data-theme="light"] .hover\:bg-white\/\[0\.08\]:hover {
+  background-color: rgba(0, 0, 0, 0.05);
+}
+
+/* ---------- shared primitives ---------- */
+[data-theme="light"] .sk-card,
+[data-theme="light"] .sk-card-flat {
+  background: #ffffff;
+  border-color: rgba(0, 0, 0, 0.08);
+}
+[data-theme="light"] .sk-btn:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+[data-theme="light"] .sk-input {
+  background: #ffffff;
+  border-color: var(--color-line);
+}
+[data-theme="light"] .sk-input:focus {
+  border-color: #8b8b85;
+}
+[data-theme="light"] .sk-tab {
+  color: rgba(0, 0, 0, 0.55);
+}
+[data-theme="light"] .sk-tab:hover {
+  color: rgba(0, 0, 0, 0.8);
+}
+[data-theme="light"] .sk-tab[data-active="true"] {
+  color: #101010;
+}
+[data-theme="light"] .sk-tab[data-active="true"]::after {
+  background: #101010;
+}
+[data-theme="light"] .sk-pill {
+  background: #ececea;
+  color: #4c4c47;
+}
+[data-theme="light"] .sk-pill:hover {
+  background: #e2e2de;
+  color: #1d1d1b;
+}
+[data-theme="light"] .sk-pill[data-active="true"] {
+  background: #1d1d1b;
+  color: #ffffff;
+}
+[data-theme="light"] .sk-divider {
+  background: rgba(0, 0, 0, 0.08);
+}
+[data-theme="light"] ::selection {
+  background: rgba(184, 145, 42, 0.25);
+  color: #101010;
+}
+
+/* Scrollbars */
+[data-theme="light"] * {
+  scrollbar-color: #c9c9c3 transparent;
+}
+[data-theme="light"] *::-webkit-scrollbar-thumb {
+  background: #c9c9c3;
+}

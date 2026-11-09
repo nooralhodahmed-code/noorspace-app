@@ -19,7 +19,10 @@ import Logo from "./Logo";
 import NotificationsPopup from "./NotificationsPopup";
 import ChatPopup from "./ChatPopup";
 import ChatDeliveryWatcher from "./ChatDeliveryWatcher";
+import ThemeToggle from "./ThemeToggle";
+import { useLocale } from "./LocaleProvider";
 import { createClient } from "@/utils/supabase/client";
+import { LOCALES } from "@/lib/i18n";
 import { TABS, type TabKey } from "@/lib/format";
 
 export type NavGroup = {
@@ -66,6 +69,7 @@ export default function TopBar({
   searchPlaceholder,
 }: Props) {
   const router = useRouter();
+  const { locale, setLocale, t } = useLocale();
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuQuery, setMenuQuery] = useState("");
   const [notifOpen, setNotifOpen] = useState(false);
@@ -169,7 +173,7 @@ export default function TopBar({
   }, [isLoggedIn]);
 
   const searchAction = group ? `/${group.slug}/-/search` : "/discovery";
-  const placeholder = searchPlaceholder ?? (group ? "Search" : "Search for anything");
+  const placeholder = searchPlaceholder ?? (group ? t("header.search") : t("header.searchAnything"));
   const filteredGroups = groups.filter((item) => item.name.toLowerCase().includes(menuQuery.trim().toLowerCase()));
 
   return (
@@ -234,7 +238,7 @@ export default function TopBar({
                         className="flex h-[52px] items-center gap-3 rounded-md px-3 text-[15px] font-medium text-fg hover:bg-white/[0.06]"
                       >
                         <House size={20} className="text-mut" />
-                        Global feed
+                        {t("menu.feed")}
                       </Link>
                       <Link
                         href="/discovery"
@@ -242,7 +246,7 @@ export default function TopBar({
                         className="flex h-[52px] items-center gap-3 rounded-md px-3 text-[15px] font-medium text-fg hover:bg-white/[0.06]"
                       >
                         <Compass size={20} className="text-mut" />
-                        Discover communities
+                        {t("menu.discover")}
                       </Link>
                       <Link
                         href="/signup/create"
@@ -250,7 +254,7 @@ export default function TopBar({
                         className="flex h-[52px] items-center gap-3 rounded-md px-3 text-[15px] font-medium text-fg hover:bg-white/[0.06]"
                       >
                         <Plus size={20} className="text-mut" />
-                        Create a community
+                        {t("menu.create")}
                       </Link>
                     </div>
 
@@ -278,11 +282,11 @@ export default function TopBar({
           {variant === "app" && group && (
             <form action={searchAction} className="mx-auto hidden min-w-0 flex-1 justify-center px-2 md:flex">
               <div className="relative flex h-12 w-full max-w-[625px] items-center">
-                <Search size={18} className="pointer-events-none absolute left-4 text-mut" />
+                <Search size={18} className="pointer-events-none absolute start-4 text-mut" />
                 <input
                   name="q"
                   placeholder={placeholder}
-                  className="h-12 w-full rounded-[10px] bg-[#444444] pl-10 pr-3 text-[16px] text-fg outline-none placeholder:text-mut"
+                  className="h-12 w-full rounded-[10px] bg-[#444444] ps-10 pe-3 text-[16px] text-fg outline-none placeholder:text-mut"
                 />
               </div>
             </form>
@@ -298,7 +302,7 @@ export default function TopBar({
                     setNotifOpen(false);
                     setMenuOpen(false);
                   }}
-                  aria-label="Open chats"
+                  aria-label={t("header.chats")}
                   className="relative flex h-12 w-12 items-center justify-center rounded-full text-fg/85 transition-colors hover:bg-white/[0.06] hover:text-fg"
                 >
                   <MessageSquare size={23} strokeWidth={1.7} />
@@ -315,7 +319,7 @@ export default function TopBar({
                       setChatOpen(false);
                       setMenuOpen(false);
                     }}
-                    aria-label="Notifications"
+                    aria-label={t("header.notifications")}
                     className="relative flex h-12 w-12 items-center justify-center rounded-full text-fg/85 transition-colors hover:bg-white/[0.06] hover:text-fg"
                   >
                     <Bell size={25} strokeWidth={1.6} />
@@ -358,26 +362,30 @@ export default function TopBar({
                               onClick={() => setLangOpen(false)}
                               className="flex h-[53px] w-full items-center gap-2 px-[15px] text-left text-[16px] text-[#e4e4e4]"
                             >
-                              <span className="text-[#909090]">‹</span> Language
+                              <span className="text-[#909090]">‹</span> {t("menu.language")}
                             </button>
                             <div className="h-px w-full bg-[#3d3d3d]" />
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setLangOpen(false);
-                                setUserMenuOpen(false);
-                              }}
-                              className="flex h-[45px] w-full items-center justify-between px-[15px] text-left text-[16px] text-[#909090] hover:bg-[#3a3a3a]"
-                            >
-                              English
-                              <span className="text-[13px]">✓</span>
-                            </button>
+                            {LOCALES.map((item) => (
+                              <button
+                                key={item.code}
+                                type="button"
+                                onClick={() => {
+                                  setLocale(item.code);
+                                  setLangOpen(false);
+                                  setUserMenuOpen(false);
+                                }}
+                                className="flex h-[45px] w-full items-center justify-between px-[15px] text-left text-[16px] text-[#909090] hover:bg-[#3a3a3a]"
+                              >
+                                {item.native}
+                                {locale === item.code && <span className="text-[13px]">✓</span>}
+                              </button>
+                            ))}
                           </>
                         ) : (
                           <>
                             <div className="flex h-[53px] items-center px-[15px]">
                               <span className="truncate text-[16px] text-[#e4e4e4]">
-                                {viewer?.email ?? viewer?.name ?? "Member"}
+                                {viewer?.email ?? viewer?.name ?? t("menu.member")}
                               </span>
                             </div>
 
@@ -386,24 +394,26 @@ export default function TopBar({
                               onClick={() => setUserMenuOpen(false)}
                               className="mt-1 flex h-[52px] items-center px-[15px] text-[16px] font-bold text-[#e4e4e4] hover:bg-[#3a3a3a]"
                             >
-                              Profile
+                              {t("menu.profile")}
                             </Link>
                             <Link
                               href="/settings"
                               onClick={() => setUserMenuOpen(false)}
                               className="flex h-[52px] items-center px-[15px] text-[16px] font-bold text-[#e4e4e4] hover:bg-[#3a3a3a]"
                             >
-                              Settings
+                              {t("menu.settings")}
                             </Link>
                             <Link
                               href="/affiliates"
                               onClick={() => setUserMenuOpen(false)}
                               className="flex h-[52px] items-center px-[15px] text-[16px] font-bold text-[#e4e4e4] hover:bg-[#3a3a3a]"
                             >
-                              Affiliates
+                              {t("menu.affiliates")}
                             </Link>
 
                             <div className="h-px w-full bg-[#3d3d3d]" />
+
+                            <ThemeToggle />
 
                             <button
                               type="button"
@@ -411,7 +421,8 @@ export default function TopBar({
                               className="mt-1 flex h-[45px] w-full items-center gap-2 px-[15px] text-left text-[16px] text-[#909090] hover:bg-[#3a3a3a]"
                             >
                               <Globe size={16} />
-                              Language
+                              {t("menu.language")}
+                              <span className="ml-auto text-[13px]">{locale === "ar" ? "العربية" : "English"}</span>
                               <ChevronRight size={15} className="ml-auto" />
                             </button>
 
@@ -420,21 +431,21 @@ export default function TopBar({
                               onClick={() => setUserMenuOpen(false)}
                               className="flex h-[45px] items-center px-[15px] text-[16px] text-[#909090] hover:bg-[#3a3a3a]"
                             >
-                              Help center
+                              {t("menu.help")}
                             </Link>
                             <Link
                               href="/signup"
                               onClick={() => setUserMenuOpen(false)}
                               className="flex h-[45px] items-center px-[15px] text-[16px] text-[#909090] hover:bg-[#3a3a3a]"
                             >
-                              Create a community
+                              {t("menu.create")}
                             </Link>
                             <Link
                               href="/discovery"
                               onClick={() => setUserMenuOpen(false)}
                               className="flex h-[45px] items-center px-[15px] text-[16px] text-[#909090] hover:bg-[#3a3a3a]"
                             >
-                              Discover communities
+                              {t("menu.discover")}
                             </Link>
 
                             <button
@@ -442,7 +453,7 @@ export default function TopBar({
                               onClick={() => void signOut()}
                               className="flex h-[53px] w-full items-center px-[15px] text-left text-[16px] text-[#909090] hover:bg-[#3a3a3a]"
                             >
-                              Log out
+                              {t("menu.logout")}
                             </button>
                           </>
                         )}
@@ -452,10 +463,10 @@ export default function TopBar({
                 ) : (
                   <div className="ml-1 hidden items-center gap-2 sm:flex">
                     <Link href="/login" className="px-2 text-[15px] font-medium text-fg/80 hover:text-fg">
-                      Log In
+                      {t("auth.login")}
                     </Link>
                     <Link href="/signup" className="sk-btn sk-btn-accent h-9 px-4 text-[13px]">
-                      Sign Up
+                      {t("auth.signup")}
                     </Link>
                   </div>
                 )}
@@ -463,10 +474,10 @@ export default function TopBar({
             ) : (
               <div className="flex items-center gap-2">
                 <Link href="/login" className="px-2 text-[15px] font-medium text-fg/80 hover:text-fg">
-                  Log In
+                  {t("auth.login")}
                 </Link>
                 <Link href="/signup" className="sk-btn sk-btn-accent h-9 px-4 text-[13px]">
-                  Sign Up
+                  {t("auth.signup")}
                 </Link>
               </div>
             )}
@@ -489,7 +500,7 @@ export default function TopBar({
                           : "text-[#9b9b9b] hover:text-fg"
                       }`}
                     >
-                      {tab.label}
+                      {t(`nav.${tab.key}`)}
                     </Link>
                   );
                 })}

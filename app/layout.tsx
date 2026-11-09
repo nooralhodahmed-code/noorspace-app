@@ -4,8 +4,12 @@ import { Roboto } from "next/font/google";
 import PresenceHeartbeat from "@/components/skool/PresenceHeartbeat";
 import CookieConsent from "@/components/skool/CookieConsent";
 import ReferralClaim from "@/components/skool/ReferralClaim";
+import { LocaleProvider } from "@/components/skool/LocaleProvider";
+import { dirFor } from "@/lib/i18n";
+import { getLocale } from "@/lib/locale-server";
 import { drainNotificationEmails } from "@/lib/email-queue";
 import "./globals.css";
+import "./theme-light.css";
 
 const roboto = Roboto({
   subsets: ["latin"],
@@ -20,16 +24,26 @@ export const metadata: Metadata = {
     "Discover communities or create your own. Build your community, courses, and events in one place.",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
   after(() => drainNotificationEmails());
+  const locale = await getLocale();
 
   return (
-    <html lang="en" dir="ltr" className={roboto.variable}>
+    <html lang={locale} dir={dirFor(locale)} className={roboto.variable} suppressHydrationWarning>
       <body className="min-h-screen bg-ink text-fg">
-        <PresenceHeartbeat />
-        <ReferralClaim />
-        {children}
-        <CookieConsent />
+        <script
+          // Applies the saved theme before first paint so there is no flash.
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{if(localStorage.getItem('noorspace.theme')==='light'){document.documentElement.dataset.theme='light'}}catch(e){}",
+          }}
+        />
+        <LocaleProvider initialLocale={locale}>
+          <PresenceHeartbeat />
+          <ReferralClaim />
+          {children}
+          <CookieConsent />
+        </LocaleProvider>
       </body>
     </html>
   );
