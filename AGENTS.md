@@ -27,6 +27,16 @@ asks only what Skool asks (group name), never name/email/password again.
 ## RULE 4 — Keep `AGENTS.md` honest
 When Skool's behaviour is verified/measured, note the numbers here so later work matches.
 
+## RULE 5 — Joining is idempotent
+`memberships` has a unique index on `(community_id, member_id)`; `member_count` is
+`count(*)` of active rows, so a duplicate would inflate the member count and fire a second
+"joined" notification. Always join through the `join_community(uuid)` RPC (or
+`redeem_invite`), never a raw insert. The owner's membership is created by the
+`trg_add_creator_membership` trigger — do not insert it again after creating a community.
+A signed-in visitor on `/signup/create?next=…` must never see account fields (RULE 3); the
+server resolves the join and sends an existing member straight to the feed.
+
+
 ## Measured: guest community About page (skool.com/<community>/about)
 Card `770px`, bg `#333`, radius 10, padding `24px 32px 20px` (content width 704).
 - Title `23px/700`, line-height 34.5 → 35px tall.

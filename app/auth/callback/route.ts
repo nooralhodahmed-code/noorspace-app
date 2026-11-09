@@ -65,12 +65,8 @@ export async function GET(request: Request) {
           .single();
 
         if (created) {
-          await supabase.from("memberships").insert({
-            community_id: created.id,
-            member_id: user.id,
-            status: "active",
-          });
-
+          // The trg_add_creator_membership trigger already inserted the owner row — inserting
+          // it here as well used to create a duplicate and count the owner twice.
           // Greeting email for brand-new community owners. Never blocks the redirect.
           if (user.email) {
             after(async () => {

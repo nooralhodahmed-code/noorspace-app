@@ -37,11 +37,13 @@ export default async function CommunityPage({
   const { supabase, user } = await getViewer();
   const isMember = user ? await isCommunityMember(community.id, user.id) : false;
 
-  // Back from signup with a join intent: finish joining, then show the feed.
-  if (wantsJoin && user && !isMember) {
-    await supabase
-      .from("memberships")
-      .insert({ community_id: community.id, member_id: user.id, status: "active" });
+  // Back from signup/login with a join intent: finish joining, then show the feed.
+  // join_community is idempotent — an existing member is never added twice (no duplicate
+  // row, so member_count and the "joined" notification cannot fire again).
+  if (wantsJoin && user) {
+    if (!isMember) {
+      await supabase.rpc("join_community", { p_community_id: community.id });
+    }
     redirect(`/${slug}`);
   }
 

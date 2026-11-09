@@ -60,15 +60,13 @@ export default function JoinButton({
       return;
     }
 
+    // Idempotent: the database keeps one membership per (community, member), so a
+    // double click or an already-joined account never inflates the member count.
     const { error } = inviteToken
       ? await supabase.rpc("redeem_invite", { p_token: inviteToken })
-      : await supabase.from("memberships").insert({
-          community_id: communityId,
-          member_id: user.id,
-          status: "active",
-        });
+      : await supabase.rpc("join_community", { p_community_id: communityId });
 
-    if (error && error.code !== "23505") {
+    if (error) {
       setState("error");
       return;
     }

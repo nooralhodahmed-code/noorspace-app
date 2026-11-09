@@ -33,10 +33,13 @@ export default function SignupCreateForm({ next, signedIn, userId }: Props) {
   const [slug, setSlug] = useState("");
   const [error, setError] = useState("");
   const [needsConfirmation, setNeedsConfirmation] = useState(false);
+  const [needsLogin, setNeedsLogin] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const joinMode = Boolean(next);
-  const accountStep = joinMode || !signedIn;
+  // RULE 3: a session already exists, so never ask for account fields again.
+  const accountStep = !signedIn;
+  const loginHref = next ? `/login?next=${encodeURIComponent(next)}` : "/login";
 
   const onNameChange = (value: string) => {
     setCommunityName(value.slice(0, 30));
@@ -46,6 +49,13 @@ export default function SignupCreateForm({ next, signedIn, userId }: Props) {
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     setError("");
+
+    // Signed in already: the community page joins idempotently and skips re-joining.
+    if (joinMode && signedIn) {
+      router.push(next!);
+      router.refresh();
+      return;
+    }
 
     if (joinMode) {
       if (!fullName || !email || !password) {
@@ -66,7 +76,9 @@ export default function SignupCreateForm({ next, signedIn, userId }: Props) {
       });
 
       if (joinError) {
-        setError(joinError.message);
+        const alreadyRegistered = joinError.message.toLowerCase().includes("already registered");
+        setError(alreadyRegistered ? "That email already has an account. Log in and we will add you to the community." : joinError.message);
+        setNeedsLogin(alreadyRegistered);
         setLoading(false);
         return;
       }
@@ -151,12 +163,8 @@ export default function SignupCreateForm({ next, signedIn, userId }: Props) {
       return;
     }
 
-    await supabase.from("memberships").insert({
-      community_id: community.id,
-      member_id: creatorId,
-      status: "active",
-    });
-
+    // No membership insert here: trg_add_creator_membership creates the owner row on
+    // community insert. Adding one manually duplicated it and doubled the member count.
     router.push(`/${community.slug}`);
     router.refresh();
   };
@@ -173,7 +181,7 @@ export default function SignupCreateForm({ next, signedIn, userId }: Props) {
             We sent a confirmation link to <span className="text-white">{email}</span>. Confirm your email, then log in to
             {joinMode ? " finish joining the community." : " finish setting up your community."}
           </p>
-          <Link href="/login" className="sk-btn sk-btn-accent mt-8 h-12 w-full">
+          <Link href={loginHref} className="sk-btn sk-btn-accent mt-8 h-12 w-full">
             Go to log in
           </Link>
         </main>
@@ -185,17 +193,21 @@ export default function SignupCreateForm({ next, signedIn, userId }: Props) {
     <div className="min-h-screen bg-ink">
       <header className="flex h-14 items-center justify-between px-5 md:px-8">
         <Logo />
-        <Link href="/login" className="text-sm font-semibold text-white/75 hover:text-white">
+        <Link href={loginHref} className="text-sm font-semibold text-white/75 hover:text-white">
           Log In
         </Link>
       </header>
 
       <main className="mx-auto w-full max-w-[480px] px-5 pb-24 pt-12">
         <h1 className="text-[30px] font-bold leading-tight text-white">
-          {joinMode ? "Create your account" : "Create your community"}
+          {joinMode ? (signedIn ? "Join this community" : "Create your account") : "Create your community"}
         </h1>
         <p className="mt-2 text-[15px] text-mut">
-          {joinMode ? "Sign up and you will be added to the community." : "You can change this later."}
+          {joinMode
+            ? signedIn
+              ? "You are signed in, so we will add you to this community."
+              : "Sign up and you will be added to the community."
+            : "You can change this later."}
         </p>
 
         <form onSubmit={submit} className="mt-8 space-y-4">
@@ -264,9 +276,15 @@ export default function SignupCreateForm({ next, signedIn, userId }: Props) {
             <p className="rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-red-300">{error}</p>
           )}
 
+          {needsLogin && (
+            <Link href={loginHref} className="sk-btn h-12 w-full text-[15px]">
+              Log in to finish joining
+            </Link>
+          )}
+
           <button type="submit" disabled={loading} className="sk-btn sk-btn-accent h-12 w-full disabled:opacity-60">
             {loading && <Loader2 size={16} className="animate-spin" />}
-            {joinMode ? "Sign up and join" : "Create community"}
+            {joinMode ? (signedIn ? "Join community" : "Sign up and join") : "Create community"}
           </button>
 
           <p className="text-center text-[12px] text-dim">
