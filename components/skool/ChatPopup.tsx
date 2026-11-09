@@ -1,13 +1,18 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  Check,
+  CheckCheck,
   ChevronDown,
   Expand,
+  Mic,
   MoreHorizontal,
   Paperclip,
   Search,
+  Send,
   Smile,
+  Trash2,
   X,
 } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
@@ -22,7 +27,23 @@ type Conversation = {
   other: PublicProfile | null;
   unread?: boolean;
 };
-type Message = { id: string; sender_id: string; content: string; image_url?: string | null; created_at: string };
+type Message = {
+  id: string;
+  sender_id: string;
+  content: string;
+  image_url?: string | null;
+  audio_url?: string | null;
+  delivered_at?: string | null;
+  read_at?: string | null;
+  created_at: string;
+};
+
+const MESSAGE_COLUMNS = "id, sender_id, content, image_url, audio_url, delivered_at, read_at, created_at";
+
+function recordingLength(seconds: number) {
+  const minutes = Math.floor(seconds / 60);
+  return `${minutes}:${String(seconds % 60).padStart(2, "0")}`;
+}
 
 const PANEL_OFFSET = "max(12px, calc((100vw - 1085px) / 2))";
 
@@ -58,7 +79,15 @@ function Avatar({
   );
 }
 
-export default function ChatPopup({ onClose, withMemberId = null }: { onClose: () => void; withMemberId?: string | null }) {
+export default function ChatPopup({
+  onClose,
+  withMemberId = null,
+  communityId = null,
+}: {
+  onClose: () => void;
+  withMemberId?: string | null;
+  communityId?: string | null;
+}) {
   const supabase = useMemo(() => createClient(), []);
   const [viewerId, setViewerId] = useState<string | null>(null);
   const [viewerProfile, setViewerProfile] = useState<PublicProfile | null>(null);
@@ -71,7 +100,13 @@ export default function ChatPopup({ onClose, withMemberId = null }: { onClose: (
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState("");
+  const [recording, setRecording] = useState(false);
+  const [recordSeconds, setRecordSeconds] = useState(0);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const cancelledRef = useRef(false);
+  const timerRef = useRef<number | null>(null);
 
   useEffect(() => {
     const load = async () => {
@@ -182,6 +217,37 @@ export default function ChatPopup({ onClose, withMemberId = null }: { onClose: (
     if (messages.length > 0) bottomRef.current?.scrollIntoView({ block: "end" });
   }, [messages, active]);
 
+  // WhatsApp-style receipts: a message is "delivered" once the recipient's
+  // client has received it, and "read" once they open the conversation.
+  const markConversationRead = useCallback(
+    async (conversationId: string) => {
+      if (!viewerId) return;
+      const now = new Date().toISOString();
+      await supabase
+        .from("messages")
+        .update({ delivered_at: now })
+        .eq("conversation_id", conversationId)
+        .neq("sender_id", viewerId)
+        .is("delivered_at", null);
+      await supabase
+        .from("messages")
+        .update({ read_at: now, is_read: true })
+        .eq("conversation_id", conversationId)
+        .neq("sender_id", viewerId)
+        .is("read_at", null);
+    },
+    [supabase, viewerId]
+  );
+
+  useEffect(() => {
+    if (!active?.id) return;
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void markConversationRead(active.id);
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, [active?.id, markConversationRead]);
+
   useEffect(() => {
     if (!viewerId) return;
 
@@ -193,6 +259,11 @@ export default function ChatPopup({ onClose, withMemberId = null }: { onClose: (
 
         if (active?.id === message.conversation_id) {
           setMessages((current) => (current.some((row) => row.id === message.id) ? current : [...current, message]));
+          // Only stamp "read" while the window is actually in front of the member;
+          // otherwise the message stays at "delivered" until they come back.
+          if (message.sender_id !== viewerId && document.visibilityState === "visible") {
+            void markConversationRead(message.conversation_id);
+          }
         }
 
         setConversations((current) =>
@@ -208,22 +279,114 @@ export default function ChatPopup({ onClose, withMemberId = null }: { onClose: (
           )
         );
       })
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "messages" }, (payload) => {
+        const message = payload.new as Message;
+        setMessages((current) =>
+          current.map((row) =>
+            row.id === message.id
+              ? { ...row, delivered_at: message.delivered_at, read_at: message.read_at }
+              : row
+          )
+        );
+      })
       .subscribe();
 
     return () => {
       void supabase.removeChannel(channel);
     };
-  }, [active?.id, supabase, viewerId]);
+  }, [active?.id, markConversationRead, supabase, viewerId]);
 
   const loadMessages = async (conversationId: string) => {
     const { data } = await supabase
       .from("messages")
-      .select("id, sender_id, content, image_url, created_at")
+      .select(MESSAGE_COLUMNS)
       .eq("conversation_id", conversationId)
       .eq("is_deleted", false)
       .order("created_at", { ascending: true });
     setMessages((data ?? []) as Message[]);
   };
+
+  const sendVoice = async (blob: Blob) => {
+    if (!active || !viewerId) return;
+    setSending(true);
+    const extension = blob.type.includes("mp4") ? "m4a" : blob.type.includes("ogg") ? "ogg" : "webm";
+    const path = `chat/${active.id}/${viewerId}-${Date.now()}.${extension}`;
+    const { error: uploadError } = await supabase.storage.from("post-files").upload(path, blob, {
+      upsert: false,
+      contentType: blob.type || "audio/webm",
+    });
+    if (uploadError) {
+      setSending(false);
+      setSendError(friendlyDbError(uploadError.message));
+      return;
+    }
+    const { data: url } = supabase.storage.from("post-files").getPublicUrl(path);
+    const { data, error } = await supabase
+      .from("messages")
+      .insert({
+        conversation_id: active.id,
+        sender_id: viewerId,
+        content: "Voice message",
+        audio_url: url.publicUrl,
+        type: "audio",
+      })
+      .select(MESSAGE_COLUMNS)
+      .single();
+    setSending(false);
+    if (error || !data) {
+      setSendError(friendlyDbError(error?.message));
+      return;
+    }
+    setMessages((current) => [...current, data as Message]);
+  };
+
+  const stopRecording = (cancel = false) => {
+    cancelledRef.current = cancel;
+    if (timerRef.current !== null) {
+      window.clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+    recorderRef.current?.stop();
+  };
+
+  const startRecording = async () => {
+    if (!active || !viewerId || sending || recording) return;
+    setSendError("");
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mimeType = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"].find((type) =>
+        MediaRecorder.isTypeSupported(type)
+      );
+      const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+      chunksRef.current = [];
+      cancelledRef.current = false;
+      recorder.ondataavailable = (event) => {
+        if (event.data.size > 0) chunksRef.current.push(event.data);
+      };
+      recorder.onstop = () => {
+        stream.getTracks().forEach((track) => track.stop());
+        const blob = new Blob(chunksRef.current, { type: recorder.mimeType || "audio/webm" });
+        setRecording(false);
+        setRecordSeconds(0);
+        recorderRef.current = null;
+        if (!cancelledRef.current && blob.size > 0) void sendVoice(blob);
+      };
+      recorder.start();
+      recorderRef.current = recorder;
+      setRecording(true);
+      setRecordSeconds(0);
+      timerRef.current = window.setInterval(() => setRecordSeconds((seconds) => seconds + 1), 1000);
+    } catch {
+      setSendError("Microphone access is blocked. Allow the microphone to record a voice message.");
+    }
+  };
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) window.clearInterval(timerRef.current);
+      recorderRef.current?.stop();
+    };
+  }, []);
 
   const sendImage = async (file: File) => {
     if (!active || !viewerId) return;
@@ -239,7 +402,7 @@ export default function ChatPopup({ onClose, withMemberId = null }: { onClose: (
     const { data, error } = await supabase
       .from("messages")
       .insert({ conversation_id: active.id, sender_id: viewerId, content: "", image_url: url.publicUrl, type: "image" })
-      .select("id, sender_id, content, image_url, created_at")
+      .select(MESSAGE_COLUMNS)
       .single();
     setSending(false);
     if (error || !data) return;
@@ -259,28 +422,30 @@ export default function ChatPopup({ onClose, withMemberId = null }: { onClose: (
         .eq("user_id", viewerId);
     }
     await loadMessages(conversation.id);
+    await markConversationRead(conversation.id);
   };
 
   const startChat = async (member: ChatMember) => {
     if (!viewerId) return;
 
-    const { data: conversation, error } = await supabase
-      .from("conversations")
-      .insert({ community_id: null })
-      .select("id")
-      .single();
+    const { data: conversationId, error } = await supabase.rpc("start_conversation", {
+      p_other: member.member_id,
+      p_community: communityId,
+    });
 
-    if (error || !conversation) return;
-
-    await supabase
-      .from("conversation_participants")
-      .insert({ conversation_id: conversation.id, user_id: viewerId });
-    await supabase
-      .from("conversation_participants")
-      .insert({ conversation_id: conversation.id, user_id: member.member_id });
+    if (error || !conversationId) {
+      setSendError(
+        error?.message?.includes("does not accept messages")
+          ? `${displayName(member)} is not accepting messages right now.`
+          : error?.message?.includes("turned off")
+            ? "Member-to-member chat is turned off in this community."
+            : error?.message ?? "Could not start this chat."
+      );
+      return;
+    }
 
     const next: Conversation = {
-      id: (conversation as { id: string }).id,
+      id: conversationId as string,
       last_message_preview: null,
       last_message_at: null,
       other: member,
@@ -317,7 +482,7 @@ export default function ChatPopup({ onClose, withMemberId = null }: { onClose: (
     const { data, error } = await supabase
       .from("messages")
       .insert({ conversation_id: active.id, sender_id: viewerId, content, type: "text" })
-      .select("id, sender_id, content, created_at")
+      .select(MESSAGE_COLUMNS)
       .single();
 
     setSending(false);
@@ -354,7 +519,11 @@ export default function ChatPopup({ onClose, withMemberId = null }: { onClose: (
                 <span className="text-[14px] font-normal text-dim">@{active.other?.username ?? "member"}</span>
               </p>
               <p className="text-[13px] leading-5 text-dim">
-                {active.last_message_at ? `active ${relativeTime(active.last_message_at)} ago` : "new conversation"}
+                {active.last_message_at
+                  ? /now$/.test(relativeTime(active.last_message_at))
+                    ? "active now"
+                    : `active ${relativeTime(active.last_message_at)} ago`
+                  : "new conversation"}
               </p>
             </div>
 
@@ -385,15 +554,33 @@ export default function ChatPopup({ onClose, withMemberId = null }: { onClose: (
                 {messages.map((message) => {
                   const mine = message.sender_id === viewerId;
                   const author = mine ? viewerProfile : active.other;
+                  const authorName = mine ? displayName(viewerProfile) : otherName;
                   return (
                     <div key={message.id} className="mt-3 flex gap-3 rounded-[8px] px-1 py-1">
-                      <Avatar profile={author} size={32} name={mine ? "You" : otherName} />
+                      <Avatar profile={author} size={32} name={authorName} />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-baseline gap-2">
-                          <span className="text-[15px] font-medium text-fg">{mine ? "You" : otherName}</span>
-                          <span className="ml-auto text-[12px] text-dim">{clock(message.created_at)}</span>
+                          <span className="text-[15px] font-medium text-fg">{authorName}</span>
+                          <span className="ml-auto flex items-center gap-1 text-[12px] text-dim">
+                            {clock(message.created_at)}
+                            {mine &&
+                              (message.read_at ? (
+                                <CheckCheck size={15} className="text-[#53bdeb]" aria-label="Read" />
+                              ) : message.delivered_at ? (
+                                <CheckCheck size={15} className="text-mut" aria-label="Delivered" />
+                              ) : (
+                                <Check size={15} className="text-mut" aria-label="Sent" />
+                              ))}
+                          </span>
                         </div>
-                        {message.image_url ? (
+                        {message.audio_url ? (
+                          <audio
+                            controls
+                            preload="metadata"
+                            src={message.audio_url}
+                            className="mt-1 h-9 w-[260px] max-w-full"
+                          />
+                        ) : message.image_url ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
                             src={message.image_url}
@@ -420,46 +607,83 @@ export default function ChatPopup({ onClose, withMemberId = null }: { onClose: (
           )}
 
           <div className="flex h-[70px] shrink-0 items-center gap-3 bg-[#333333] px-4">
-            <input
-              value={text}
-              onChange={(event) => setText(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter" && !event.shiftKey) {
-                  event.preventDefault();
-                  void send();
-                }
-              }}
-              placeholder={`Message ${otherName}`}
-              className="h-10 min-w-0 flex-1 bg-transparent text-[16px] text-fg outline-none placeholder:text-mut"
-            />
-            <div className="flex items-center gap-3 text-mut">
-              <label className="cursor-pointer hover:text-fg" aria-label="Attach image">
-                <Paperclip size={18} />
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
+            {recording ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => stopRecording(true)}
+                  aria-label="Cancel voice message"
+                  className="text-mut hover:text-danger"
+                >
+                  <Trash2 size={18} />
+                </button>
+                <span className="flex items-center gap-2 text-[15px] text-fg">
+                  <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-danger" />
+                  {recordingLength(recordSeconds)}
+                </span>
+                <span className="min-w-0 flex-1" />
+                <button
+                  type="button"
+                  onClick={() => stopRecording(false)}
+                  aria-label="Send voice message"
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-[#1b9e55] text-white hover:opacity-90"
+                >
+                  <Send size={18} />
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => void startRecording()}
                   disabled={sending}
-                  onChange={(event) => {
-                    const file = event.target.files?.[0];
-                    if (file) void sendImage(file);
-                    event.target.value = "";
+                  aria-label="Record voice message"
+                  className="shrink-0 text-mut hover:text-fg disabled:opacity-40"
+                >
+                  <Mic size={20} />
+                </button>
+                <input
+                  value={text}
+                  onChange={(event) => setText(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" && !event.shiftKey) {
+                      event.preventDefault();
+                      void send();
+                    }
                   }}
+                  placeholder={`Message ${otherName}`}
+                  className="h-10 min-w-0 flex-1 bg-transparent text-[16px] text-fg outline-none placeholder:text-mut"
                 />
-              </label>
-              <button type="button" aria-label="Add emoji" className="hover:text-fg">
-                <Smile size={18} />
-              </button>
-              <button
-                type="button"
-                aria-label="Send"
-                onClick={() => void send()}
-                disabled={sending || !text.trim()}
-                className="text-[13px] font-semibold hover:text-fg disabled:opacity-40"
-              >
-                GIF
-              </button>
-            </div>
+                <div className="flex items-center gap-3 text-mut">
+                  <label className="cursor-pointer hover:text-fg" aria-label="Attach image">
+                    <Paperclip size={18} />
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      disabled={sending}
+                      onChange={(event) => {
+                        const file = event.target.files?.[0];
+                        if (file) void sendImage(file);
+                        event.target.value = "";
+                      }}
+                    />
+                  </label>
+                  <button type="button" aria-label="Add emoji" className="hover:text-fg">
+                    <Smile size={18} />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Send"
+                    onClick={() => void send()}
+                    disabled={sending || !text.trim()}
+                    className="text-[13px] font-semibold hover:text-fg disabled:opacity-40"
+                  >
+                    GIF
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         </div>
       </div>

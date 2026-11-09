@@ -37,7 +37,7 @@ export default async function LeaderboardsPage({ params }: { params: Promise<{ s
               )}
             </span>
             <p className="mt-4 text-[24px] font-bold text-white">
-              {viewerProfile ? displayName(viewerProfile) : "You"}
+              {displayName(viewerProfile)}
             </p>
             <p className="mt-1 text-[16px] font-semibold text-link">Level {viewerLevel.level}</p>
             <p className="mt-2 text-[14px] text-mut">

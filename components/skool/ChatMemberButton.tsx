@@ -9,9 +9,11 @@ import ChatPopup from "./ChatPopup";
  */
 export default function ChatMemberButton({
   memberId,
+  communityId = null,
   blockedReason = null,
 }: {
   memberId: string;
+  communityId?: string | null;
   blockedReason?: string | null;
 }) {
   const [open, setOpen] = useState(false);
@@ -38,7 +40,7 @@ export default function ChatMemberButton({
       >
         Chat
       </button>
-      {open && <ChatPopup withMemberId={memberId} onClose={() => setOpen(false)} />}
+      {open && <ChatPopup withMemberId={memberId} communityId={communityId} onClose={() => setOpen(false)} />}
     </>
   );
 }

@@ -18,6 +18,7 @@ import {
 import Logo from "./Logo";
 import NotificationsPopup from "./NotificationsPopup";
 import ChatPopup from "./ChatPopup";
+import ChatDeliveryWatcher from "./ChatDeliveryWatcher";
 import { createClient } from "@/utils/supabase/client";
 import { TABS, type TabKey } from "@/lib/format";
 
@@ -348,7 +349,7 @@ export default function TopBar({
                           <>
                             <div className="flex h-[53px] items-center px-[15px]">
                               <span className="truncate text-[16px] text-[#e4e4e4]">
-                                {viewer?.email ?? viewer?.name ?? "You"}
+                                {viewer?.email ?? viewer?.name ?? "Member"}
                               </span>
                             </div>
 
@@ -470,6 +471,7 @@ export default function TopBar({
         )}
       </header>
 
+      {isLoggedIn && <ChatDeliveryWatcher />}
       {chatOpen && <ChatPopup onClose={() => setChatOpen(false)} />}
     </>
   );

@@ -117,6 +117,7 @@ export default async function MembersPage({
                 {row.member_id === user.id ? null : (
                   <ChatMemberButton
                     memberId={row.member_id}
+                    communityId={community.id}
                     blockedReason={
                       !viewerIsAdmin && !memberChatAllowed
                         ? "Member-to-member chat is turned off in this community"

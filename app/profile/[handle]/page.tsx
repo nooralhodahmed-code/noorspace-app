@@ -21,7 +21,7 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
         viewer={
           user
             ? {
-                name: viewerProfile?.display_name || viewerProfile?.full_name || user.email || "You",
+                name: viewerProfile?.display_name || viewerProfile?.full_name || user.email || "Member",
                 avatar_url: viewerProfile?.avatar_url ?? null,
                 username: viewerProfile?.username ?? null,
               }
