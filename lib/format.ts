@@ -16,6 +16,7 @@ export type CommunitySummary = {
   is_published: boolean;
   creator_id: string;
   created_at: string;
+  join_mode?: string | null;
   settings?: { tags?: unknown } | null;
   rating_avg?: number | null;
   rating_count?: number | null;

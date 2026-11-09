@@ -1,4 +1,5 @@
 import { createClient } from "@/utils/supabase/server";
+import { notFound, redirect } from "next/navigation";
 import type {
   CommunityCategory,
   CommunitySummary,
@@ -26,6 +27,7 @@ const COMMUNITY_COLUMNS = [
   "billing_interval",
   "is_published",
   "creator_id",
+  "join_mode",
   "created_at",
   "settings",
   "rating_avg",
@@ -126,6 +128,68 @@ export async function isCommunityMember(communityId: string, userId: string) {
     .maybeSingle();
 
   return Boolean(data);
+}
+
+/** active / pending / cancelled / expired / banned, or null when there is no row. */
+export async function getMembershipStatus(communityId: string, userId: string) {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("memberships")
+    .select("status")
+    .eq("community_id", communityId)
+    .eq("member_id", userId)
+    .maybeSingle();
+
+  return ((data as { status: string } | null)?.status ?? null) as string | null;
+}
+
+/**
+ * Skool hides everything but the About page from non-members: `/classroom`, `/calendar`
+ * and `/-/members` bounce a guest back to `/about`. Returns the community for members.
+ */
+export async function getJoinedCommunity(slug: string) {
+  const { community } = await getCommunityBySlug(slug);
+  if (!community) notFound();
+
+  const { supabase, user } = await getViewer();
+  if (!user) redirect(`/${slug}`);
+
+  const status = await getMembershipStatus(community.id, user.id);
+  if (status !== "active") redirect(`/${slug}`);
+
+  return { community, user, supabase };
+}
+
+/** Pending join requests for a community (owner only, enforced by RLS). */
+export async function getJoinRequests(communityId: string) {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("memberships")
+    .select("id, member_id, joined_at")
+    .eq("community_id", communityId)
+    .eq("status", "pending")
+    .order("joined_at", { ascending: true });
+
+  const rows = (data ?? []) as Array<{ id: string; member_id: string; joined_at: string }>;
+  if (!rows.length) return [];
+
+  const profiles = await getPublicProfiles(rows.map((row) => row.member_id));
+  const byId = new Map(profiles.map((profile) => [profile.id, profile]));
+
+  return rows.map((row) => {
+    const profile = byId.get(row.member_id) ?? null;
+    return {
+      id: row.id,
+      member_id: row.member_id,
+      joined_at: row.joined_at,
+      name: displayNameOf(profile),
+      avatar_url: profile?.avatar_url ?? null,
+    };
+  });
+}
+
+function displayNameOf(profile: PublicProfile | null) {
+  return profile?.display_name || profile?.full_name || profile?.username || "Member";
 }
 
 export async function getViewerCommunities(userId: string) {

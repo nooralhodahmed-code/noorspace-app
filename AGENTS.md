@@ -61,4 +61,19 @@ The label always carries the real terms — never a generic word:
 - monthly → `JOIN $9/month`; one-time → `JOIN $97`. The `/month` suffix stays lowercase, so the
   button must not use a CSS `uppercase` transform.
 
+## Measured: what a non-member may see (Skool, verified)
+As a guest / non-member the group shows **no tab bar** — only the group name and the join CTA.
+`/classroom`, `/calendar` and `/-/members` all bounce back to the About page. Ours does the same:
+`getJoinedCommunity(slug)` in `lib/communities.ts` redirects to `/{slug}` unless the viewer has an
+**active** membership, and it guards classroom (incl. the course player), calendar, members, map,
+leaderboards, search and post pages. Never read member-only data before that check.
+
+## Two join modes (creator's choice, `communities.join_mode`)
+- `auto` (default) → `join_community()` inserts an `active` membership immediately.
+- `approval` → the row is inserted as `pending`; the creator approves or declines it with
+  `respond_join_request(membership_id, approve)`. Declining deletes the row so they can ask again.
+`member_count` counts **active rows only**, so a pending request is not a member. While pending the
+CTA reads `REQUEST PENDING` and the person still only sees the About page. Pending requests show up
+as a queue on `/-/members` for the owner (notification links to `/-/members?tab=requests`).
+
 <!-- END:noor-space-rules -->

@@ -13,6 +13,10 @@ type Props = {
   isMember: boolean;
   inviteToken?: string | null;
   label?: string;
+  /** "auto" joins right away, "approval" leaves the person pending until the creator decides. */
+  joinMode?: string | null;
+  /** active / pending / cancelled / expired / banned, or null when there is no row. */
+  membershipStatus?: string | null;
 };
 
 export default function JoinButton({
@@ -22,10 +26,15 @@ export default function JoinButton({
   isMember,
   inviteToken = null,
   label = "JOIN FOR FREE",
+  joinMode = "auto",
+  membershipStatus = null,
 }: Props) {
   const router = useRouter();
   const supabase = createClient();
   const [state, setState] = useState<"idle" | "loading" | "error">("idle");
+
+  const needsApproval = joinMode === "approval";
+  const ctaLabel = needsApproval ? "REQUEST TO JOIN" : label;
 
   if (isMember) {
     return (
@@ -38,6 +47,30 @@ export default function JoinButton({
     );
   }
 
+  if (membershipStatus === "pending") {
+    return (
+      <button
+        type="button"
+        disabled
+        className="flex h-12 w-full cursor-default items-center justify-center rounded-[4px] border-[0.8px] border-[#444] bg-[#333] text-[16px] font-bold text-[#909090]"
+      >
+        REQUEST PENDING
+      </button>
+    );
+  }
+
+  if (membershipStatus === "banned") {
+    return (
+      <button
+        type="button"
+        disabled
+        className="flex h-12 w-full cursor-default items-center justify-center rounded-[4px] border-[0.8px] border-[#444] bg-[#333] text-[16px] font-bold text-[#909090]"
+      >
+        YOU CANNOT JOIN
+      </button>
+    );
+  }
+
   if (!isLoggedIn) {
     const next = inviteToken ? `/${slug}?invite=${encodeURIComponent(inviteToken)}&join=1` : `/${slug}?join=1`;
     return (
@@ -45,7 +78,7 @@ export default function JoinButton({
         href={`/signup/create?next=${encodeURIComponent(next)}`}
         className="flex h-12 w-full items-center justify-center rounded-[4px] border-[0.8px] border-[#444] bg-[#f5d97b] text-[16px] font-bold text-[#222]"
       >
-        {label}
+        {ctaLabel}
       </Link>
     );
   }
@@ -83,7 +116,7 @@ export default function JoinButton({
         className="flex h-12 w-full items-center justify-center gap-2 rounded-[4px] border-[0.8px] border-[#444] bg-[#f5d97b] text-[16px] font-bold text-[#222] disabled:opacity-60"
       >
         {state === "loading" && <Loader2 size={16} className="animate-spin" />}
-        {state === "error" ? "TRY AGAIN" : label}
+        {state === "error" ? "TRY AGAIN" : ctaLabel}
       </button>
     );
 }

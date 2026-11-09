@@ -1,6 +1,5 @@
-import { notFound } from "next/navigation";
 import { Lock, ThumbsUp } from "lucide-react";
-import { getCommunityBySlug, getCommunityLeaderboard, getPublicProfile, getViewer } from "@/lib/communities";
+import { getCommunityLeaderboard, getJoinedCommunity, getPublicProfile } from "@/lib/communities";
 import {
   LEVELS,
   displayName,
@@ -11,11 +10,10 @@ import {
 
 export default async function LeaderboardsPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const { community } = await getCommunityBySlug(slug);
-  if (!community) notFound();
+  const { community, user } = await getJoinedCommunity(slug);
 
-  const [{ user }, leaderboard] = await Promise.all([getViewer(), getCommunityLeaderboard(community.id)]);
-  const viewerProfile = user ? await getPublicProfile(user.id) : null;
+  const leaderboard = await getCommunityLeaderboard(community.id);
+  const viewerProfile = await getPublicProfile(user.id);
   const viewerLevel = levelForPoints(viewerProfile?.xp_total ?? 0);
   const memberCount = community.member_count ?? 0;
 

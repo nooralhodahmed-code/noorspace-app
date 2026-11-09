@@ -4,7 +4,7 @@ import { CheckCircle2, ChevronLeft } from "lucide-react";
 import LessonCompleteButton from "@/components/skool/LessonCompleteButton";
 import CourseManager from "@/components/skool/CourseManager";
 import { createClient } from "@/utils/supabase/server";
-import { getCommunityBySlug, getViewer } from "@/lib/communities";
+import { getJoinedCommunity } from "@/lib/communities";
 
 type Lesson = {
   id: string;
@@ -54,10 +54,7 @@ export default async function LessonPage({
   const { slug, courseId } = await params;
   const { md } = await searchParams;
 
-  const { community } = await getCommunityBySlug(slug);
-  if (!community) notFound();
-
-  const supabase = await createClient();
+  const { community, supabase, user } = await getJoinedCommunity(slug);
   const { data: course } = await supabase
     .from("courses")
     .select("id, title, description, community_id")
@@ -68,7 +65,7 @@ export default async function LessonPage({
 
   if (!course) notFound();
 
-  const [{ data: modules }, { data: lessons }, { user }] = await Promise.all([
+  const [{ data: modules }, { data: lessons }] = await Promise.all([
     supabase.from("modules").select("id, title, order_index").eq("course_id", courseId).eq("is_deleted", false).order("order_index"),
     supabase
       .from("lessons")
@@ -76,7 +73,6 @@ export default async function LessonPage({
       .eq("course_id", courseId)
       .eq("is_deleted", false)
       .order("order_index"),
-    getViewer(),
   ]);
 
   const moduleList = (modules ?? []) as Module[];

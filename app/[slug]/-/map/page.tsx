@@ -1,15 +1,13 @@
-import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Globe2, Info } from "lucide-react";
 import MemberMap, { type CountryCount } from "@/components/skool/MemberMap";
 import { createClient } from "@/utils/supabase/server";
-import { getCommunityBySlug } from "@/lib/communities";
+import { getJoinedCommunity } from "@/lib/communities";
 import { COUNTRY_BY_CODE } from "@/lib/countries";
 
 export default async function MapPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const { community } = await getCommunityBySlug(slug);
-  if (!community) notFound();
+  const { community } = await getJoinedCommunity(slug);
 
   const supabase = await createClient();
   const { data } = await supabase.rpc("community_country_counts", { p_community: community.id });

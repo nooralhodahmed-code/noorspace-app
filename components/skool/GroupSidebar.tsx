@@ -3,7 +3,7 @@ import { ShieldAlert, Users } from "lucide-react";
 import GroupSettingsDrawer from "./GroupSettingsDrawer";
 import JoinButton from "./JoinButton";
 import { createClient } from "@/utils/supabase/server";
-import { getCommunityLeaderboard, getViewer } from "@/lib/communities";
+import { getCommunityLeaderboard, getMembershipStatus, getViewer } from "@/lib/communities";
 import { displayName, formatMembers, initialsFrom, joinLabel, type CommunitySummary, type PublicProfile } from "@/lib/format";
 
 type Props = {
@@ -22,6 +22,7 @@ export default async function GroupSidebar({ community, creator, isMember, isLog
   const { user } = await getViewer();
   const isOwner = user?.id === community.creator_id;
   const leaderboard = await getCommunityLeaderboard(community.id);
+  const membershipStatus = user ? await getMembershipStatus(community.id, user.id) : null;
 
   return (
     <aside className="w-full shrink-0 lg:w-[273px]">
@@ -81,6 +82,8 @@ export default async function GroupSidebar({ community, creator, isMember, isLog
                   category: community.category,
                   avatar_url: community.avatar_url,
                   cover_url: community.cover_url,
+                  media_urls: community.media_urls ?? null,
+                  join_mode: community.join_mode ?? "auto",
                   is_published: community.is_published,
                   creator_id: community.creator_id,
                 }}
@@ -95,6 +98,8 @@ export default async function GroupSidebar({ community, creator, isMember, isLog
                 isMember={isMember}
                 inviteToken={inviteToken}
                 label={joinLabel(community)}
+                joinMode={community.join_mode ?? "auto"}
+                membershipStatus={membershipStatus}
               />
             )}
 

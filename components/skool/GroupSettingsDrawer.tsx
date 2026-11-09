@@ -15,6 +15,7 @@ type Community = {
   avatar_url: string | null;
   cover_url: string | null;
   media_urls?: string[] | null;
+  join_mode?: string | null;
   is_published: boolean;
   creator_id: string;
 };
@@ -83,6 +84,9 @@ export default function GroupSettingsDrawer({
   const [coverUrl, setCoverUrl] = useState(community.cover_url ?? "");
   const [media, setMedia] = useState<string[]>(community.media_urls ?? []);
   const [mediaBusy, setMediaBusy] = useState(false);
+  const [joinMode, setJoinMode] = useState(community.join_mode === "approval" ? "approval" : "auto");
+  const [joinModeBusy, setJoinModeBusy] = useState(false);
+  const [joinModeError, setJoinModeError] = useState("");
   const [published, setPublished] = useState(community.is_published);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
@@ -273,6 +277,19 @@ export default function GroupSettingsDrawer({
         .remove([decodeURIComponent(path.split("?")[0])]);
     }
     await saveMedia(media.filter((item) => item !== url));
+  };
+
+  const saveJoinMode = async (next: "auto" | "approval") => {
+    if (next === joinMode || joinModeBusy) return;
+    setJoinModeBusy(true);
+    setJoinModeError("");
+    const { error: updateError } = await supabase.from("communities").update({ join_mode: next }).eq("id", community.id);
+    setJoinModeBusy(false);
+    if (updateError) {
+      setJoinModeError(updateError.message);
+      return;
+    }
+    setJoinMode(next);
   };
 
   const saveGeneral = async () => {
@@ -664,9 +681,60 @@ export default function GroupSettingsDrawer({
                       Leave community
                     </button>
                   ) : (
-                    <p className="mt-2 text-[13px] text-mut">
-                      You own this community. Members join from the public page; paid plans are configured under Plans.
-                    </p>
+                    <>
+                      <p className="mt-1 text-[13px] text-mut">Choose what happens when someone clicks join.</p>
+
+                      <div className="mt-4 space-y-2">
+                        {(
+                          [
+                            {
+                              value: "auto" as const,
+                              title: "Auto accept",
+                              hint: "Everyone who joins is added right away.",
+                            },
+                            {
+                              value: "approval" as const,
+                              title: "Manual approval",
+                              hint: "New members wait until you approve them.",
+                            },
+                          ]
+                        ).map((option) => {
+                          const active = joinMode === option.value;
+                          return (
+                            <button
+                              key={option.value}
+                              type="button"
+                              onClick={() => void saveJoinMode(option.value)}
+                              disabled={joinModeBusy}
+                              className={`flex w-full items-start gap-3 rounded-lg border px-3 py-3 text-left transition-colors ${
+                                active
+                                  ? "border-accent/60 bg-accent/10"
+                                  : "border-white/10 hover:border-white/25"
+                              }`}
+                            >
+                              <span
+                                className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
+                                  active ? "border-accent" : "border-white/30"
+                                }`}
+                              >
+                                {active && <span className="h-2 w-2 rounded-full bg-accent" />}
+                              </span>
+                              <span className="min-w-0">
+                                <span className="block text-[14px] font-medium text-fg">{option.title}</span>
+                                <span className="block text-[12px] text-dim">{option.hint}</span>
+                              </span>
+                              {joinModeBusy && active && <Loader2 size={14} className="ml-auto animate-spin text-dim" />}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {joinModeError && <p className="mt-3 text-[12px] text-danger">{joinModeError}</p>}
+
+                      <p className="mt-4 border-t border-white/[0.07] pt-4 text-[13px] text-mut">
+                        Members join from the public page; paid plans are configured under Plans.
+                      </p>
+                    </>
                   )}
                 </div>
               )}

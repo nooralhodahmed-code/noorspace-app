@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import GroupHeader from "@/components/skool/GroupHeader";
 import TopBar from "@/components/skool/TopBar";
-import { getCommunityBySlug, getPublicProfile, getViewer, getViewerCommunities } from "@/lib/communities";
+import { getCommunityBySlug, getMembershipStatus, getPublicProfile, getViewer, getViewerCommunities } from "@/lib/communities";
 
 export async function generateMetadata({
   params,
@@ -60,6 +60,7 @@ export default async function GroupLayout({
   const { user } = await getViewer();
   const groups = user ? await getViewerCommunities(user.id) : [];
   const viewerProfile = user ? await getPublicProfile(user.id) : null;
+  const membershipStatus = user ? await getMembershipStatus(community.id, user.id) : null;
 
   return (
     <div className="min-h-screen bg-ink">
@@ -67,6 +68,7 @@ export default async function GroupLayout({
         group={{ slug: community.slug, name: community.name, avatar_url: community.avatar_url }}
         groups={groups.map(({ slug: groupSlug, name, avatar_url }) => ({ slug: groupSlug, name, avatar_url }))}
         isLoggedIn={Boolean(user)}
+        showTabs={membershipStatus === "active"}
         viewer={
           user
             ? {

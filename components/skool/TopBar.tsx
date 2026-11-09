@@ -32,6 +32,7 @@ type Props = {
   groups?: NavGroup[];
   activeTab?: TabKey;
   isLoggedIn?: boolean;
+  showTabs?: boolean;
   viewer?: { name: string; avatar_url: string | null; username?: string | null; email?: string | null } | null;
   variant?: "app" | "marketing";
   searchPlaceholder?: string;
@@ -58,6 +59,7 @@ export default function TopBar({
   groups = [],
   activeTab = "community",
   isLoggedIn = false,
+  showTabs = true,
   viewer,
   variant = "app",
   searchPlaceholder,
@@ -442,7 +444,7 @@ export default function TopBar({
           </div>
         </div>
 
-        {group && (
+        {group && showTabs && (
           <div className="border-b border-white/10">
             <div className="mx-auto w-full max-w-[1085px] px-3">
               <nav className="flex h-10 items-stretch gap-6 overflow-x-auto">

@@ -1,7 +1,7 @@
-import { notFound } from "next/navigation";
 import { CalendarDays } from "lucide-react";
 import InviteButton from "@/components/skool/InviteButton";
-import { getCommunityBySlug, getCommunityMembers, getPublicProfile } from "@/lib/communities";
+import JoinRequests from "@/components/skool/JoinRequests";
+import { getCommunityMembers, getJoinRequests, getJoinedCommunity, getPublicProfile } from "@/lib/communities";
 import {
   displayName,
   formatMembers,
@@ -10,14 +10,22 @@ import {
   type MemberRow,
 } from "@/lib/format";
 
-export default async function MembersPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function MembersPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ tab?: string }>;
+}) {
   const { slug } = await params;
-  const { community } = await getCommunityBySlug(slug);
-  if (!community) notFound();
+  const { tab } = await searchParams;
+  const { community, user } = await getJoinedCommunity(slug);
+  const isOwner = user.id === community.creator_id;
 
-  const [members, creator] = await Promise.all([
+  const [members, creator, requests] = await Promise.all([
     getCommunityMembers(community.id),
     getPublicProfile(community.creator_id),
+    isOwner ? getJoinRequests(community.id) : Promise.resolve([]),
   ]);
 
   const rows: MemberRow[] =
@@ -45,6 +53,8 @@ export default async function MembersPage({ params }: { params: Promise<{ slug: 
           <InviteButton slug={community.slug} communityId={community.id} />
         </div>
       </div>
+
+      {isOwner && <JoinRequests requests={requests} highlight={tab === "requests"} />}
 
       <div className="mt-4 overflow-hidden rounded-xl border border-white/[0.07] bg-surface-2">
         {rows.length === 0 ? (

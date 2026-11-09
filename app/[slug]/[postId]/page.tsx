@@ -5,6 +5,7 @@ import CommentSection, { type CommentItem } from "@/components/skool/CommentSect
 import { createClient } from "@/utils/supabase/server";
 import {
   getCommunityBySlug,
+  getJoinedCommunity,
   getPublicProfile,
   getViewer,
   isCommunityMember,
@@ -17,8 +18,8 @@ export default async function PostPage({
   params: Promise<{ slug: string; postId: string }>;
 }) {
   const { slug, postId } = await params;
-  const { community } = await getCommunityBySlug(slug);
-  if (!community) notFound();
+  // Posts are member-only in Skool; a guest is sent back to the About page.
+  const { community } = await getJoinedCommunity(slug);
 
   const supabase = await createClient();
   const { data } = await supabase

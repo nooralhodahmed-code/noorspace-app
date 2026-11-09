@@ -1,11 +1,9 @@
-import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Search as SearchIcon } from "lucide-react";
-import { createClient } from "@/utils/supabase/server";
 import {
-  getCommunityBySlug,
   getCommunityCourses,
   getCommunityMembers,
+  getJoinedCommunity,
   getPublicProfiles,
 } from "@/lib/communities";
 import { displayName, initialsFrom, relativeTime } from "@/lib/format";
@@ -21,11 +19,9 @@ export default async function SearchPage({
 }) {
   const { slug } = await params;
   const { q = "", type = "community" } = await searchParams;
-  const { community } = await getCommunityBySlug(slug);
-  if (!community) notFound();
+  const { community, supabase } = await getJoinedCommunity(slug);
 
   const query = q.trim();
-  const supabase = await createClient();
 
   const [courses, members] = await Promise.all([
     getCommunityCourses(community.id),

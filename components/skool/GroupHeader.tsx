@@ -8,10 +8,11 @@ type Props = {
   group: NavGroup;
   groups: NavGroup[];
   isLoggedIn: boolean;
+  showTabs?: boolean;
   viewer: { name: string; avatar_url: string | null; username?: string | null; email?: string | null } | null;
 };
 
-export default function GroupHeader({ group, groups, isLoggedIn, viewer }: Props) {
+export default function GroupHeader({ group, groups, isLoggedIn, showTabs = true, viewer }: Props) {
   const pathname = usePathname();
   const rest = pathname.slice(`/${group.slug}`.length);
 
@@ -23,5 +24,14 @@ export default function GroupHeader({ group, groups, isLoggedIn, viewer }: Props
   else if (rest.startsWith("/-/leaderboards")) activeTab = "leaderboards";
   else if (rest.startsWith("/about")) activeTab = "about";
 
-  return <TopBar group={group} groups={groups} isLoggedIn={isLoggedIn} viewer={viewer} activeTab={activeTab} />;
+  return (
+    <TopBar
+      group={group}
+      groups={groups}
+      isLoggedIn={isLoggedIn}
+      viewer={viewer}
+      activeTab={activeTab}
+      showTabs={showTabs}
+    />
+  );
 }

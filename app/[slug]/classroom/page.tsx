@@ -1,16 +1,13 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { BookOpen } from "lucide-react";
 import CourseCreator from "@/components/skool/CourseCreator";
-import { getCommunityBySlug, getCommunityCourses, getViewer } from "@/lib/communities";
+import { getCommunityCourses, getJoinedCommunity } from "@/lib/communities";
 
 export default async function ClassroomPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const { community } = await getCommunityBySlug(slug);
-  if (!community) notFound();
-
-  const [courses, { user }] = await Promise.all([getCommunityCourses(community.id), getViewer()]);
-  const isOwner = user?.id === community.creator_id;
+  const { community, user } = await getJoinedCommunity(slug);
+  const courses = await getCommunityCourses(community.id);
+  const isOwner = user.id === community.creator_id;
 
   return (
     <main className="mx-auto w-full max-w-[1085px] px-3 pb-24 pt-[39px]">
