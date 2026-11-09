@@ -433,7 +433,7 @@ export default function ComposerGate({
                   </div>
                 )}
 
-                <div className="mt-3 flex items-center gap-2">
+                <div className="mt-3 flex flex-wrap items-center gap-2 sm:flex-nowrap">
                   <label
                     aria-label="Attach image or file"
                     className="group relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-mut hover:bg-white/[0.07] hover:text-fg"
@@ -513,7 +513,7 @@ export default function ComposerGate({
                       </span>
                     </button>
                     {emojiOpen && (
-                      <div className="absolute right-0 top-[44px] z-30 overflow-hidden rounded-lg shadow-[0_4px_8.4px_rgba(0,0,0,0.75)]">
+                      <div className="fixed left-1/2 top-1/2 z-[60] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-lg shadow-[0_4px_8.4px_rgba(0,0,0,0.75)] sm:absolute sm:left-auto sm:right-0 sm:top-[44px] sm:translate-x-0 sm:translate-y-0">
                         <EmojiPicker
                           theme={Theme.DARK}
                           width={288}
@@ -541,7 +541,7 @@ export default function ComposerGate({
                       </span>
                     </button>
                     {gifOpen && (
-                      <div className="absolute right-0 top-[44px] z-30">
+                      <div className="fixed left-1/2 top-1/2 z-[60] -translate-x-1/2 -translate-y-1/2 sm:absolute sm:left-auto sm:right-0 sm:top-[44px] sm:translate-x-0 sm:translate-y-0">
                         <GifPicker
                           onPick={(url) => {
                             setImages((current) => [...current, url].slice(0, 4));
@@ -595,7 +595,7 @@ export default function ComposerGate({
                     )}
                   </div>
 
-                  <div className="ml-auto flex items-center">
+                  <div className="ml-auto flex w-full items-center justify-end sm:w-auto">
                     <button
                       type="button"
                       onClick={() => {
