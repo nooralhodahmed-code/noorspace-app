@@ -73,7 +73,7 @@ export default function ReportButton({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className={className || (iconOnly ? "text-dim hover:text-danger" : "flex w-full items-center gap-2 px-3 py-2 text-left text-[13px] text-fg hover:bg-white/[0.07]")}
+        className={className || (iconOnly ? "text-dim hover:text-danger" : "flex w-full items-center gap-2 whitespace-nowrap px-3 py-2 text-left text-[13px] text-fg hover:bg-white/[0.07]")}
         aria-label={iconOnly ? "Report" : undefined}
       >
         <Flag size={iconOnly ? 14 : 14} />

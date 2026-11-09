@@ -32,6 +32,8 @@ export default function CommentSection({ postId, viewer, initialComments, canMod
   const [value, setValue] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [confirmId, setConfirmId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -64,12 +66,19 @@ export default function CommentSection({ postId, viewer, initialComments, canMod
   };
 
   const removeComment = async (id: string) => {
-    if (!window.confirm("Delete this comment?")) return;
-    const { error } = await supabase.from("comments").update({ is_deleted: true }).eq("id", id);
-    if (!error) {
-      setComments((list) => list.filter((comment) => comment.id !== id));
-      router.refresh();
+    setDeletingId(id);
+    // Hard delete: the soft delete (is_deleted = true) can never pass the
+    // "Hide deleted comments" SELECT policy check, so every attempt returned
+    // 403 / 42501. The "Comment owners delete" policy already allows this.
+    const { error: deleteError } = await supabase.from("comments").delete().eq("id", id);
+    setDeletingId(null);
+    setConfirmId(null);
+    if (deleteError) {
+      setError(friendlyDbError(deleteError.message));
+      return;
     }
+    setComments((list) => list.filter((comment) => comment.id !== id));
+    router.refresh();
   };
 
   return (
@@ -104,10 +113,32 @@ export default function CommentSection({ postId, viewer, initialComments, canMod
                 </p>
                 <p className="mt-1 whitespace-pre-wrap text-[15px] leading-6 text-white/85">{comment.content}</p>
               </div>
-              {viewer && (canModerate || comment.author?.id === viewer.id) && (
+              {viewer && (canModerate || comment.author?.id === viewer.id) && confirmId === comment.id && (
+                <div className="shrink-0 self-start rounded-[6px] border border-[#444] bg-[#2b2b2b] px-2 py-1.5 text-right">
+                  <p className="text-[11px] leading-4 text-[#909090]">Delete this comment?</p>
+                  <div className="mt-1.5 flex justify-end gap-1">
+                    <button
+                      type="button"
+                      onClick={() => setConfirmId(null)}
+                      className="rounded px-2 py-1 text-[11px] font-bold uppercase text-[#909090] hover:text-white"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void removeComment(comment.id)}
+                      disabled={deletingId === comment.id}
+                      className="rounded bg-danger px-2 py-1 text-[11px] font-bold uppercase text-white hover:opacity-90 disabled:opacity-60"
+                    >
+                      {deletingId === comment.id ? "…" : "Delete"}
+                    </button>
+                  </div>
+                </div>
+              )}
+              {viewer && (canModerate || comment.author?.id === viewer.id) && confirmId !== comment.id && (
                 <button
                   type="button"
-                  onClick={() => void removeComment(comment.id)}
+                  onClick={() => setConfirmId(comment.id)}
                   aria-label="Delete comment"
                   className="shrink-0 self-start text-dim hover:text-danger"
                 >

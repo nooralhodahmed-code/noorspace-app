@@ -40,8 +40,8 @@ export default function PostCard({ post, community, viewerId = null, canModerate
           : `overflow-hidden rounded-lg border bg-surface ${post.is_pinned ? "border-accent/50" : "border-white/[0.07]"}`
       }
     >
-      <div className={detail ? "px-8 pb-2 pt-5" : "p-4 sm:p-5"}>
-        <div className="flex items-start gap-3">
+      <div className={detail ? "relative px-8 pb-2 pt-5" : "p-4 sm:p-5"}>
+        <div className={detail ? "flex items-start gap-3 pr-24" : "flex items-start gap-3"}>
           <Link href={authorHref} className="relative shrink-0">
             <span className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full bg-surface-3 text-sm font-medium text-white">
               {post.author?.avatar_url ? (
@@ -195,6 +195,7 @@ export default function PostCard({ post, community, viewerId = null, canModerate
           attachments={attachments}
           commenters={post.commenters ?? []}
           lastCommentAt={post.last_comment_at ?? null}
+          variant={variant}
         />
       </div>
     </article>

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { BarChart3, Film, ImagePlus, Loader2, MessageCircle, MoreHorizontal, Paperclip, Pencil, Pin, PinOff, ThumbsUp, Trash2, X } from "lucide-react";
+import { BarChart3, Bell, Film, ImagePlus, Loader2, MessageCircle, MoreHorizontal, Paperclip, Pencil, Pin, PinOff, ThumbsUp, Trash2, X } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
 import ReportButton from "./ReportButton";
 import { displayName, initialsFrom, relativeTime, type PublicProfile } from "@/lib/format";
@@ -25,6 +25,7 @@ type Props = {
   attachments?: Array<{ name: string; url: string; size?: number }>;
   commenters?: PublicProfile[];
   lastCommentAt?: string | null;
+  variant?: "feed" | "detail";
 };
 
 export default function PostActions({
@@ -44,9 +45,12 @@ export default function PostActions({
   attachments = [],
   commenters = [],
   lastCommentAt = null,
+  variant = "feed",
 }: Props) {
   const router = useRouter();
+  const detail = variant === "detail";
   const [liked, setLiked] = useState(false);
+  const [following, setFollowing] = useState(false);
   const [count, setCount] = useState(likes ?? 0);
   const [userId, setUserId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -75,16 +79,22 @@ export default function PostActions({
       } = await supabase.auth.getUser();
       if (!user) return;
       setUserId(user.id);
-      const { data } = await supabase
-        .from("reactions")
-        .select("id")
-        .eq("user_id", user.id)
-        .eq("target_type", "post")
-        .eq("target_id", postId)
-        .limit(1);
+      const [{ data }, followsResult] = await Promise.all([
+        supabase
+          .from("reactions")
+          .select("id")
+          .eq("user_id", user.id)
+          .eq("target_type", "post")
+          .eq("target_id", postId)
+          .limit(1),
+        detail
+          ? supabase.from("post_follows").select("post_id").eq("user_id", user.id).eq("post_id", postId).limit(1)
+          : Promise.resolve({ data: null }),
+      ]);
       if (data && data.length > 0) setLiked(true);
+      if (followsResult.data && followsResult.data.length > 0) setFollowing(true);
     })();
-  }, [postId]);
+  }, [postId, detail]);
 
   useEffect(() => {
     const onClick = (event: MouseEvent) => {
@@ -127,6 +137,25 @@ export default function PostActions({
     }
 
     setBusy(false);
+  };
+
+  const toggleFollow = async () => {
+    if (!userId) {
+      router.push("/login");
+      return;
+    }
+
+    const supabase = createClient();
+    const next = !following;
+    setFollowing(next);
+
+    const { error } = next
+      ? await supabase
+          .from("post_follows")
+          .upsert({ post_id: postId, user_id: userId }, { onConflict: "post_id,user_id", ignoreDuplicates: true })
+      : await supabase.from("post_follows").delete().eq("post_id", postId).eq("user_id", userId);
+
+    if (error) setFollowing(!next);
   };
 
   const togglePin = async () => {
@@ -233,27 +262,50 @@ export default function PostActions({
   }
 
   return (
-    <div className="mt-4 flex items-center gap-5 border-t border-white/[0.06] pt-3 text-[14px] text-mut">
-      <button
-        type="button"
-        onClick={toggle}
-        className={`flex items-center gap-1.5 transition-colors ${liked ? "text-link" : "hover:text-white"}`}
-        aria-pressed={liked}
-        aria-label="Like"
-      >
-        <ThumbsUp size={17} className={liked ? "fill-current" : ""} />
-        {count}
-      </button>
+    <div
+      className={
+        detail
+          ? "mt-3 flex flex-wrap items-center gap-[15px] text-[13.33px] text-[#909090]"
+          : "mt-4 flex items-center gap-5 border-t border-white/[0.06] pt-3 text-[14px] text-mut"
+      }
+    >
+      {detail ? (
+        <button
+          type="button"
+          onClick={toggle}
+          aria-pressed={liked}
+          aria-label="Like"
+          className={`flex h-10 items-center gap-2 rounded-[6px] border-[0.8px] px-[13px] text-[13.33px] transition-colors ${
+            liked ? "border-[#f8d481]/70 text-[#f8d481]" : "border-[#444] text-[#909090] hover:text-[#e4e4e4]"
+          }`}
+        >
+          <ThumbsUp size={16} className={liked ? "fill-current" : ""} />
+          <span>Like</span>
+          <span className="tabular-nums">{count}</span>
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={toggle}
+          className={`flex items-center gap-1.5 transition-colors ${liked ? "text-link" : "hover:text-white"}`}
+          aria-pressed={liked}
+          aria-label="Like"
+        >
+          <ThumbsUp size={17} className={liked ? "fill-current" : ""} />
+          {count}
+        </button>
+      )}
 
-      {linkComments ? (
+      {linkComments && !detail ? (
         <Link href={`/${slug}/${postId}`} className="flex items-center gap-1.5 hover:text-white">
           <MessageCircle size={17} />
           {comments ?? 0}
         </Link>
       ) : (
-        <span className="flex items-center gap-1.5">
-          <MessageCircle size={17} />
+        <span className={detail ? "flex h-10 items-center gap-2" : "flex items-center gap-1.5"}>
+          <MessageCircle size={detail ? 16 : 17} />
           {comments ?? 0}
+          {detail ? ((comments ?? 0) === 1 ? " comment" : " comments") : null}
         </span>
       )}
 
@@ -281,7 +333,22 @@ export default function PostActions({
         </Link>
       )}
 
-      <div className="relative ml-auto" ref={menuRef}>
+      <div className={detail ? "absolute right-8 top-5 z-10 flex items-center" : "ml-auto flex items-center"}>
+          {detail && (
+            <button
+              type="button"
+              onClick={toggleFollow}
+              aria-pressed={following}
+              aria-label={following ? "Stop following this post" : "Follow this post"}
+              title={following ? "You get notified of new comments" : "Notify me of new comments"}
+              className={`flex h-10 w-10 items-center justify-center rounded-full hover:bg-white/[0.07] ${
+                following ? "text-accent" : "hover:text-white"
+              }`}
+            >
+              <Bell size={18} className={following ? "fill-current" : ""} />
+            </button>
+          )}
+          <div className="relative" ref={menuRef}>
           <button
             type="button"
             onClick={() => {
@@ -292,18 +359,22 @@ export default function PostActions({
               setMenuOpen((value) => !value);
             }}
             aria-label="Post options"
-            className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-white/[0.07] hover:text-white"
+            className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-white/[0.07] hover:text-white"
           >
             <MoreHorizontal size={17} />
           </button>
 
           {menuOpen && (
-            <div className="absolute bottom-full right-0 z-30 mb-1 w-44 overflow-hidden rounded-lg border border-white/10 bg-surface-3 py-1 shadow-xl">
+            <div
+              className={`absolute right-0 z-30 w-max min-w-[156px] max-w-[240px] overflow-hidden rounded-lg border border-white/10 bg-surface-3 py-1 shadow-xl ${
+                detail ? "top-full mt-1" : "bottom-full mb-1"
+              }`}
+            >
               {isAuthor && (
                 <button
                   type="button"
                   onClick={openEditor}
-                  className="flex w-full items-center gap-2 px-3 py-2 text-left text-[13px] text-fg hover:bg-white/[0.07]"
+                  className="flex w-full items-center gap-2 whitespace-nowrap px-3 py-2 text-left text-[13px] text-fg hover:bg-white/[0.07]"
                 >
                   <Pencil size={14} />
                   Edit post
@@ -314,7 +385,7 @@ export default function PostActions({
                   type="button"
                   onClick={togglePin}
                   disabled={working}
-                  className="flex w-full items-center gap-2 px-3 py-2 text-left text-[13px] text-fg hover:bg-white/[0.07]"
+                  className="flex w-full items-center gap-2 whitespace-nowrap px-3 py-2 text-left text-[13px] text-fg hover:bg-white/[0.07]"
                 >
                   {pinned ? <PinOff size={14} /> : <Pin size={14} />}
                   {pinned ? "Unpin post" : "Pin post"}
@@ -325,7 +396,7 @@ export default function PostActions({
                   type="button"
                   onClick={() => setConfirmDelete(true)}
                   disabled={working}
-                  className="flex w-full items-center gap-2 px-3 py-2 text-left text-[13px] text-danger hover:bg-white/[0.07]"
+                  className="flex w-full items-center gap-2 whitespace-nowrap px-3 py-2 text-left text-[13px] text-danger hover:bg-white/[0.07]"
                 >
                   <Trash2 size={14} />
                   Delete post
@@ -356,6 +427,7 @@ export default function PostActions({
               {!isAuthor && <ReportButton targetType="post" targetId={postId} label="Report post" />}
             </div>
           )}
+          </div>
         </div>
 
       {editing && (
