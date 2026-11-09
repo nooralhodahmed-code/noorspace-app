@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Users } from "lucide-react";
+import { ShieldAlert, Users } from "lucide-react";
 import GroupSettingsDrawer from "./GroupSettingsDrawer";
 import { createClient } from "@/utils/supabase/server";
 import { getCommunityLeaderboard, getViewer } from "@/lib/communities";
@@ -86,6 +86,16 @@ export default async function GroupSidebar({ community, creator, isMember }: Pro
               />
             ) : (
               <p className="text-center text-[12px] text-dim">Join this community to see its settings.</p>
+            )}
+
+            {isOwner && (
+              <Link
+                href={`/${community.slug}/-/reports`}
+                className="mt-2 flex h-9 w-full items-center justify-center gap-2 rounded-[6px] border border-[#444] text-[13px] font-bold text-[#909090] transition-colors hover:text-white"
+              >
+                <ShieldAlert size={14} />
+                Reports
+              </Link>
             )}
           </div>
         </div>
