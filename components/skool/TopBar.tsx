@@ -128,14 +128,23 @@ export default function TopBar({
 
       if (!cancelled) setUnread(count ?? 0);
 
-      const { count: chatCount } = await supabase
-        .from("messages")
-        .select("id", { count: "exact", head: true })
-        .neq("sender_id", user.id)
-        .eq("is_read", false)
-        .eq("is_deleted", false);
+      const { data: parts } = await supabase
+        .from("conversation_participants")
+        .select("last_read_at, conversations(last_message_at)")
+        .eq("user_id", user.id);
 
-      if (!cancelled) setUnreadChats(chatCount ?? 0);
+      const chatCount = (
+        (parts ?? []) as unknown as Array<{
+          last_read_at: string | null;
+          conversations: { last_message_at: string | null } | null;
+        }>
+      ).filter(
+        (row) =>
+          row.conversations?.last_message_at &&
+          (!row.last_read_at || new Date(row.conversations.last_message_at) > new Date(row.last_read_at))
+      ).length;
+
+      if (!cancelled) setUnreadChats(chatCount);
     };
 
     void load();
@@ -146,6 +155,9 @@ export default function TopBar({
         void load();
       })
       .on("postgres_changes", { event: "*", schema: "public", table: "messages" }, () => {
+        void load();
+      })
+      .on("postgres_changes", { event: "*", schema: "public", table: "conversation_participants" }, () => {
         void load();
       })
       .subscribe();

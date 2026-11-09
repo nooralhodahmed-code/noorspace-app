@@ -1,13 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import {
   Check,
   CheckCheck,
   ChevronDown,
   Expand,
   Loader2,
+  Mail,
   Mic,
+  Minimize2,
   MoreHorizontal,
   Paperclip,
   Pencil,
@@ -17,6 +20,7 @@ import {
   Send,
   Smile,
   Trash2,
+  User,
   X,
 } from "lucide-react";
 import EmojiPicker, { Theme } from "emoji-picker-react";
@@ -115,6 +119,10 @@ export default function ChatPopup({
   const [emojiOpen, setEmojiOpen] = useState(false);
   const [gifOpen, setGifOpen] = useState(false);
   const [menuFor, setMenuFor] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [actionsOpen, setActionsOpen] = useState(false);
+  const [listFilter, setListFilter] = useState<"all" | "unread">("all");
+  const [filterOpen, setFilterOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editText, setEditText] = useState("");
   const longPressRef = useRef<number | null>(null);
@@ -256,14 +264,16 @@ export default function ChatPopup({
   );
 
   useEffect(() => {
-    if (!menuFor) return;
+    if (!menuFor && !actionsOpen && !filterOpen) return;
     const onDown = (event: MouseEvent) => {
       const target = event.target as HTMLElement | null;
       if (!target?.closest("[data-message-menu]")) setMenuFor(null);
+      if (!target?.closest("[data-chat-actions]")) setActionsOpen(false);
+      if (!target?.closest("[data-chat-filter]")) setFilterOpen(false);
     };
     document.addEventListener("mousedown", onDown);
     return () => document.removeEventListener("mousedown", onDown);
-  }, [menuFor]);
+  }, [menuFor, actionsOpen, filterOpen]);
 
   useEffect(() => {
     if (!active?.id) return;
@@ -555,6 +565,20 @@ export default function ChatPopup({
     );
   };
 
+  const markConversationUnread = async () => {
+    setActionsOpen(false);
+    if (!active || !viewerId) return;
+    await supabase
+      .from("conversation_participants")
+      .update({ last_read_at: null })
+      .eq("conversation_id", active.id)
+      .eq("user_id", viewerId);
+    setConversations((current) =>
+      current.map((row) => (row.id === active.id ? { ...row, unread: true } : row))
+    );
+    onClose();
+  };
+
   const openConversation = async (conversation: Conversation) => {
     setActive({ ...conversation, unread: false });
     setConversations((current) =>
@@ -647,10 +671,12 @@ export default function ChatPopup({
 
   const needle = query.trim().toLowerCase();
   const filteredMembers = members.filter((member) => displayName(member).toLowerCase().includes(needle));
-  const filteredConversations = conversations.filter((conversation) =>
-    displayName(conversation.other).toLowerCase().includes(needle)
+  const filteredConversations = conversations.filter(
+    (conversation) =>
+      (listFilter === "all" || conversation.unread) &&
+      displayName(conversation.other).toLowerCase().includes(needle)
   );
-  const showMemberList = conversations.length === 0 || needle.length > 0;
+  const showMemberList = listFilter === "all" && (conversations.length === 0 || needle.length > 0);
 
   if (active) {
     const otherName = displayName(active.other);
@@ -658,8 +684,12 @@ export default function ChatPopup({
     const pinnedPreview = (message: Message) =>
       message.audio_url ? "Voice message" : message.image_url ? "GIF" : message.content;
     return (
-      <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/50 p-4">
-        <div className="flex max-h-[86vh] w-[630px] max-w-full flex-col overflow-hidden rounded-[8px] bg-surface shadow-[0_24px_70px_rgba(0,0,0,0.6)]">
+      <div className={`fixed inset-0 z-[90] flex items-center justify-center bg-black/50 ${expanded ? "p-0" : "p-4"}`}>
+        <div
+          className={`flex flex-col overflow-hidden bg-surface shadow-[0_24px_70px_rgba(0,0,0,0.6)] ${
+            expanded ? "h-full w-full rounded-none" : "max-h-[86vh] w-[630px] max-w-full rounded-[8px]"
+          }`}
+        >
           <div className="flex shrink-0 items-start gap-3 px-4 pb-3 pt-4">
             <Avatar profile={active.other} size={40} />
             <div className="min-w-0">
@@ -677,12 +707,46 @@ export default function ChatPopup({
             </div>
 
             <div className="ml-auto flex items-center gap-1 text-mut">
-              <button type="button" aria-label="Expand" className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-white/[0.06] hover:text-fg">
-                <Expand size={18} />
+              <button
+                type="button"
+                onClick={() => setExpanded((value) => !value)}
+                aria-label={expanded ? "Collapse chat" : "Expand"}
+                aria-pressed={expanded}
+                className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-white/[0.06] hover:text-fg"
+              >
+                {expanded ? <Minimize2 size={18} /> : <Expand size={18} />}
               </button>
-              <button type="button" aria-label="Chat actions" className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-white/[0.06] hover:text-fg">
-                <MoreHorizontal size={18} />
-              </button>
+              <div className="relative" data-chat-actions>
+                <button
+                  type="button"
+                  onClick={() => setActionsOpen((value) => !value)}
+                  aria-label="Chat actions"
+                  aria-expanded={actionsOpen}
+                  className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-white/[0.06] hover:text-fg"
+                >
+                  <MoreHorizontal size={18} />
+                </button>
+                {actionsOpen && (
+                  <div className="absolute right-0 top-10 z-30 w-[196px] overflow-hidden rounded-[8px] border border-white/[0.06] bg-[#2b2b2b] py-1 shadow-[0_18px_50px_rgba(0,0,0,0.55)]">
+                    {active.other?.username && (
+                      <Link
+                        href={`/@${active.other.username}`}
+                        onClick={() => setActionsOpen(false)}
+                        className="flex w-full items-center gap-2 px-3 py-2 text-left text-[14px] text-fg hover:bg-white/[0.06]"
+                      >
+                        <User size={15} /> View profile
+                      </Link>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => void markConversationUnread()}
+                      className="flex w-full items-center gap-2 px-3 py-2 text-left text-[14px] text-fg hover:bg-white/[0.06]"
+                    >
+                      <Mail size={15} /> Mark as unread
+                    </button>
+                  </div>
+                )}
+              </div>
               <button
                 type="button"
                 onClick={onClose}
@@ -1031,10 +1095,38 @@ export default function ChatPopup({
     >
       <div className="flex h-[52px] shrink-0 items-center justify-between bg-[#333333] px-4">
         <h2 className="text-[16px] font-medium text-fg">Chats</h2>
-        <button type="button" className="flex items-center gap-1 text-[14px] text-mut hover:text-fg">
-          All
-          <ChevronDown size={16} />
-        </button>
+        <div className="relative" data-chat-filter>
+          <button
+            type="button"
+            onClick={() => setFilterOpen((value) => !value)}
+            aria-expanded={filterOpen}
+            aria-label="Filter chats"
+            className="flex items-center gap-1 text-[14px] text-mut hover:text-fg"
+          >
+            {listFilter === "all" ? "All" : "Unread"}
+            <ChevronDown size={16} />
+          </button>
+          {filterOpen && (
+            <div className="absolute right-0 top-7 z-30 w-[140px] overflow-hidden rounded-[8px] border border-white/[0.06] bg-[#2b2b2b] py-1 shadow-[0_18px_50px_rgba(0,0,0,0.55)]">
+              {(["all", "unread"] as const).map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => {
+                    setListFilter(value);
+                    setFilterOpen(false);
+                  }}
+                  className={`flex w-full items-center justify-between px-3 py-2 text-left text-[14px] hover:bg-white/[0.06] ${
+                    listFilter === value ? "text-fg" : "text-[#c9c9c9]"
+                  }`}
+                >
+                  {value === "all" ? "All" : "Unread"}
+                  {listFilter === value && <span className="text-[12px]">✓</span>}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="shrink-0 px-3 pb-1 pt-3">
@@ -1093,8 +1185,7 @@ export default function ChatPopup({
                 )}
                 {filteredMembers.length === 0 ? (
                   <p className="px-4 py-6 text-center text-[14px] text-dim">No conversations yet</p>
-                ) : (
-                  filteredMembers.slice(0, 25).map((member) => (
+                ) : (                  filteredMembers.slice(0, 25).map((member) => (
                     <button
                       key={member.member_id}
                       type="button"
