@@ -1,9 +1,10 @@
+import { Globe, Shield, Users } from "lucide-react";
 import GroupSidebar from "./GroupSidebar";
-import JoinButton from "./JoinButton";
 import ReviewsSection, { type ReviewItem } from "./ReviewsSection";
 import {
   displayName,
   formatMembers,
+  initialsFrom,
   priceLabel,
   type CommunitySummary,
   type PublicProfile,
@@ -32,47 +33,50 @@ export default function AboutView({
 
   return (
     <main className="mx-auto w-full max-w-[1085px] px-3 pb-24 pt-[39px]">
-      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[770px_271px] lg:gap-[44px]">
         <div>
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <div>
-              <h1 className="text-[32px] font-bold leading-tight text-white md:text-[38px]">{community.name}</h1>
-              <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-mut">
-                <span>Public</span>
-                <span className="text-dim">·</span>
-                <span>{formatMembers(members)} {members === 1 ? "member" : "members"}</span>
-                <span className="text-dim">·</span>
-                <span>{priceLabel(community)}</span>
-                <span className="text-dim">·</span>
-                <span>
-                  By {displayName(creator)} <span className="text-[11px]">💎</span>
+          <article className="rounded-[10px] bg-[#333] px-8 pb-5 pt-6">
+            <h1 className="text-[23px] font-bold leading-[34px] text-[#e4e4e4]">{community.name}</h1>
+
+            <div className="mt-6 overflow-hidden rounded-[10px] bg-gradient-to-br from-[#2f4f7d] via-[#3a5f52] to-[#8cab46]">
+              <div className="relative aspect-[16/9] w-full">
+                {community.cover_url && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={community.cover_url} alt="" className="h-full w-full object-cover" />
+                )}
+              </div>
+            </div>
+
+            {/* Skool renders this row under the cover, one 24px icon + label per item, 40px apart. */}
+            <div className="mt-6 flex flex-wrap items-center gap-x-10 gap-y-3 text-[14px] text-[#e4e4e4]">
+              <span className="flex items-center gap-2">
+                <Globe size={24} />
+                Public
+              </span>
+              <span className="flex items-center gap-2">
+                <Users size={24} />
+                {formatMembers(members)} {members === 1 ? "member" : "members"}
+              </span>
+              <span className="flex items-center gap-2">
+                <Shield size={24} />
+                {priceLabel(community)}
+              </span>
+              <span className="flex items-center gap-2">
+                <span className="flex h-6 w-6 items-center justify-center overflow-hidden rounded-full bg-surface-3 text-[10px] font-bold text-white">
+                  {creator?.avatar_url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={creator.avatar_url} alt="" className="h-full w-full object-cover" />
+                  ) : (
+                    initialsFrom(displayName(creator))
+                  )}
                 </span>
-              </p>
+                By {displayName(creator)}
+              </span>
             </div>
 
-            <div className="w-full sm:w-[220px]">
-              <JoinButton
-                communityId={community.id}
-                slug={community.slug}
-                isLoggedIn={isLoggedIn}
-                isMember={isMember}
-                priceLabel={priceLabel(community)}
-                inviteToken={inviteToken}
-              />
-            </div>
-          </div>
-
-          <div className="mt-6 overflow-hidden rounded-xl border border-white/[0.07] bg-gradient-to-br from-[#2f4f7d] via-[#3a5f52] to-[#8cab46]">
-            <div className="relative aspect-[16/9] w-full">
-              {community.cover_url && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={community.cover_url} alt="" className="h-full w-full object-cover" />
-              )}
-            </div>
-          </div>
-
-          <article className="mt-8 whitespace-pre-wrap text-[17px] leading-[30px] text-white/85">
-            {community.description?.trim() || "This community hasn't added a description yet."}
+            <p className="mt-6 whitespace-pre-wrap text-[17px] leading-[30px] text-[#e4e4e4]">
+              {community.description?.trim() || "This community hasn't added a description yet."}
+            </p>
           </article>
 
           <ReviewsSection
@@ -87,7 +91,13 @@ export default function AboutView({
           <div className="mt-12 border-t border-white/[0.07] pt-5 text-[13px] text-dim">Privacy and terms</div>
         </div>
 
-        <GroupSidebar community={community} creator={creator} isMember={isMember} />
+        <GroupSidebar
+          community={community}
+          creator={creator}
+          isMember={isMember}
+          isLoggedIn={isLoggedIn}
+          inviteToken={inviteToken}
+        />
       </div>
     </main>
   );

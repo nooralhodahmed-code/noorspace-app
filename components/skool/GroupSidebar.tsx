@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ShieldAlert, Users } from "lucide-react";
 import GroupSettingsDrawer from "./GroupSettingsDrawer";
+import JoinButton from "./JoinButton";
 import { createClient } from "@/utils/supabase/server";
 import { getCommunityLeaderboard, getViewer } from "@/lib/communities";
 import { displayName, formatMembers, initialsFrom, type CommunitySummary, type PublicProfile } from "@/lib/format";
@@ -9,9 +10,11 @@ type Props = {
   community: CommunitySummary;
   creator: PublicProfile | null;
   isMember: boolean;
+  isLoggedIn?: boolean;
+  inviteToken?: string | null;
 };
 
-export default async function GroupSidebar({ community, creator, isMember }: Props) {
+export default async function GroupSidebar({ community, creator, isMember, isLoggedIn = false, inviteToken = null }: Props) {
   const members = community.member_count ?? 0;
   const supabase = await createClient();
   const { data: onlineData } = await supabase.rpc("community_online_count", { p_community: community.id });
@@ -85,7 +88,13 @@ export default async function GroupSidebar({ community, creator, isMember }: Pro
                 viewerId={user?.id ?? null}
               />
             ) : (
-              <p className="text-center text-[12px] text-dim">Join this community to see its settings.</p>
+              <JoinButton
+                communityId={community.id}
+                slug={community.slug}
+                isLoggedIn={isLoggedIn}
+                isMember={isMember}
+                inviteToken={inviteToken}
+              />
             )}
 
             {isOwner && (

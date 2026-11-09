@@ -11,18 +11,20 @@ type Props = {
   slug: string;
   isLoggedIn: boolean;
   isMember: boolean;
-  priceLabel?: string;
   inviteToken?: string | null;
 };
 
-export default function JoinButton({ communityId, slug, isLoggedIn, isMember, priceLabel, inviteToken = null }: Props) {
+export default function JoinButton({ communityId, slug, isLoggedIn, isMember, inviteToken = null }: Props) {
   const router = useRouter();
   const supabase = createClient();
   const [state, setState] = useState<"idle" | "loading" | "error">("idle");
 
   if (isMember) {
     return (
-      <Link href={`/${slug}`} className="sk-btn sk-btn-accent h-12 w-full">
+      <Link
+        href={`/${slug}`}
+        className="flex h-12 w-full items-center justify-center rounded-[4px] border-[0.8px] border-[#444] bg-[#f5d97b] text-[16px] font-bold uppercase text-[#222]"
+      >
         Open community
       </Link>
     );
@@ -31,17 +33,12 @@ export default function JoinButton({ communityId, slug, isLoggedIn, isMember, pr
   if (!isLoggedIn) {
     const next = inviteToken ? `/${slug}?invite=${encodeURIComponent(inviteToken)}&join=1` : `/${slug}?join=1`;
     return (
-      <div className="space-y-2">
-        <Link href={`/signup/create?next=${encodeURIComponent(next)}`} className="sk-btn sk-btn-accent h-12 w-full">
-          Join group{priceLabel ? ` · ${priceLabel}` : ""}
-        </Link>
-        <p className="text-center text-[12px] text-dim">
-          Already have an account?{" "}
-          <Link href={`/login?next=${encodeURIComponent(next)}`} className="font-semibold text-white hover:underline">
-            Log in
-          </Link>
-        </p>
-      </div>
+      <Link
+        href={`/signup/create?next=${encodeURIComponent(next)}`}
+        className="flex h-12 w-full items-center justify-center rounded-[4px] border-[0.8px] border-[#444] bg-[#f5d97b] text-[16px] font-bold uppercase text-[#222]"
+      >
+        Join group
+      </Link>
     );
   }
 
@@ -72,10 +69,15 @@ export default function JoinButton({ communityId, slug, isLoggedIn, isMember, pr
     router.refresh();
   };
 
-  return (
-    <button type="button" onClick={join} disabled={state === "loading"} className="sk-btn sk-btn-accent h-12 w-full">
-      {state === "loading" && <Loader2 size={16} className="animate-spin" />}
-      {state === "error" ? "Try again" : `Join group${priceLabel ? ` · ${priceLabel}` : ""}`}
-    </button>
-  );
+    return (
+      <button
+        type="button"
+        onClick={join}
+        disabled={state === "loading"}
+        className="flex h-12 w-full items-center justify-center gap-2 rounded-[4px] border-[0.8px] border-[#444] bg-[#f5d97b] text-[16px] font-bold uppercase text-[#222] disabled:opacity-60"
+      >
+        {state === "loading" && <Loader2 size={16} className="animate-spin" />}
+        {state === "error" ? "Try again" : "Join group"}
+      </button>
+    );
 }
