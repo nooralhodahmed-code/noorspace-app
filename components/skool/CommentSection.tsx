@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, Trash2 } from "lucide-react";
+import { ArrowDown, Loader2, Trash2 } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
 import ReportButton from "./ReportButton";
 import { friendlyDbError } from "@/lib/errors";
@@ -20,9 +20,12 @@ type Props = {
   viewer: PublicProfile | null;
   initialComments: CommentItem[];
   canModerate?: boolean;
+  variant?: "feed" | "detail";
 };
 
-export default function CommentSection({ postId, viewer, initialComments, canModerate = false }: Props) {
+export default function CommentSection({ postId, viewer, initialComments, canModerate = false, variant = "feed" }: Props) {
+  const detail = variant === "detail";
+  const endRef = useRef<HTMLDivElement | null>(null);
   const supabase = createClient();
   const router = useRouter();
   const [comments, setComments] = useState<CommentItem[]>(initialComments);
@@ -70,11 +73,13 @@ export default function CommentSection({ postId, viewer, initialComments, canMod
   };
 
   return (
-    <div className="mt-4">
-      <div className="rounded-xl border border-white/[0.07] bg-surface-2">
-        <div className="border-b border-white/[0.06] px-5 py-3 text-[13px] font-bold uppercase tracking-wide text-dim">
-          Comments ({comments.length})
-        </div>
+    <div className={detail ? "" : "mt-4"}>
+      <div className={detail ? "" : "rounded-xl border border-white/[0.07] bg-surface-2"}>
+        {!detail && (
+          <div className="border-b border-white/[0.06] px-5 py-3 text-[13px] font-bold uppercase tracking-wide text-dim">
+            Comments ({comments.length})
+          </div>
+        )}
 
         <div className="divide-y divide-white/[0.06]">
           {comments.length === 0 && (
@@ -82,7 +87,7 @@ export default function CommentSection({ postId, viewer, initialComments, canMod
           )}
 
           {comments.map((comment) => (
-            <div key={comment.id} className="flex gap-3 px-5 py-4">
+            <div key={comment.id} className={`flex gap-3 ${detail ? "px-8 py-4" : "px-5 py-4"}`}>
               <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-3 text-[11px] font-bold text-white">
                 {comment.author?.avatar_url ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -118,7 +123,9 @@ export default function CommentSection({ postId, viewer, initialComments, canMod
           ))}
         </div>
 
-        <form onSubmit={submit} className="border-t border-white/[0.06] p-4">
+        <div ref={endRef} />
+
+        <form onSubmit={submit} className={`border-t border-[#444] ${detail ? "px-8 py-4" : "p-4"}`}>
           <textarea
             value={value}
             onChange={(event) => setValue(event.target.value)}
@@ -134,6 +141,17 @@ export default function CommentSection({ postId, viewer, initialComments, canMod
           </div>
         </form>
       </div>
+
+      {detail && comments.length > 3 && (
+        <button
+          type="button"
+          onClick={() => endRef.current?.scrollIntoView({ behavior: "smooth", block: "center" })}
+          className="fixed bottom-6 left-1/2 z-40 flex h-10 -translate-x-1/2 items-center gap-2 rounded-[20px] border border-[#444] bg-[#333] px-4 text-[14px] text-fg shadow-[0_8px_24px_rgba(0,0,0,0.45)] hover:bg-[#3a3a3a]"
+        >
+          <ArrowDown size={15} />
+          Jump to latest comment
+        </button>
+      )}
     </div>
   );
 }

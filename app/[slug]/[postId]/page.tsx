@@ -70,15 +70,24 @@ export default async function PostPage({
 
   return (
     <main className="mx-auto w-full max-w-[1085px] px-3 pb-24 pt-[39px]">
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,770px)_300px] lg:justify-between">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[770px_273px] lg:gap-[42px]">
         <div className="min-w-0">
-          <PostCard post={post} community={community} viewerId={user?.id ?? null} canModerate={user?.id === community.creator_id} />
-          <CommentSection
-            postId={postId}
-            viewer={viewerProfile}
-            initialComments={comments}
-            canModerate={user?.id === community.creator_id}
-          />
+          <article className="overflow-hidden rounded-[10px] border border-[#444] bg-[#333]">
+            <PostCard
+              post={post}
+              community={community}
+              viewerId={user?.id ?? null}
+              canModerate={user?.id === community.creator_id}
+              variant="detail"
+            />
+            <CommentSection
+              postId={postId}
+              viewer={viewerProfile}
+              initialComments={comments}
+              canModerate={user?.id === community.creator_id}
+              variant="detail"
+            />
+          </article>
         </div>
 
         <GroupSidebar community={community} creator={creator} isMember={isMember} />

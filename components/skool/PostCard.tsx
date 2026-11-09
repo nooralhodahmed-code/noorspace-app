@@ -18,9 +18,11 @@ type Props = {
   community: CommunitySummary;
   viewerId?: string | null;
   canModerate?: boolean;
+  variant?: "feed" | "detail";
 };
 
-export default function PostCard({ post, community, viewerId = null, canModerate = false }: Props) {
+export default function PostCard({ post, community, viewerId = null, canModerate = false, variant = "feed" }: Props) {
+  const detail = variant === "detail";
   const level = levelForPoints(post.author?.xp_total ?? 0);
   const images = Array.isArray(post.image_urls) ? post.image_urls.filter(Boolean) : [];
   const embed = videoEmbedUrl(post.video_url);
@@ -32,9 +34,13 @@ export default function PostCard({ post, community, viewerId = null, canModerate
 
   return (
     <article
-      className={`overflow-hidden rounded-lg border bg-surface ${post.is_pinned ? "border-accent/50" : "border-white/[0.07]"}`}
+      className={
+        detail
+          ? "overflow-hidden"
+          : `overflow-hidden rounded-lg border bg-surface ${post.is_pinned ? "border-accent/50" : "border-white/[0.07]"}`
+      }
     >
-      <div className="p-4 sm:p-5">
+      <div className={detail ? "px-8 pb-2 pt-5" : "p-4 sm:p-5"}>
         <div className="flex items-start gap-3">
           <Link href={authorHref} className="relative shrink-0">
             <span className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full bg-surface-3 text-sm font-medium text-white">
@@ -75,7 +81,17 @@ export default function PostCard({ post, community, viewerId = null, canModerate
         <Link href={postHref} className="mt-4 flex items-start gap-2">
           {post.unread && <span className="mt-[9px] h-2 w-2 shrink-0 rounded-full bg-link" aria-label="Unread" />}
           <span className="min-w-0 flex-1">
-            {post.title && <h3 className="text-[21px] font-medium leading-tight text-fg">{post.title}</h3>}
+            {post.title && (
+              <h3
+                className={
+                  detail
+                    ? "text-[23px] font-bold leading-[34px] text-fg"
+                    : "text-[21px] font-medium leading-tight text-fg"
+                }
+              >
+                {post.title}
+              </h3>
+            )}
             <p className="sk-clamp-3 whitespace-pre-wrap text-[16px] leading-[26px] text-fg/90">
               <RichText text={post.content.replace(/\n{2,}/g, "\n")} />
             </p>
@@ -118,7 +134,6 @@ export default function PostCard({ post, community, viewerId = null, canModerate
 
         {uploadedVideo && post.video_url && (
           <div className="mt-3 aspect-video w-full overflow-hidden rounded-lg border border-white/10 bg-black">
-            {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
             <video src={post.video_url} controls playsInline preload="metadata" className="h-full w-full object-contain" />
           </div>
         )}
