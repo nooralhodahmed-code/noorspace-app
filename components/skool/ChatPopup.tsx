@@ -119,6 +119,7 @@ export default function ChatPopup({
   const [emojiOpen, setEmojiOpen] = useState(false);
   const [gifOpen, setGifOpen] = useState(false);
   const [menuFor, setMenuFor] = useState<string | null>(null);
+  const [menuPos, setMenuPos] = useState<{ top: number; left: number } | null>(null);
   const [expanded, setExpanded] = useState(false);
   const [actionsOpen, setActionsOpen] = useState(false);
   const [listFilter, setListFilter] = useState<"all" | "unread">("all");
@@ -127,6 +128,8 @@ export default function ChatPopup({
   const [editText, setEditText] = useState("");
   const longPressRef = useRef<number | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const cancelledRef = useRef(false);
@@ -510,6 +513,29 @@ export default function ChatPopup({
     setEditText(message.content);
   };
 
+  // Opens the message menu next to the bubble, clamped so it never leaves the
+  // chat panel (long-press can fire near the top/bottom edge of the thread).
+  const openMessageMenu = (anchor: HTMLElement | null, messageId: string, mine: boolean) => {
+    if (!anchor) return;
+    const rect = anchor.getBoundingClientRect();
+    const bounds = listRef.current?.getBoundingClientRect() ?? panelRef.current?.getBoundingClientRect();
+    const width = 176;
+    const height = 132;
+    const pad = 8;
+    const minLeft = (bounds?.left ?? 0) + pad;
+    const maxLeft = Math.max(minLeft, (bounds?.right ?? window.innerWidth) - width - pad);
+    const preferredLeft = mine ? rect.right - width : rect.left;
+    const left = Math.min(Math.max(preferredLeft, minLeft), maxLeft);
+    const minTop = (bounds?.top ?? 0) + pad;
+    const maxBottom = (bounds?.bottom ?? window.innerHeight) - pad;
+    // Open below the bubble, but flip above when the message sits near the bottom.
+    let top = rect.bottom + 6;
+    if (top + height > maxBottom) top = rect.top - height - 6;
+    top = Math.min(Math.max(top, minTop), Math.max(minTop, maxBottom - height));
+    setMenuPos({ top, left });
+    setMenuFor(messageId);
+  };
+
   const saveEdit = async () => {
     if (!editingId) return;
     const content = editText.trim();
@@ -542,8 +568,7 @@ export default function ChatPopup({
     setMessages((current) => current.filter((row) => row.id !== message.id));
   };
 
-  const togglePin = async (message: Message) => {
-    setMenuFor(null);
+  const togglePin = async (message: Message) => {    setMenuFor(null);
     const nextPinned = message.pinned_at ? null : new Date().toISOString();
     if (nextPinned && active) {
       await supabase
@@ -686,6 +711,7 @@ export default function ChatPopup({
     return (
       <div className={`fixed inset-0 z-[90] flex items-center justify-center bg-black/50 ${expanded ? "p-0" : "p-4"}`}>
         <div
+          ref={panelRef}
           className={`flex flex-col overflow-hidden bg-surface shadow-[0_24px_70px_rgba(0,0,0,0.6)] ${
             expanded ? "h-full w-full rounded-none" : "max-h-[86vh] w-[630px] max-w-full rounded-[8px]"
           }`}
@@ -778,7 +804,11 @@ export default function ChatPopup({
             </div>
           )}
 
-          <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-3">
+          <div
+            ref={listRef}
+            className="min-h-0 flex-1 overflow-y-auto px-4 pb-3"
+            onScroll={() => setMenuFor(null)}
+          >
             {messages.length === 0 ? (
               <p className="pt-16 text-center text-[14px] text-dim">No messages yet. Say hello.</p>
             ) : (
@@ -797,7 +827,12 @@ export default function ChatPopup({
                       key={message.id}
                       className={`group relative mt-3 flex gap-2 ${mine ? "flex-row-reverse" : ""}`}
                       onTouchStart={() => {
-                        longPressRef.current = window.setTimeout(() => setMenuFor(message.id), 550);
+                        longPressRef.current = window.setTimeout(() => {
+                          const anchor = document.querySelector<HTMLElement>(
+                            `[data-menu-anchor="${message.id}"]`
+                          );
+                          openMessageMenu(anchor, message.id, mine);
+                        }, 550);
                       }}
                       onTouchEnd={() => {
                         if (longPressRef.current) {
@@ -832,10 +867,15 @@ export default function ChatPopup({
                         </div>
 
                         <div
-                          className={`mt-1 max-w-full rounded-[10px] px-3 py-2 ${
-                            mine ? "bg-[#1f5f47]" : "bg-[#333333]"
+                          className={`mt-1 flex w-full items-start gap-1 ${
+                            mine ? "flex-row-reverse" : ""
                           }`}
                         >
+                          <div
+                            className={`max-w-full rounded-[10px] px-3 py-2 ${
+                              mine ? "bg-[#1f5f47]" : "bg-[#333333]"
+                            }`}
+                          >
                           {editing ? (
                             <div className="w-[260px] max-w-full">
                               <textarea
@@ -888,6 +928,27 @@ export default function ChatPopup({
                           ) : (
                             <p className="whitespace-pre-wrap text-[15px] leading-6 text-fg">{message.content}</p>
                           )}
+                          </div>
+
+                          <button
+                            type="button"
+                            data-message-menu
+                            data-menu-anchor={message.id}
+                            aria-label="Message actions"
+                            aria-expanded={menuOpen}
+                            onClick={(event) => {
+                              if (menuOpen) {
+                                setMenuFor(null);
+                                return;
+                              }
+                              openMessageMenu(event.currentTarget, message.id, mine);
+                            }}
+                            className={`mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-mut transition-opacity hover:bg-white/[0.06] hover:text-fg ${
+                              menuOpen ? "opacity-100" : "opacity-0 focus:opacity-100 group-hover:opacity-100"
+                            }`}
+                          >
+                            <MoreHorizontal size={16} />
+                          </button>
                         </div>
 
                         {!editing && message.pinned_at && (
@@ -897,59 +958,47 @@ export default function ChatPopup({
                         )}
                       </div>
 
-                      <div
-                        data-message-menu
-                        className={`absolute top-0 ${mine ? "left-0" : "right-0"}`}
-                      >
-                        <button
-                          type="button"
-                          aria-label="Message actions"
-                          aria-expanded={menuOpen}
-                          onClick={() => setMenuFor(menuOpen ? null : message.id)}
-                          className={`flex h-7 w-7 items-center justify-center rounded-full bg-[#3a3a3a] text-mut transition-opacity hover:text-fg ${
-                            menuOpen ? "opacity-100" : "opacity-0 focus:opacity-100 group-hover:opacity-100"
-                          }`}
+                      {menuOpen && menuPos && (
+                        <div
+                          data-message-menu
+                          style={{ top: menuPos.top, left: menuPos.left }}
+                          className="fixed z-[95] w-[176px] overflow-hidden rounded-[8px] border border-white/[0.06] bg-[#2b2b2b] py-1 shadow-[0_18px_50px_rgba(0,0,0,0.55)]"
                         >
-                          <MoreHorizontal size={16} />
-                        </button>
-                        {menuOpen && (
-                          <div className="absolute right-0 top-8 z-20 w-[176px] overflow-hidden rounded-[8px] border border-white/[0.06] bg-[#2b2b2b] py-1 shadow-[0_18px_50px_rgba(0,0,0,0.55)]">
-                            {canEditText && (
-                              <button
-                                type="button"
-                                onClick={() => startEdit(message)}
-                                className="flex w-full items-center gap-2 px-3 py-2 text-left text-[14px] text-fg hover:bg-white/[0.06]"
-                              >
-                                <Pencil size={15} /> Edit
-                              </button>
-                            )}
+                          {canEditText && (
                             <button
                               type="button"
-                              onClick={() => void togglePin(message)}
+                              onClick={() => startEdit(message)}
                               className="flex w-full items-center gap-2 px-3 py-2 text-left text-[14px] text-fg hover:bg-white/[0.06]"
                             >
-                              {message.pinned_at ? (
-                                <>
-                                  <PinOff size={15} /> Unpin
-                                </>
-                              ) : (
-                                <>
-                                  <Pin size={15} /> Pin to top
-                                </>
-                              )}
+                              <Pencil size={15} /> Edit
                             </button>
-                            {mine && (
-                              <button
-                                type="button"
-                                onClick={() => void removeMessage(message)}
-                                className="flex w-full items-center gap-2 px-3 py-2 text-left text-[14px] text-danger hover:bg-white/[0.06]"
-                              >
-                                <Trash2 size={15} /> Delete
-                              </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => void togglePin(message)}
+                            className="flex w-full items-center gap-2 px-3 py-2 text-left text-[14px] text-fg hover:bg-white/[0.06]"
+                          >
+                            {message.pinned_at ? (
+                              <>
+                                <PinOff size={15} /> Unpin
+                              </>
+                            ) : (
+                              <>
+                                <Pin size={15} /> Pin to top
+                              </>
                             )}
-                          </div>
-                        )}
-                      </div>
+                          </button>
+                          {mine && (
+                            <button
+                              type="button"
+                              onClick={() => void removeMessage(message)}
+                              className="flex w-full items-center gap-2 px-3 py-2 text-left text-[14px] text-danger hover:bg-white/[0.06]"
+                            >
+                              <Trash2 size={15} /> Delete
+                            </button>
+                          )}
+                        </div>
+                      )}
                     </div>
                   );
                 })}
