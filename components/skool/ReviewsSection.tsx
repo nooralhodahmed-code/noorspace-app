@@ -1,8 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { ArrowUpDown, Star } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { ArrowUpDown, MoreHorizontal, Pencil, Star, Trash2 } from "lucide-react";
 import ReviewForm from "./ReviewForm";
+import { createClient } from "@/utils/supabase/client";
 import { initialsFrom } from "@/lib/format";
 
 export type ReviewItem = {
@@ -42,7 +44,7 @@ export default function ReviewsSection({
   ratingCount,
   reviews,
   canReview,
-  myReview,
+  myReview: myReviewProp,
 }: {
   communityId: string;
   ratingAvg: number | null;
@@ -54,16 +56,48 @@ export default function ReviewsSection({
   const [sort, setSort] = useState<"Top" | "Recent">("Top");
   const [menuOpen, setMenuOpen] = useState(false);
   const [visible, setVisible] = useState(PAGE);
+  const [viewerId, setViewerId] = useState<string | null>(null);
+  const [myReview, setMyReview] = useState(myReviewProp);
+  const [editing, setEditing] = useState(false);
+  const [openMenuFor, setOpenMenuFor] = useState<string | null>(null);
+  const [confirmingId, setConfirmingId] = useState<string | null>(null);
+  const [removedIds, setRemovedIds] = useState<string[]>([]);
+  const [removeError, setRemoveError] = useState("");
+  const router = useRouter();
+
+  useEffect(() => {
+    const supabase = createClient();
+    void (async () => {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      setViewerId(user?.id ?? null);
+    })();
+  }, []);
+
+  const remove = async (review: ReviewItem) => {
+    const supabase = createClient();
+    const { error } = await supabase.from("community_reviews").delete().eq("id", review.id);
+    if (error) {
+      setRemoveError(error.message);
+      return;
+    }
+    setRemovedIds((current) => [...current, review.id]);
+    setMyReview(null);
+    setConfirmingId(null);
+    setOpenMenuFor(null);
+    router.refresh();
+  };
 
   const sorted = useMemo(() => {
-    const copy = [...reviews];
+    const copy = reviews.filter((review) => !removedIds.includes(review.id));
     if (sort === "Top") {
       copy.sort((a, b) => b.rating - a.rating || +new Date(b.created_at) - +new Date(a.created_at));
     } else {
       copy.sort((a, b) => +new Date(b.created_at) - +new Date(a.created_at));
     }
     return copy;
-  }, [reviews, sort]);
+  }, [reviews, sort, removedIds]);
 
   return (
     <section className="mt-8">
@@ -114,35 +148,113 @@ export default function ReviewsSection({
         )}
       </div>
 
-      {canReview && (
+      {canReview && (editing || !myReview) && (
         <div className="mt-4">
-          <ReviewForm communityId={communityId} existing={myReview} />
+          <ReviewForm
+            key={editing ? `edit-${myReview?.rating ?? 0}-${myReview?.body ?? ""}` : "new"}
+            communityId={communityId}
+            existing={editing ? myReview : null}
+            onSaved={(saved) => {
+              setMyReview(saved);
+              setEditing(false);
+            }}
+            onCancel={editing ? () => setEditing(false) : undefined}
+          />
         </div>
       )}
 
-      <div className="mt-6 flex flex-col gap-4">
-        {sorted.slice(0, visible).map((review) => (
-          <div key={review.id} className="flex gap-2">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-3 text-[12px] font-medium text-white">
-              {review.authorAvatar ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={review.authorAvatar} alt="" loading="lazy" className="h-full w-full object-cover" />
-              ) : (
-                initialsFrom(review.authorName)
-              )}
-            </span>
+      {removeError && <p className="mt-3 text-[12px] text-danger">{removeError}</p>}
 
-            <div className="min-w-0 flex-1 rounded-[15px] bg-[#222] px-[13px] py-3">
-              <div className="flex items-center gap-3">
-                <span className="text-[14px] font-bold text-[#e4e4e4]">{review.authorName}</span>
-                <Stars value={review.rating} />
+      <div className="mt-6 flex flex-col gap-4">
+        {sorted.slice(0, visible).map((review) => {
+          const mine = Boolean(viewerId && review.member_id === viewerId);
+          return (
+            <div key={review.id} className="flex gap-2">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-3 text-[12px] font-medium text-white">
+                {review.authorAvatar ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={review.authorAvatar} alt="" loading="lazy" className="h-full w-full object-cover" />
+                ) : (
+                  initialsFrom(review.authorName)
+                )}
+              </span>
+
+              <div className="min-w-0 flex-1 rounded-[15px] bg-[#222] px-[13px] py-3">
+                <div className="flex items-start gap-3">
+                  <span className="text-[14px] font-bold text-[#e4e4e4]">{review.authorName}</span>
+                  <Stars value={review.rating} />
+
+                  {mine && (
+                    <div className="relative ml-auto">
+                      <button
+                        type="button"
+                        onClick={() => setOpenMenuFor((current) => (current === review.id ? null : review.id))}
+                        aria-label="Review options"
+                        className="flex h-7 w-7 items-center justify-center rounded-full text-[#909090] hover:bg-white/[0.07] hover:text-white"
+                      >
+                        <MoreHorizontal size={16} />
+                      </button>
+
+                      {openMenuFor === review.id && (
+                        <>
+                          <div className="fixed inset-0 z-[60]" onClick={() => setOpenMenuFor(null)} />
+                          <div className="absolute right-0 top-full z-[61] mt-1 w-max min-w-[156px] overflow-hidden rounded-lg border border-white/10 bg-surface-3 py-1 shadow-xl">
+                            {confirmingId !== review.id ? (
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setEditing(true);
+                                    setOpenMenuFor(null);
+                                  }}
+                                  className="flex w-full items-center gap-2 whitespace-nowrap px-3 py-2 text-left text-[13px] text-fg hover:bg-white/[0.07]"
+                                >
+                                  <Pencil size={14} />
+                                  Edit review
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmingId(review.id)}
+                                  className="flex w-full items-center gap-2 whitespace-nowrap px-3 py-2 text-left text-[13px] text-danger hover:bg-white/[0.07]"
+                                >
+                                  <Trash2 size={14} />
+                                  Delete review
+                                </button>
+                              </>
+                            ) : (
+                              <div className="px-3 py-2">
+                                <p className="text-[12px] text-mut">Delete this review?</p>
+                                <div className="mt-2 flex gap-2">
+                                  <button
+                                    type="button"
+                                    onClick={() => void remove(review)}
+                                    className="flex-1 rounded-md bg-danger px-2 py-1.5 text-[12px] font-semibold text-white hover:opacity-90"
+                                  >
+                                    Delete
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setConfirmingId(null)}
+                                    className="flex-1 rounded-md border border-white/15 px-2 py-1.5 text-[12px] font-semibold text-fg hover:border-white/30"
+                                  >
+                                    Cancel
+                                  </button>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  )}
+                </div>
+                {review.body && (
+                  <p className="mt-1 whitespace-pre-wrap text-[16px] leading-6 text-[#e4e4e4]">{review.body}</p>
+                )}
               </div>
-              {review.body && (
-                <p className="mt-1 whitespace-pre-wrap text-[16px] leading-6 text-[#e4e4e4]">{review.body}</p>
-              )}
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       {visible < sorted.length && (

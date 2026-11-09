@@ -8,9 +8,13 @@ import { createClient } from "@/utils/supabase/client";
 export default function ReviewForm({
   communityId,
   existing,
+  onSaved,
+  onCancel,
 }: {
   communityId: string;
   existing?: { rating: number; body: string | null } | null;
+  onSaved?: (review: { rating: number; body: string | null }) => void;
+  onCancel?: () => void;
 }) {
   const router = useRouter();
   const [rating, setRating] = useState(existing?.rating ?? 0);
@@ -55,8 +59,10 @@ export default function ReviewForm({
       return;
     }
 
+    const saved = { rating, body: body.trim() || null };
     setDone(true);
     router.refresh();
+    onSaved?.(saved);
   };
 
   return (
@@ -97,10 +103,22 @@ export default function ReviewForm({
       {error && <p className="mt-2 text-[12px] text-danger">{error}</p>}
       {done && !error && <p className="mt-2 text-[12px] text-ok">Review saved.</p>}
 
-      <button type="button" onClick={() => void submit()} disabled={saving} className="sk-btn sk-btn-accent mt-3 h-9 px-4 text-[12px]">
-        {saving && <Loader2 size={14} className="animate-spin" />}
-        {existing ? "Update review" : "Post review"}
-      </button>
+      <div className="mt-3 flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => void submit()}
+          disabled={saving}
+          className="sk-btn sk-btn-accent h-9 px-4 text-[12px]"
+        >
+          {saving && <Loader2 size={14} className="animate-spin" />}
+          {existing ? "Update review" : "Post review"}
+        </button>
+        {onCancel && (
+          <button type="button" onClick={onCancel} disabled={saving} className="sk-btn h-9 px-4 text-[12px]">
+            Cancel
+          </button>
+        )}
+      </div>
     </div>
   );
 }
