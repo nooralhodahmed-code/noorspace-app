@@ -6,6 +6,8 @@ import {
   Check,
   CheckCheck,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Expand,
   Loader2,
   Mail,
@@ -53,6 +55,9 @@ type Message = {
 
 const MESSAGE_COLUMNS =
   "id, sender_id, content, image_url, audio_url, delivered_at, read_at, pinned_at, edited_at, created_at";
+
+const MAX_PINS = 3;
+const CHAT_FILTER_KEY = "noorspace.chat.filter";
 
 function recordingLength(seconds: number) {
   const minutes = Math.floor(seconds / 60);
@@ -125,6 +130,7 @@ export default function ChatPopup({
   const [actionsOpen, setActionsOpen] = useState(false);
   const [listFilter, setListFilter] = useState<"all" | "unread">("all");
   const [filterOpen, setFilterOpen] = useState(false);
+  const [pinnedIndex, setPinnedIndex] = useState(0);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editText, setEditText] = useState("");
   const longPressRef = useRef<number | null>(null);
@@ -135,6 +141,17 @@ export default function ChatPopup({
   const chunksRef = useRef<Blob[]>([]);
   const cancelledRef = useRef(false);
   const timerRef = useRef<number | null>(null);
+
+  /* eslint-disable react-hooks/set-state-in-effect */
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(CHAT_FILTER_KEY);
+      if (saved === "unread" || saved === "all") setListFilter(saved);
+    } catch {
+      // localStorage can be unavailable in private modes; keep the default.
+    }
+  }, []);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   useEffect(() => {
     const load = async () => {
@@ -569,26 +586,23 @@ export default function ChatPopup({
     setMessages((current) => current.filter((row) => row.id !== message.id));
   };
 
-  const togglePin = async (message: Message) => {    setMenuFor(null);
+  const togglePin = async (message: Message) => {
+    setMenuFor(null);
     const nextPinned = message.pinned_at ? null : new Date().toISOString();
-    if (nextPinned && active) {
-      await supabase
-        .from("messages")
-        .update({ pinned_at: null })
-        .eq("conversation_id", active.id)
-        .not("pinned_at", "is", null);
+    if (nextPinned && messages.filter((row) => row.pinned_at).length >= MAX_PINS) {
+      setSendError(`You can pin up to ${MAX_PINS} messages in a chat.`);
+      return;
     }
+    setSendError("");
     const { error } = await supabase.from("messages").update({ pinned_at: nextPinned }).eq("id", message.id);
     if (error) {
       setSendError(friendlyDbError(error.message));
       return;
     }
     setMessages((current) =>
-      current.map((row) => {
-        if (row.id === message.id) return { ...row, pinned_at: nextPinned };
-        return nextPinned ? { ...row, pinned_at: null } : row;
-      })
+      current.map((row) => (row.id === message.id ? { ...row, pinned_at: nextPinned } : row))
     );
+    setPinnedIndex(0);
   };
 
   const markConversationUnread = async () => {
@@ -706,7 +720,11 @@ export default function ChatPopup({
 
   if (active) {
     const otherName = displayName(active.other);
-    const pinnedMessage = messages.find((message) => Boolean(message.pinned_at)) ?? null;
+    const pinnedMessages = messages
+      .filter((message) => Boolean(message.pinned_at))
+      .sort((a, b) => (a.pinned_at ?? "").localeCompare(b.pinned_at ?? ""));
+    const pinnedPosition = Math.min(pinnedIndex, Math.max(0, pinnedMessages.length - 1));
+    const pinnedMessage = pinnedMessages[pinnedPosition] ?? null;
     const pinnedPreview = (message: Message) =>
       message.audio_url ? "Voice message" : message.image_url ? "GIF" : message.content;
     return (
@@ -786,14 +804,51 @@ export default function ChatPopup({
           </div>
 
           {pinnedMessage && (
-            <div className="flex shrink-0 items-center gap-2 border-b border-white/[0.06] bg-[#2f2f2f] px-4 py-2 text-[13px]">
+            <div className="flex shrink-0 items-center gap-2 border-b border-white/[0.06] bg-[#2f2f2f] px-3 py-2 text-[13px]">
               <Pin size={14} className="shrink-0 text-accent" />
-              <span className="min-w-0 flex-1 truncate text-fg">
+              <button
+                type="button"
+                onClick={() =>
+                  document
+                    .querySelector(`[data-message-id="${pinnedMessage.id}"]`)
+                    ?.scrollIntoView({ block: "center", behavior: "smooth" })
+                }
+                className="min-w-0 flex-1 truncate text-left text-fg hover:underline"
+              >
                 <span className="text-dim">
                   {pinnedMessage.sender_id === viewerId ? "You" : otherName}:{" "}
                 </span>
                 {pinnedPreview(pinnedMessage)}
-              </span>
+              </button>
+
+              {pinnedMessages.length > 1 && (
+                <span className="flex shrink-0 items-center gap-1 text-[12px] text-dim">
+                  <button
+                    type="button"
+                    aria-label="Previous pinned message"
+                    onClick={() =>
+                      setPinnedIndex(
+                        (pinnedPosition - 1 + pinnedMessages.length) % pinnedMessages.length
+                      )
+                    }
+                    className="flex h-6 w-6 items-center justify-center rounded-full hover:bg-white/[0.08] hover:text-fg"
+                  >
+                    <ChevronLeft size={14} />
+                  </button>
+                  <span className="tabular-nums">
+                    {pinnedPosition + 1}/{pinnedMessages.length}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="Next pinned message"
+                    onClick={() => setPinnedIndex((pinnedPosition + 1) % pinnedMessages.length)}
+                    className="flex h-6 w-6 items-center justify-center rounded-full hover:bg-white/[0.08] hover:text-fg"
+                  >
+                    <ChevronRight size={14} />
+                  </button>
+                </span>
+              )}
+
               <button
                 type="button"
                 onClick={() => void togglePin(pinnedMessage)}
@@ -826,6 +881,7 @@ export default function ChatPopup({
                   return (
                     <div
                       key={message.id}
+                      data-message-id={message.id}
                       className={`group relative mt-3 flex gap-2 ${mine ? "flex-row-reverse" : ""}`}
                       onTouchStart={() => {
                         longPressRef.current = window.setTimeout(() => {
@@ -854,18 +910,6 @@ export default function ChatPopup({
                       >
                         <div className="flex items-baseline gap-2 px-1">
                           <span className="text-[13px] font-medium text-[#c9c9c9]">{authorLabel}</span>
-                          <span className="flex items-center gap-1 text-[11px] text-dim">
-                            {clock(message.created_at)}
-                            {message.edited_at && <span className="text-[11px] text-dim">Edited</span>}
-                            {mine &&
-                              (message.read_at ? (
-                                <CheckCheck size={14} className="text-[#53bdeb]" aria-label="Read" />
-                              ) : message.delivered_at ? (
-                                <CheckCheck size={14} className="text-mut" aria-label="Delivered" />
-                              ) : (
-                                <Check size={14} className="text-mut" aria-label="Sent" />
-                              ))}
-                          </span>
                         </div>
 
                         <div
@@ -925,6 +969,19 @@ export default function ChatPopup({
                           ) : (
                             <p className="whitespace-pre-wrap text-[15px] leading-6 text-fg">{message.content}</p>
                           )}
+
+                            <div className="mt-0.5 flex items-center justify-end gap-1 text-[10px] text-white/60">
+                              {message.edited_at && <span>Edited</span>}
+                              <span className="tabular-nums">{clock(message.created_at)}</span>
+                              {mine &&
+                                (message.read_at ? (
+                                  <CheckCheck size={13} className="text-[#53bdeb]" aria-label="Read" />
+                                ) : message.delivered_at ? (
+                                  <CheckCheck size={13} className="text-white/70" aria-label="Delivered" />
+                                ) : (
+                                  <Check size={13} className="text-white/70" aria-label="Sent" />
+                                ))}
+                            </div>
                           </div>
 
                           <button
@@ -1169,6 +1226,11 @@ export default function ChatPopup({
                   onClick={() => {
                     setListFilter(value);
                     setFilterOpen(false);
+                    try {
+                      window.localStorage.setItem(CHAT_FILTER_KEY, value);
+                    } catch {
+                      // ignore storage failures
+                    }
                   }}
                   className={`flex w-full items-center justify-between px-3 py-2 text-left text-[14px] hover:bg-white/[0.06] ${
                     listFilter === value ? "text-fg" : "text-[#c9c9c9]"
