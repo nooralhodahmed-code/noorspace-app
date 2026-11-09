@@ -1,4 +1,5 @@
 import SignupCreateForm from "./SignupCreateForm";
+import { getViewer } from "@/lib/communities";
 
 export const metadata = {
   title: "Create your community · noOrSpace",
@@ -13,5 +14,7 @@ export default async function CreateCommunityPage({
   const raw = typeof query.next === "string" ? query.next : null;
   const next = raw && raw.startsWith("/") && !raw.startsWith("//") ? raw : null;
 
-  return <SignupCreateForm next={next} />;
+  const { user } = await getViewer();
+
+  return <SignupCreateForm next={next} signedIn={Boolean(user)} userId={user?.id ?? null} />;
 }

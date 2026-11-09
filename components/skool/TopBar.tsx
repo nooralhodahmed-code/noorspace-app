@@ -5,8 +5,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Bell,
+  ChevronRight,
   ChevronsUpDown,
   Compass,
+  Globe,
   House,
   MessageSquare,
   Plus,
@@ -30,7 +32,7 @@ type Props = {
   groups?: NavGroup[];
   activeTab?: TabKey;
   isLoggedIn?: boolean;
-  viewer?: { name: string; avatar_url: string | null; username?: string | null } | null;
+  viewer?: { name: string; avatar_url: string | null; username?: string | null; email?: string | null } | null;
   variant?: "app" | "marketing";
   searchPlaceholder?: string;
 };
@@ -66,6 +68,7 @@ export default function TopBar({
   const [notifOpen, setNotifOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [langOpen, setLangOpen] = useState(false);
   const [unread, setUnread] = useState(0);
   const menuRef = useRef<HTMLDivElement>(null);
   const bellRef = useRef<HTMLDivElement>(null);
@@ -75,7 +78,7 @@ export default function TopBar({
     setUserMenuOpen(false);
     const supabase = createClient();
     await supabase.auth.signOut();
-    router.push("/login");
+    router.push("/");
     router.refresh();
   };
 
@@ -316,62 +319,102 @@ export default function TopBar({
                     </button>
 
                     {userMenuOpen && (
-                      <div className="absolute right-0 top-full z-50 mt-2 w-[224px] overflow-hidden rounded-[8px] border border-[#444] bg-[#333] py-0 shadow-[0_10px_30px_rgba(0,0,0,0.55)]">
-                        <div className="flex h-[53px] items-center border-b border-[#444] px-4">
-                          <span className="truncate text-[16px] text-[#e4e4e4]">{viewer?.name ?? "You"}</span>
-                        </div>
+                      <div className="absolute right-0 top-full z-50 mt-2 w-[224px] overflow-hidden rounded-[10px] bg-[#333] shadow-[0_4px_8.4px_rgba(0,0,0,0.75)]">
+                        {langOpen ? (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => setLangOpen(false)}
+                              className="flex h-[53px] w-full items-center gap-2 px-[15px] text-left text-[16px] text-[#e4e4e4]"
+                            >
+                              <span className="text-[#909090]">‹</span> Language
+                            </button>
+                            <div className="h-px w-full bg-[#3d3d3d]" />
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setLangOpen(false);
+                                setUserMenuOpen(false);
+                              }}
+                              className="flex h-[45px] w-full items-center justify-between px-[15px] text-left text-[16px] text-[#909090] hover:bg-[#3a3a3a]"
+                            >
+                              English
+                              <span className="text-[13px]">✓</span>
+                            </button>
+                          </>
+                        ) : (
+                          <>
+                            <div className="flex h-[53px] items-center px-[15px]">
+                              <span className="truncate text-[16px] text-[#e4e4e4]">
+                                {viewer?.email ?? viewer?.name ?? "You"}
+                              </span>
+                            </div>
 
-                        <Link
-                          href={viewer?.username ? `/@${viewer.username}` : "/settings"}
-                          onClick={() => setUserMenuOpen(false)}
-                          className="flex h-[52px] items-center px-4 text-[16px] text-[#e4e4e4] hover:bg-[#3a3a3a]"
-                        >
-                          Profile
-                        </Link>
-                        <Link
-                          href="/settings"
-                          onClick={() => setUserMenuOpen(false)}
-                          className="flex h-[52px] items-center px-4 text-[16px] text-[#e4e4e4] hover:bg-[#3a3a3a]"
-                        >
-                          Settings
-                        </Link>
-                        <Link
-                          href="/affiliates"
-                          onClick={() => setUserMenuOpen(false)}
-                          className="flex h-[52px] items-center px-4 text-[16px] text-[#e4e4e4] hover:bg-[#3a3a3a]"
-                        >
-                          Affiliates
-                        </Link>
+                            <Link
+                              href={viewer?.username ? `/@${viewer.username}` : "/settings"}
+                              onClick={() => setUserMenuOpen(false)}
+                              className="mt-1 flex h-[52px] items-center px-[15px] text-[16px] font-bold text-[#e4e4e4] hover:bg-[#3a3a3a]"
+                            >
+                              Profile
+                            </Link>
+                            <Link
+                              href="/settings"
+                              onClick={() => setUserMenuOpen(false)}
+                              className="flex h-[52px] items-center px-[15px] text-[16px] font-bold text-[#e4e4e4] hover:bg-[#3a3a3a]"
+                            >
+                              Settings
+                            </Link>
+                            <Link
+                              href="/affiliates"
+                              onClick={() => setUserMenuOpen(false)}
+                              className="flex h-[52px] items-center px-[15px] text-[16px] font-bold text-[#e4e4e4] hover:bg-[#3a3a3a]"
+                            >
+                              Affiliates
+                            </Link>
 
-                        <Link
-                          href="/support"
-                          onClick={() => setUserMenuOpen(false)}
-                          className="flex h-[45px] items-center px-4 text-[14px] text-[#e4e4e4] hover:bg-[#3a3a3a]"
-                        >
-                          Help center
-                        </Link>
-                        <Link
-                          href="/signup/create"
-                          onClick={() => setUserMenuOpen(false)}
-                          className="flex h-[45px] items-center px-4 text-[14px] text-[#e4e4e4] hover:bg-[#3a3a3a]"
-                        >
-                          Create a community
-                        </Link>
-                        <Link
-                          href="/discovery"
-                          onClick={() => setUserMenuOpen(false)}
-                          className="flex h-[45px] items-center px-4 text-[14px] text-[#e4e4e4] hover:bg-[#3a3a3a]"
-                        >
-                          Discover communities
-                        </Link>
+                            <div className="h-px w-full bg-[#3d3d3d]" />
 
-                        <button
-                          type="button"
-                          onClick={() => void signOut()}
-                          className="flex h-[53px] w-full items-center border-t border-[#444] px-4 text-left text-[14px] text-[#e4e4e4] hover:bg-[#3a3a3a]"
-                        >
-                          Log out
-                        </button>
+                            <button
+                              type="button"
+                              onClick={() => setLangOpen(true)}
+                              className="mt-1 flex h-[45px] w-full items-center gap-2 px-[15px] text-left text-[16px] text-[#909090] hover:bg-[#3a3a3a]"
+                            >
+                              <Globe size={16} />
+                              Language
+                              <ChevronRight size={15} className="ml-auto" />
+                            </button>
+
+                            <Link
+                              href="/support"
+                              onClick={() => setUserMenuOpen(false)}
+                              className="flex h-[45px] items-center px-[15px] text-[16px] text-[#909090] hover:bg-[#3a3a3a]"
+                            >
+                              Help center
+                            </Link>
+                            <Link
+                              href="/signup"
+                              onClick={() => setUserMenuOpen(false)}
+                              className="flex h-[45px] items-center px-[15px] text-[16px] text-[#909090] hover:bg-[#3a3a3a]"
+                            >
+                              Create a community
+                            </Link>
+                            <Link
+                              href="/discovery"
+                              onClick={() => setUserMenuOpen(false)}
+                              className="flex h-[45px] items-center px-[15px] text-[16px] text-[#909090] hover:bg-[#3a3a3a]"
+                            >
+                              Discover communities
+                            </Link>
+
+                            <button
+                              type="button"
+                              onClick={() => void signOut()}
+                              className="flex h-[53px] w-full items-center px-[15px] text-left text-[16px] text-[#909090] hover:bg-[#3a3a3a]"
+                            >
+                              Log out
+                            </button>
+                          </>
+                        )}
                       </div>
                     )}
                   </div>

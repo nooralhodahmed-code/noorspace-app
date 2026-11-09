@@ -16,7 +16,13 @@ function slugify(value: string) {
     .slice(0, 48);
 }
 
-export default function SignupCreateForm({ next }: { next: string | null }) {
+type Props = {
+  next: string | null;
+  signedIn: boolean;
+  userId: string | null;
+};
+
+export default function SignupCreateForm({ next, signedIn, userId }: Props) {
   const router = useRouter();
   const supabase = createClient();
 
@@ -25,16 +31,15 @@ export default function SignupCreateForm({ next }: { next: string | null }) {
   const [password, setPassword] = useState("");
   const [communityName, setCommunityName] = useState("");
   const [slug, setSlug] = useState("");
-  const [tags, setTags] = useState("");
-  const [plan, setPlan] = useState<"free" | "subscription">("free");
   const [error, setError] = useState("");
   const [needsConfirmation, setNeedsConfirmation] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const joinMode = Boolean(next);
+  const accountStep = joinMode || !signedIn;
 
   const onNameChange = (value: string) => {
-    setCommunityName(value);
+    setCommunityName(value.slice(0, 30));
     setSlug(slugify(value));
   };
 
@@ -77,46 +82,53 @@ export default function SignupCreateForm({ next }: { next: string | null }) {
       return;
     }
 
-    if (!fullName || !email || !password || !communityName || !slug) {
-      setError("Please fill in every field.");
+    if (!communityName.trim() || !slug) {
+      setError("Give your community a name.");
       return;
     }
-    if (password.length < 6) {
-      setError("Password must be at least 6 characters.");
-      return;
+
+    let creatorId = userId;
+
+    if (!signedIn) {
+      if (!fullName || !email || !password) {
+        setError("Please fill in every field.");
+        return;
+      }
+      if (password.length < 6) {
+        setError("Password must be at least 6 characters.");
+        return;
+      }
     }
 
     setLoading(true);
 
-    const tagList = tags
-      .split(",")
-      .map((tag) => tag.trim().toLowerCase())
-      .filter(Boolean)
-      .slice(0, 8);
-
-    const { data: authData, error: authError } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        emailRedirectTo: `${window.location.origin}/auth/callback`,
-        data: {
-          full_name: fullName,
-          community_name: communityName,
-          community_slug: slug,
-          community_plan: plan,
-          community_tags: tagList,
+    if (!signedIn) {
+      const { data: authData, error: authError } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          emailRedirectTo: `${window.location.origin}/auth/callback`,
+          data: { full_name: fullName, community_name: communityName, community_slug: slug },
         },
-      },
-    });
+      });
 
-    if (authError) {
-      setError(authError.message);
-      setLoading(false);
-      return;
+      if (authError) {
+        setError(authError.message);
+        setLoading(false);
+        return;
+      }
+
+      if (!authData.session || !authData.user) {
+        setNeedsConfirmation(true);
+        setLoading(false);
+        return;
+      }
+
+      creatorId = authData.user.id;
     }
 
-    if (!authData.session || !authData.user) {
-      setNeedsConfirmation(true);
+    if (!creatorId) {
+      setError("Please sign in again.");
       setLoading(false);
       return;
     }
@@ -124,16 +136,11 @@ export default function SignupCreateForm({ next }: { next: string | null }) {
     const { data: community, error: communityError } = await supabase
       .from("communities")
       .insert({
-        creator_id: authData.user.id,
-        name: communityName,
+        creator_id: creatorId,
+        name: communityName.trim(),
         slug,
         description: "",
         is_published: true,
-        pricing_type: plan,
-        price_amount: plan === "free" ? 0 : 9,
-        price_currency: "USD",
-        billing_interval: "month",
-        settings: { tags: tagList },
       })
       .select("id, slug")
       .single();
@@ -146,7 +153,7 @@ export default function SignupCreateForm({ next }: { next: string | null }) {
 
     await supabase.from("memberships").insert({
       community_id: community.id,
-      member_id: authData.user.id,
+      member_id: creatorId,
       status: "active",
     });
 
@@ -188,43 +195,57 @@ export default function SignupCreateForm({ next }: { next: string | null }) {
           {joinMode ? "Create your account" : "Create your community"}
         </h1>
         <p className="mt-2 text-[15px] text-mut">
-          {joinMode ? "Sign up and you will be added to the community." : "Set up your account and your first community."}
+          {joinMode ? "Sign up and you will be added to the community." : "You can change this later."}
         </p>
 
         <form onSubmit={submit} className="mt-8 space-y-4">
-          <div>
-            <label className="mb-1.5 block text-[13px] font-semibold text-mut">Your name</label>
-            <input value={fullName} onChange={(event) => setFullName(event.target.value)} className="sk-input" />
-          </div>
-          <div>
-            <label className="mb-1.5 block text-[13px] font-semibold text-mut">Email</label>
-            <input
-              type="email"
-              autoComplete="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              className="sk-input"
-            />
-          </div>
-          <div>
-            <label className="mb-1.5 block text-[13px] font-semibold text-mut">Password</label>
-            <input
-              type="password"
-              autoComplete="new-password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              className="sk-input"
-            />
-          </div>
+          {accountStep && (
+            <>
+              <div>
+                <label className="mb-1.5 block text-[13px] font-semibold text-mut">Your name</label>
+                <input value={fullName} onChange={(event) => setFullName(event.target.value)} className="sk-input" />
+              </div>
+              <div>
+                <label className="mb-1.5 block text-[13px] font-semibold text-mut">Email</label>
+                <input
+                  type="email"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  className="sk-input"
+                />
+              </div>
+              <div>
+                <label className="mb-1.5 block text-[13px] font-semibold text-mut">Password</label>
+                <input
+                  type="password"
+                  autoComplete="new-password"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  className="sk-input"
+                />
+              </div>
+            </>
+          )}
 
           {!joinMode && (
             <>
-              <div className="sk-divider my-2" />
+              {accountStep && <div className="sk-divider my-2" />}
 
               <div>
-                <label className="mb-1.5 block text-[13px] font-semibold text-mut">Community name</label>
-                <input value={communityName} onChange={(event) => onNameChange(event.target.value)} className="sk-input" />
+                <label className="mb-1.5 block text-[13px] font-semibold text-mut">Group name</label>
+                <input
+                  value={communityName}
+                  onChange={(event) => onNameChange(event.target.value)}
+                  maxLength={30}
+                  className="sk-input"
+                />
+                <div className="mt-1 flex items-center justify-between text-[11px] text-dim">
+                  <span>You can change this later</span>
+                  <span>{communityName.length} / 30</span>
+                </div>
               </div>
+
               <div>
                 <label className="mb-1.5 block text-[13px] font-semibold text-mut">Community URL</label>
                 <div className="flex items-center gap-2">
@@ -234,41 +255,6 @@ export default function SignupCreateForm({ next }: { next: string | null }) {
                     onChange={(event) => setSlug(slugify(event.target.value))}
                     className="sk-input h-11 flex-1 text-sm"
                   />
-                </div>
-              </div>
-
-              <div>
-                <label className="mb-1.5 block text-[13px] font-semibold text-mut">Tags</label>
-                <input
-                  value={tags}
-                  onChange={(event) => setTags(event.target.value)}
-                  placeholder="ai, automation, marketing"
-                  className="sk-input h-11 text-sm"
-                />
-                <p className="mt-1 text-[11px] text-dim">Comma separated. Used by discovery filters.</p>
-              </div>
-
-              <div>
-                <label className="mb-1.5 block text-[13px] font-semibold text-mut">Pricing</label>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setPlan("free")}
-                    className={`rounded-lg border px-4 py-3 text-sm font-semibold ${
-                      plan === "free" ? "border-accent bg-accent/10 text-white" : "border-white/10 text-mut"
-                    }`}
-                  >
-                    Free
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setPlan("subscription")}
-                    className={`rounded-lg border px-4 py-3 text-sm font-semibold ${
-                      plan === "subscription" ? "border-accent bg-accent/10 text-white" : "border-white/10 text-mut"
-                    }`}
-                  >
-                    $9/month
-                  </button>
                 </div>
               </div>
             </>

@@ -8,7 +8,7 @@ type Props = {
   group: NavGroup;
   groups: NavGroup[];
   isLoggedIn: boolean;
-  viewer: { name: string; avatar_url: string | null; username?: string | null } | null;
+  viewer: { name: string; avatar_url: string | null; username?: string | null; email?: string | null } | null;
 };
 
 export default function GroupHeader({ group, groups, isLoggedIn, viewer }: Props) {

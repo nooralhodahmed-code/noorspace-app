@@ -51,6 +51,8 @@ export default async function GlobalFeedPage() {
         viewer={{
           name: viewerProfile?.display_name || viewerProfile?.full_name || user.email || "You",
           avatar_url: viewerProfile?.avatar_url ?? null,
+          username: viewerProfile?.username ?? null,
+          email: user.email ?? null,
         }}
       />
 
