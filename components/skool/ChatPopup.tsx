@@ -6,15 +6,21 @@ import {
   CheckCheck,
   ChevronDown,
   Expand,
+  Loader2,
   Mic,
   MoreHorizontal,
   Paperclip,
+  Pencil,
+  Pin,
+  PinOff,
   Search,
   Send,
   Smile,
   Trash2,
   X,
 } from "lucide-react";
+import EmojiPicker, { Theme } from "emoji-picker-react";
+import GifPicker from "./GifPicker";
 import { createClient } from "@/utils/supabase/client";
 import { friendlyDbError } from "@/lib/errors";
 import { displayName, initialsFrom, relativeTime, type PublicProfile } from "@/lib/format";
@@ -35,10 +41,13 @@ type Message = {
   audio_url?: string | null;
   delivered_at?: string | null;
   read_at?: string | null;
+  pinned_at?: string | null;
+  edited_at?: string | null;
   created_at: string;
 };
 
-const MESSAGE_COLUMNS = "id, sender_id, content, image_url, audio_url, delivered_at, read_at, created_at";
+const MESSAGE_COLUMNS =
+  "id, sender_id, content, image_url, audio_url, delivered_at, read_at, pinned_at, edited_at, created_at";
 
 function recordingLength(seconds: number) {
   const minutes = Math.floor(seconds / 60);
@@ -102,6 +111,13 @@ export default function ChatPopup({
   const [sendError, setSendError] = useState("");
   const [recording, setRecording] = useState(false);
   const [recordSeconds, setRecordSeconds] = useState(0);
+  const [requestingMic, setRequestingMic] = useState(false);
+  const [emojiOpen, setEmojiOpen] = useState(false);
+  const [gifOpen, setGifOpen] = useState(false);
+  const [menuFor, setMenuFor] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editText, setEditText] = useState("");
+  const longPressRef = useRef<number | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
@@ -240,6 +256,16 @@ export default function ChatPopup({
   );
 
   useEffect(() => {
+    if (!menuFor) return;
+    const onDown = (event: MouseEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (!target?.closest("[data-message-menu]")) setMenuFor(null);
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [menuFor]);
+
+  useEffect(() => {
     if (!active?.id) return;
     const onVisible = () => {
       if (document.visibilityState === "visible") void markConversationRead(active.id);
@@ -280,14 +306,24 @@ export default function ChatPopup({
         );
       })
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "messages" }, (payload) => {
-        const message = payload.new as Message;
-        setMessages((current) =>
-          current.map((row) =>
+        const message = payload.new as Message & { is_deleted?: boolean };
+        setMessages((current) => {
+          if (message.is_deleted) return current.filter((row) => row.id !== message.id);
+          return current.map((row) =>
             row.id === message.id
-              ? { ...row, delivered_at: message.delivered_at, read_at: message.read_at }
+              ? {
+                  ...row,
+                  content: message.content,
+                  image_url: message.image_url,
+                  audio_url: message.audio_url,
+                  delivered_at: message.delivered_at,
+                  read_at: message.read_at,
+                  pinned_at: message.pinned_at,
+                  edited_at: message.edited_at,
+                }
               : row
-          )
-        );
+          );
+        });
       })
       .subscribe();
 
@@ -346,17 +382,41 @@ export default function ChatPopup({
       window.clearInterval(timerRef.current);
       timerRef.current = null;
     }
-    recorderRef.current?.stop();
+    const recorder = recorderRef.current;
+    if (recorder && recorder.state !== "inactive") recorder.stop();
   };
 
   const startRecording = async () => {
-    if (!active || !viewerId || sending || recording) return;
+    if (!active || !viewerId || sending || recording || requestingMic) return;
     setSendError("");
+    if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) {
+      setSendError("This browser cannot record audio.");
+      return;
+    }
+    setRequestingMic(true);
+    let stream: MediaStream;
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const mimeType = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"].find((type) =>
-        MediaRecorder.isTypeSupported(type)
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch (caught) {
+      setRequestingMic(false);
+      const name = caught instanceof Error ? caught.name : "";
+      setSendError(
+        name === "NotFoundError" || name === "DevicesNotFoundError"
+          ? "No microphone was found. Connect one and try again."
+          : name === "NotReadableError"
+            ? "The microphone is being used by another app."
+            : "Microphone access is blocked. Allow the microphone to record a voice message."
       );
+      return;
+    }
+    setRequestingMic(false);
+
+    try {
+      const candidates = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"];
+      const mimeType =
+        typeof MediaRecorder.isTypeSupported === "function"
+          ? candidates.find((type) => MediaRecorder.isTypeSupported(type))
+          : undefined;
       const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
       chunksRef.current = [];
       cancelledRef.current = false;
@@ -366,6 +426,7 @@ export default function ChatPopup({
       recorder.onstop = () => {
         stream.getTracks().forEach((track) => track.stop());
         const blob = new Blob(chunksRef.current, { type: recorder.mimeType || "audio/webm" });
+        chunksRef.current = [];
         setRecording(false);
         setRecordSeconds(0);
         recorderRef.current = null;
@@ -377,7 +438,8 @@ export default function ChatPopup({
       setRecordSeconds(0);
       timerRef.current = window.setInterval(() => setRecordSeconds((seconds) => seconds + 1), 1000);
     } catch {
-      setSendError("Microphone access is blocked. Allow the microphone to record a voice message.");
+      stream.getTracks().forEach((track) => track.stop());
+      setSendError("Could not start recording on this device.");
     }
   };
 
@@ -407,6 +469,90 @@ export default function ChatPopup({
     setSending(false);
     if (error || !data) return;
     setMessages((current) => [...current, data as Message]);
+  };
+
+  const sendGif = async (url: string) => {
+    if (!active || !viewerId) return;
+    setGifOpen(false);
+    setSending(true);
+    const { data, error } = await supabase
+      .from("messages")
+      .insert({
+        conversation_id: active.id,
+        sender_id: viewerId,
+        content: "GIF",
+        image_url: url,
+        type: "gif",
+      })
+      .select(MESSAGE_COLUMNS)
+      .single();
+    setSending(false);
+    if (error || !data) {
+      setSendError(friendlyDbError(error?.message));
+      return;
+    }
+    setMessages((current) => [...current, data as Message]);
+  };
+
+  const startEdit = (message: Message) => {
+    setMenuFor(null);
+    setEditingId(message.id);
+    setEditText(message.content);
+  };
+
+  const saveEdit = async () => {
+    if (!editingId) return;
+    const content = editText.trim();
+    if (!content) return;
+    const id = editingId;
+    setEditingId(null);
+    const { error } = await supabase
+      .from("messages")
+      .update({ content, edited_at: new Date().toISOString() })
+      .eq("id", id)
+      .eq("sender_id", viewerId ?? "");
+    if (error) {
+      setSendError(friendlyDbError(error.message));
+      return;
+    }
+    setMessages((current) =>
+      current.map((row) =>
+        row.id === id ? { ...row, content, edited_at: new Date().toISOString() } : row
+      )
+    );
+  };
+
+  const removeMessage = async (message: Message) => {
+    setMenuFor(null);
+    const { error } = await supabase.from("messages").update({ is_deleted: true }).eq("id", message.id);
+    if (error) {
+      setSendError(friendlyDbError(error.message));
+      return;
+    }
+    setMessages((current) => current.filter((row) => row.id !== message.id));
+  };
+
+  const togglePin = async (message: Message) => {
+    setMenuFor(null);
+    const nextPinned = message.pinned_at ? null : new Date().toISOString();
+    if (nextPinned && active) {
+      await supabase
+        .from("messages")
+        .update({ pinned_at: null })
+        .eq("conversation_id", active.id)
+        .not("pinned_at", "is", null);
+    }
+    const { error } = await supabase.from("messages").update({ pinned_at: nextPinned }).eq("id", message.id);
+    if (error) {
+      setSendError(friendlyDbError(error.message));
+      return;
+    }
+    setMessages((current) =>
+      current.map((row) => {
+        if (row.id === message.id) return { ...row, pinned_at: nextPinned };
+        return nextPinned ? { ...row, pinned_at: null } : row;
+      })
+    );
   };
 
   const openConversation = async (conversation: Conversation) => {
@@ -508,6 +654,9 @@ export default function ChatPopup({
 
   if (active) {
     const otherName = displayName(active.other);
+    const pinnedMessage = messages.find((message) => Boolean(message.pinned_at)) ?? null;
+    const pinnedPreview = (message: Message) =>
+      message.audio_url ? "Voice message" : message.image_url ? "GIF" : message.content;
     return (
       <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/50 p-4">
         <div className="flex max-h-[86vh] w-[630px] max-w-full flex-col overflow-hidden rounded-[8px] bg-surface shadow-[0_24px_70px_rgba(0,0,0,0.6)]">
@@ -545,6 +694,26 @@ export default function ChatPopup({
             </div>
           </div>
 
+          {pinnedMessage && (
+            <div className="flex shrink-0 items-center gap-2 border-b border-white/[0.06] bg-[#2f2f2f] px-4 py-2 text-[13px]">
+              <Pin size={14} className="shrink-0 text-accent" />
+              <span className="min-w-0 flex-1 truncate text-fg">
+                <span className="text-dim">
+                  {pinnedMessage.sender_id === viewerId ? displayName(viewerProfile) : otherName}:{" "}
+                </span>
+                {pinnedPreview(pinnedMessage)}
+              </span>
+              <button
+                type="button"
+                onClick={() => void togglePin(pinnedMessage)}
+                aria-label="Unpin message"
+                className="shrink-0 text-mut hover:text-fg"
+              >
+                <X size={14} />
+              </button>
+            </div>
+          )}
+
           <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-3">
             {messages.length === 0 ? (
               <p className="pt-16 text-center text-[14px] text-dim">No messages yet. Say hello.</p>
@@ -555,10 +724,31 @@ export default function ChatPopup({
                   const mine = message.sender_id === viewerId;
                   const author = mine ? viewerProfile : active.other;
                   const authorName = mine ? displayName(viewerProfile) : otherName;
+                  const canEditText = mine && !message.audio_url && !message.image_url;
+                  const menuOpen = menuFor === message.id;
+                  const editing = editingId === message.id;
                   return (
-                    <div key={message.id} className="mt-3 flex gap-3 rounded-[8px] px-1 py-1">
+                    <div
+                      key={message.id}
+                      className="group relative mt-3 flex gap-3 rounded-[8px] px-1 py-1"
+                      onTouchStart={() => {
+                        longPressRef.current = window.setTimeout(() => setMenuFor(message.id), 550);
+                      }}
+                      onTouchEnd={() => {
+                        if (longPressRef.current) {
+                          window.clearTimeout(longPressRef.current);
+                          longPressRef.current = null;
+                        }
+                      }}
+                      onTouchMove={() => {
+                        if (longPressRef.current) {
+                          window.clearTimeout(longPressRef.current);
+                          longPressRef.current = null;
+                        }
+                      }}
+                    >
                       <Avatar profile={author} size={32} name={authorName} />
-                      <div className="min-w-0 flex-1">
+                      <div className="min-w-0 flex-1 pr-8">
                         <div className="flex items-baseline gap-2">
                           <span className="text-[15px] font-medium text-fg">{authorName}</span>
                           <span className="ml-auto flex items-center gap-1 text-[12px] text-dim">
@@ -573,23 +763,119 @@ export default function ChatPopup({
                               ))}
                           </span>
                         </div>
-                        {message.audio_url ? (
-                          <audio
-                            controls
-                            preload="metadata"
-                            src={message.audio_url}
-                            className="mt-1 h-9 w-[260px] max-w-full"
-                          />
-                        ) : message.image_url ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={message.image_url}
-                            alt=""
-                            loading="lazy"
-                            className="mt-1 max-h-[280px] rounded-lg object-cover"
-                          />
+                        {editing ? (
+                          <div className="mt-1">
+                            <textarea
+                              value={editText}
+                              onChange={(event) => setEditText(event.target.value)}
+                              rows={2}
+                              autoFocus
+                              className="w-full resize-none rounded-[6px] border border-line bg-[#2b2b2b] px-2 py-1.5 text-[15px] text-fg outline-none focus:border-white/40"
+                              onKeyDown={(event) => {
+                                if (event.key === "Enter" && !event.shiftKey) {
+                                  event.preventDefault();
+                                  void saveEdit();
+                                }
+                                if (event.key === "Escape") setEditingId(null);
+                              }}
+                            />
+                            <div className="mt-1 flex justify-end gap-3 text-[13px]">
+                              <button
+                                type="button"
+                                onClick={() => setEditingId(null)}
+                                className="text-mut hover:text-fg"
+                              >
+                                Cancel
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => void saveEdit()}
+                                disabled={!editText.trim()}
+                                className="font-semibold text-accent hover:underline disabled:opacity-40"
+                              >
+                                Save
+                              </button>
+                            </div>
+                          </div>
                         ) : (
-                          <p className="mt-0.5 whitespace-pre-wrap text-[15px] leading-6 text-fg">{message.content}</p>
+                          <>
+                            {message.audio_url ? (
+                              <audio
+                                controls
+                                preload="metadata"
+                                src={message.audio_url}
+                                className="mt-1 h-9 w-[260px] max-w-full"
+                              />
+                            ) : message.image_url ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={message.image_url}
+                                alt=""
+                                loading="lazy"
+                                className="mt-1 max-h-[280px] rounded-lg object-cover"
+                              />
+                            ) : (
+                              <p className="mt-0.5 whitespace-pre-wrap text-[15px] leading-6 text-fg">
+                                {message.content}
+                              </p>
+                            )}
+                            {message.pinned_at && (
+                              <p className="mt-1 flex items-center gap-1 text-[11px] text-dim">
+                                <Pin size={11} /> Pinned
+                              </p>
+                            )}
+                          </>
+                        )}
+                      </div>
+
+                      <div data-message-menu className="absolute right-0 top-0">
+                        <button
+                          type="button"
+                          aria-label="Message actions"
+                          aria-expanded={menuOpen}
+                          onClick={() => setMenuFor(menuOpen ? null : message.id)}
+                          className={`flex h-7 w-7 items-center justify-center rounded-full bg-[#3a3a3a] text-mut transition-opacity hover:text-fg ${
+                            menuOpen ? "opacity-100" : "opacity-0 focus:opacity-100 group-hover:opacity-100"
+                          }`}
+                        >
+                          <MoreHorizontal size={16} />
+                        </button>
+                        {menuOpen && (
+                          <div className="absolute right-0 top-8 z-20 w-[176px] overflow-hidden rounded-[8px] border border-white/[0.06] bg-[#2b2b2b] py-1 shadow-[0_18px_50px_rgba(0,0,0,0.55)]">
+                            {canEditText && (
+                              <button
+                                type="button"
+                                onClick={() => startEdit(message)}
+                                className="flex w-full items-center gap-2 px-3 py-2 text-left text-[14px] text-fg hover:bg-white/[0.06]"
+                              >
+                                <Pencil size={15} /> Edit
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => void togglePin(message)}
+                              className="flex w-full items-center gap-2 px-3 py-2 text-left text-[14px] text-fg hover:bg-white/[0.06]"
+                            >
+                              {message.pinned_at ? (
+                                <>
+                                  <PinOff size={15} /> Unpin
+                                </>
+                              ) : (
+                                <>
+                                  <Pin size={15} /> Pin to top
+                                </>
+                              )}
+                            </button>
+                            {mine && (
+                              <button
+                                type="button"
+                                onClick={() => void removeMessage(message)}
+                                className="flex w-full items-center gap-2 px-3 py-2 text-left text-[14px] text-danger hover:bg-white/[0.06]"
+                              >
+                                <Trash2 size={15} /> Delete
+                              </button>
+                            )}
+                          </div>
                         )}
                       </div>
                     </div>
@@ -636,11 +922,11 @@ export default function ChatPopup({
                 <button
                   type="button"
                   onClick={() => void startRecording()}
-                  disabled={sending}
+                  disabled={sending || requestingMic}
                   aria-label="Record voice message"
                   className="shrink-0 text-mut hover:text-fg disabled:opacity-40"
                 >
-                  <Mic size={20} />
+                  {requestingMic ? <Loader2 size={20} className="animate-spin" /> : <Mic size={20} />}
                 </button>
                 <input
                   value={text}
@@ -669,17 +955,65 @@ export default function ChatPopup({
                       }}
                     />
                   </label>
-                  <button type="button" aria-label="Add emoji" className="hover:text-fg">
-                    <Smile size={18} />
-                  </button>
+
+                  <div className="relative">
+                    <button
+                      type="button"
+                      aria-label="Add emoji"
+                      aria-expanded={emojiOpen}
+                      onClick={() => {
+                        setEmojiOpen((value) => !value);
+                        setGifOpen(false);
+                      }}
+                      className={`hover:text-fg ${emojiOpen ? "text-fg" : ""}`}
+                    >
+                      <Smile size={18} />
+                    </button>
+                    {emojiOpen && (
+                      <div className="absolute bottom-[42px] right-0 z-30 overflow-hidden rounded-lg shadow-[0_4px_8.4px_rgba(0,0,0,0.75)]">
+                        <EmojiPicker
+                          theme={Theme.DARK}
+                          width={288}
+                          height={370}
+                          lazyLoadEmojis
+                          previewConfig={{ showPreview: false }}
+                          onEmojiClick={(emoji) => {
+                            setText((value) => value + emoji.emoji);
+                            setEmojiOpen(false);
+                          }}
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="relative">
+                    <button
+                      type="button"
+                      aria-label="Add gif"
+                      aria-expanded={gifOpen}
+                      onClick={() => {
+                        setGifOpen((value) => !value);
+                        setEmojiOpen(false);
+                      }}
+                      className={`flex h-[18px] w-[18px] items-center justify-center text-[10px] font-extrabold leading-none tracking-tight hover:text-fg ${gifOpen ? "text-fg" : ""}`}
+                    >
+                      GIF
+                    </button>
+                    {gifOpen && (
+                      <div className="absolute bottom-[42px] right-0 z-30">
+                        <GifPicker onPick={(url) => void sendGif(url)} />
+                      </div>
+                    )}
+                  </div>
+
                   <button
                     type="button"
                     aria-label="Send"
                     onClick={() => void send()}
                     disabled={sending || !text.trim()}
-                    className="text-[13px] font-semibold hover:text-fg disabled:opacity-40"
+                    className="flex h-8 w-8 items-center justify-center rounded-full bg-[#1b9e55] text-white hover:opacity-90 disabled:opacity-30"
                   >
-                    GIF
+                    <Send size={16} />
                   </button>
                 </div>
               </>

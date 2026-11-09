@@ -73,6 +73,7 @@ export default function TopBar({
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
   const [unread, setUnread] = useState(0);
+  const [unreadChats, setUnreadChats] = useState(0);
   const menuRef = useRef<HTMLDivElement>(null);
   const bellRef = useRef<HTMLDivElement>(null);
   const userMenuRef = useRef<HTMLDivElement>(null);
@@ -126,6 +127,15 @@ export default function TopBar({
         .eq("is_read", false);
 
       if (!cancelled) setUnread(count ?? 0);
+
+      const { count: chatCount } = await supabase
+        .from("messages")
+        .select("id", { count: "exact", head: true })
+        .neq("sender_id", user.id)
+        .eq("is_read", false)
+        .eq("is_deleted", false);
+
+      if (!cancelled) setUnreadChats(chatCount ?? 0);
     };
 
     void load();
@@ -133,6 +143,9 @@ export default function TopBar({
     const channel = supabase
       .channel("topbar-notifications")
       .on("postgres_changes", { event: "*", schema: "public", table: "notifications" }, () => {
+        void load();
+      })
+      .on("postgres_changes", { event: "*", schema: "public", table: "messages" }, () => {
         void load();
       })
       .subscribe();
@@ -274,9 +287,12 @@ export default function TopBar({
                     setMenuOpen(false);
                   }}
                   aria-label="Open chats"
-                  className="flex h-12 w-12 items-center justify-center rounded-full text-fg/85 transition-colors hover:bg-white/[0.06] hover:text-fg"
+                  className="relative flex h-12 w-12 items-center justify-center rounded-full text-fg/85 transition-colors hover:bg-white/[0.06] hover:text-fg"
                 >
                   <MessageSquare size={23} strokeWidth={1.7} />
+                  {unreadChats > 0 && (
+                    <span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-danger" />
+                  )}
                 </button>
 
                 <div className="relative" ref={bellRef}>

@@ -91,4 +91,10 @@ without that every account was nameless and showed up as "Community admin".
   holds even if the UI is bypassed. The members list greys the Chat button with the reason, and
   the popup explains a refused message.
 
+## Browser tabs (hard rule)
+Never open a second tab for a site that is already open (Supabase dashboard, the local app,
+Vercel, Skool, GIPHY…). Check the already-shared pages first and reuse them; only open a new
+page when nothing for that site exists. Duplicates fragment the session and the user has to
+close them.
+
 <!-- END:noor-space-rules -->

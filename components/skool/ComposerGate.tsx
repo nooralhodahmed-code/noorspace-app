@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Loader2, Maximize2, Plus, X } from "lucide-react";
 import EmojiPicker, { Theme } from "emoji-picker-react";
 import GifPicker from "./GifPicker";
-import { ChevronIcon, ClipIcon, EmojiIcon, GifIcon, LinkIcon, PollIcon, VideoIcon } from "./skool-icons";
+import { ChevronIcon, ClipIcon, EmojiIcon, LinkIcon, PollIcon, VideoIcon } from "./skool-icons";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
 import { initialsFrom, type CommunityCategory } from "@/lib/format";
@@ -519,6 +519,7 @@ export default function ComposerGate({
                           width={288}
                           height={370}
                           lazyLoadEmojis
+                          previewConfig={{ showPreview: false }}
                           onEmojiClick={(emoji) => {
                             setContent((value) => value + emoji.emoji);
                             setEmojiOpen(false);
@@ -535,7 +536,9 @@ export default function ComposerGate({
                       aria-label="Add gif"
                       className="group flex h-10 w-10 items-center justify-center rounded-full text-mut hover:bg-white/[0.07] hover:text-fg"
                     >
-                      <GifIcon size={40} />
+                      <span className="flex h-[17px] w-[17px] items-center justify-center text-[10px] font-extrabold leading-none tracking-tight">
+                        GIF
+                      </span>
                       <span className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-[#2b2b2b] px-2 py-1 text-[12px] text-fg opacity-0 shadow-lg transition-opacity group-hover:opacity-100">
                         Add gif
                       </span>
