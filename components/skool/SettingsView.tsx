@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import Logo from "./Logo";
+import PasswordInput from "./PasswordInput";
 import { createClient } from "@/utils/supabase/client";
 import { COUNTRIES } from "@/lib/countries";
 import NotificationPrefsForm from "./NotificationPrefsForm";
@@ -366,15 +367,13 @@ export default function SettingsView({
 
                 <form onSubmit={changePassword} className="space-y-3 border-t border-white/[0.07] pt-5">
                   <p className="text-[13px] font-semibold text-mut">Change password</p>
-                  <input
-                    type="password"
+                  <PasswordInput
                     value={newPassword}
                     onChange={(event) => setNewPassword(event.target.value)}
                     placeholder="New password"
                     className="sk-input h-11 text-sm"
                   />
-                  <input
-                    type="password"
+                  <PasswordInput
                     value={confirmPassword}
                     onChange={(event) => setConfirmPassword(event.target.value)}
                     placeholder="Confirm new password"

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import Logo from "@/components/skool/Logo";
+import PasswordInput from "@/components/skool/PasswordInput";
 import { createClient } from "@/utils/supabase/client";
 
 function slugify(value: string) {
@@ -229,8 +230,7 @@ export default function SignupCreateForm({ next, signedIn, userId }: Props) {
               </div>
               <div>
                 <label className="mb-1.5 block text-[13px] font-semibold text-mut">Password</label>
-                <input
-                  type="password"
+                <PasswordInput
                   autoComplete="new-password"
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}

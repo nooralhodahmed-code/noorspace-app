@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Loader2 } from "lucide-react";
 import Logo from "@/components/skool/Logo";
+import PasswordInput from "@/components/skool/PasswordInput";
 import { createClient } from "@/utils/supabase/client";
 
 export default function UpdatePasswordPage() {
@@ -123,8 +124,7 @@ export default function UpdatePasswordPage() {
         <form onSubmit={submit} className="mt-8 space-y-4">
           <div>
             <label className="mb-1.5 block text-[13px] font-semibold text-mut">New password</label>
-            <input
-              type="password"
+            <PasswordInput
               autoComplete="new-password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
@@ -133,8 +133,7 @@ export default function UpdatePasswordPage() {
           </div>
           <div>
             <label className="mb-1.5 block text-[13px] font-semibold text-mut">Confirm password</label>
-            <input
-              type="password"
+            <PasswordInput
               autoComplete="new-password"
               value={confirm}
               onChange={(event) => setConfirm(event.target.value)}
