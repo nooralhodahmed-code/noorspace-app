@@ -8,12 +8,10 @@ import {
   ChevronsUpDown,
   Compass,
   House,
-  LogOut,
   MessageSquare,
   Plus,
   Search,
   Settings,
-  User,
 } from "lucide-react";
 import Logo from "./Logo";
 import NotificationsPopup from "./NotificationsPopup";
@@ -318,51 +316,60 @@ export default function TopBar({
                     </button>
 
                     {userMenuOpen && (
-                      <div className="absolute right-0 top-full z-50 mt-2 w-[232px] overflow-hidden rounded-[10px] border border-[#444] bg-[#333] py-1 shadow-[0_10px_30px_rgba(0,0,0,0.55)]">
-                        <div className="flex items-center gap-2.5 px-3 py-2.5">
-                          <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-3 text-[12px] font-bold text-white">
-                            {viewer?.avatar_url ? (
-                              // eslint-disable-next-line @next/next/no-img-element
-                              <img src={viewer.avatar_url} alt="" className="h-full w-full object-cover" />
-                            ) : (
-                              (viewer?.name ?? "N").charAt(0)
-                            )}
-                          </span>
-                          <span className="min-w-0">
-                            <span className="block truncate text-[14px] font-bold text-white">{viewer?.name ?? "You"}</span>
-                            {viewer?.username && (
-                              <span className="block truncate text-[12px] text-[#909090]">@{viewer.username}</span>
-                            )}
-                          </span>
+                      <div className="absolute right-0 top-full z-50 mt-2 w-[224px] overflow-hidden rounded-[8px] border border-[#444] bg-[#333] py-0 shadow-[0_10px_30px_rgba(0,0,0,0.55)]">
+                        <div className="flex h-[53px] items-center border-b border-[#444] px-4">
+                          <span className="truncate text-[16px] text-[#e4e4e4]">{viewer?.name ?? "You"}</span>
                         </div>
-
-                        <div className="my-1 border-t border-[#444]" />
 
                         <Link
                           href={viewer?.username ? `/@${viewer.username}` : "/settings"}
                           onClick={() => setUserMenuOpen(false)}
-                          className="flex h-10 items-center gap-2.5 px-3 text-[14px] text-fg hover:bg-white/[0.07]"
+                          className="flex h-[52px] items-center px-4 text-[16px] text-[#e4e4e4] hover:bg-[#3a3a3a]"
                         >
-                          <User size={15} className="text-[#909090]" />
-                          View profile
+                          Profile
                         </Link>
                         <Link
                           href="/settings"
                           onClick={() => setUserMenuOpen(false)}
-                          className="flex h-10 items-center gap-2.5 px-3 text-[14px] text-fg hover:bg-white/[0.07]"
+                          className="flex h-[52px] items-center px-4 text-[16px] text-[#e4e4e4] hover:bg-[#3a3a3a]"
                         >
-                          <Settings size={15} className="text-[#909090]" />
                           Settings
                         </Link>
+                        <Link
+                          href="/affiliates"
+                          onClick={() => setUserMenuOpen(false)}
+                          className="flex h-[52px] items-center px-4 text-[16px] text-[#e4e4e4] hover:bg-[#3a3a3a]"
+                        >
+                          Affiliates
+                        </Link>
 
-                        <div className="my-1 border-t border-[#444]" />
+                        <Link
+                          href="/support"
+                          onClick={() => setUserMenuOpen(false)}
+                          className="flex h-[45px] items-center px-4 text-[14px] text-[#e4e4e4] hover:bg-[#3a3a3a]"
+                        >
+                          Help center
+                        </Link>
+                        <Link
+                          href="/signup/create"
+                          onClick={() => setUserMenuOpen(false)}
+                          className="flex h-[45px] items-center px-4 text-[14px] text-[#e4e4e4] hover:bg-[#3a3a3a]"
+                        >
+                          Create a community
+                        </Link>
+                        <Link
+                          href="/discovery"
+                          onClick={() => setUserMenuOpen(false)}
+                          className="flex h-[45px] items-center px-4 text-[14px] text-[#e4e4e4] hover:bg-[#3a3a3a]"
+                        >
+                          Discover communities
+                        </Link>
 
                         <button
                           type="button"
                           onClick={() => void signOut()}
-                          className="flex h-10 w-full items-center gap-2.5 px-3 text-left text-[14px] text-danger hover:bg-white/[0.07]"
+                          className="flex h-[53px] w-full items-center border-t border-[#444] px-4 text-left text-[14px] text-[#e4e4e4] hover:bg-[#3a3a3a]"
                         >
-                          <LogOut size={15} />
                           Log out
                         </button>
                       </div>
