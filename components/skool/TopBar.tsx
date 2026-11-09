@@ -2,15 +2,18 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Bell,
   ChevronsUpDown,
   Compass,
   House,
+  LogOut,
   MessageSquare,
   Plus,
   Search,
   Settings,
+  User,
 } from "lucide-react";
 import Logo from "./Logo";
 import NotificationsPopup from "./NotificationsPopup";
@@ -59,24 +62,37 @@ export default function TopBar({
   variant = "app",
   searchPlaceholder,
 }: Props) {
+  const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuQuery, setMenuQuery] = useState("");
   const [notifOpen, setNotifOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [unread, setUnread] = useState(0);
   const menuRef = useRef<HTMLDivElement>(null);
   const bellRef = useRef<HTMLDivElement>(null);
+  const userMenuRef = useRef<HTMLDivElement>(null);
+
+  const signOut = async () => {
+    setUserMenuOpen(false);
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    router.push("/login");
+    router.refresh();
+  };
 
   useEffect(() => {
     const onClick = (event: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(event.target as Node)) setMenuOpen(false);
       if (bellRef.current && !bellRef.current.contains(event.target as Node)) setNotifOpen(false);
+      if (userMenuRef.current && !userMenuRef.current.contains(event.target as Node)) setUserMenuOpen(false);
     };
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setMenuOpen(false);
         setNotifOpen(false);
         setChatOpen(false);
+        setUserMenuOpen(false);
       }
     };
     document.addEventListener("mousedown", onClick);
@@ -285,18 +301,73 @@ export default function TopBar({
                 </div>
 
                 {isLoggedIn ? (
-                  <Link
-                    href={viewer?.username ? `/@${viewer.username}` : "/settings"}
-                    aria-label="Your profile"
-                    className="ml-1 flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-surface-3 text-[12px] font-medium text-white"
-                  >
-                    {viewer?.avatar_url ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={viewer.avatar_url} alt={viewer.name} className="h-full w-full object-cover" />
-                    ) : (
-                      (viewer?.name ?? "N").charAt(0)
+                  <div className="relative ml-1" ref={userMenuRef}>
+                    <button
+                      type="button"
+                      onClick={() => setUserMenuOpen((value) => !value)}
+                      aria-label="User menu"
+                      aria-expanded={userMenuOpen}
+                      className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-surface-3 text-[12px] font-medium text-white ring-2 ring-transparent hover:ring-white/20"
+                    >
+                      {viewer?.avatar_url ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={viewer.avatar_url} alt={viewer.name} className="h-full w-full object-cover" />
+                      ) : (
+                        (viewer?.name ?? "N").charAt(0)
+                      )}
+                    </button>
+
+                    {userMenuOpen && (
+                      <div className="absolute right-0 top-full z-50 mt-2 w-[232px] overflow-hidden rounded-[10px] border border-[#444] bg-[#333] py-1 shadow-[0_10px_30px_rgba(0,0,0,0.55)]">
+                        <div className="flex items-center gap-2.5 px-3 py-2.5">
+                          <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-3 text-[12px] font-bold text-white">
+                            {viewer?.avatar_url ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img src={viewer.avatar_url} alt="" className="h-full w-full object-cover" />
+                            ) : (
+                              (viewer?.name ?? "N").charAt(0)
+                            )}
+                          </span>
+                          <span className="min-w-0">
+                            <span className="block truncate text-[14px] font-bold text-white">{viewer?.name ?? "You"}</span>
+                            {viewer?.username && (
+                              <span className="block truncate text-[12px] text-[#909090]">@{viewer.username}</span>
+                            )}
+                          </span>
+                        </div>
+
+                        <div className="my-1 border-t border-[#444]" />
+
+                        <Link
+                          href={viewer?.username ? `/@${viewer.username}` : "/settings"}
+                          onClick={() => setUserMenuOpen(false)}
+                          className="flex h-10 items-center gap-2.5 px-3 text-[14px] text-fg hover:bg-white/[0.07]"
+                        >
+                          <User size={15} className="text-[#909090]" />
+                          View profile
+                        </Link>
+                        <Link
+                          href="/settings"
+                          onClick={() => setUserMenuOpen(false)}
+                          className="flex h-10 items-center gap-2.5 px-3 text-[14px] text-fg hover:bg-white/[0.07]"
+                        >
+                          <Settings size={15} className="text-[#909090]" />
+                          Settings
+                        </Link>
+
+                        <div className="my-1 border-t border-[#444]" />
+
+                        <button
+                          type="button"
+                          onClick={() => void signOut()}
+                          className="flex h-10 w-full items-center gap-2.5 px-3 text-left text-[14px] text-danger hover:bg-white/[0.07]"
+                        >
+                          <LogOut size={15} />
+                          Log out
+                        </button>
+                      </div>
                     )}
-                  </Link>
+                  </div>
                 ) : (
                   <div className="ml-1 hidden items-center gap-2 sm:flex">
                     <Link href="/login" className="px-2 text-[15px] font-medium text-fg/80 hover:text-fg">
