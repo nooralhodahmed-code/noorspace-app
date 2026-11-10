@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Star, Users } from "lucide-react";
 import { formatMembers, initialsFrom, priceLabel, type CommunitySummary } from "@/lib/format";
+import { descriptionText } from "@/lib/description-media";
 
 type Props = {
   community: CommunitySummary;
@@ -9,7 +10,7 @@ type Props = {
 };
 
 export default function CommunityCard({ community, priority = false }: Props) {
-  const description = community.description?.trim();
+  const description = descriptionText(community.description);
   const reviewScore = community.rating_avg;
   const reviewCount = community.rating_count;
   const showRating = typeof reviewScore === "number" && (reviewCount ?? 0) > 0;

@@ -3,6 +3,7 @@ import { Lock, Star, Tag, Users } from "lucide-react";
 import { videoEmbedUrl } from "@/lib/video";
 import AboutDescription from "./AboutDescription";
 import AboutMediaUploader from "./AboutMediaUploader";
+import DescriptionBody from "./DescriptionBody";
 import GroupSidebar from "./GroupSidebar";
 import ReviewsSection, { type ReviewItem } from "./ReviewsSection";
 import {
@@ -127,6 +128,8 @@ export default function AboutView({
               {metaRow}
 
               <AboutDescription communityId={community.id} initial={community.description} />
+
+              <DescriptionBody description={community.description} showText={false} className="mt-3" />
             </article>
 
             <div className="mt-12 border-t border-white/[0.07] pt-5 text-[13px] text-dim">Privacy and terms</div>
@@ -203,9 +206,13 @@ export default function AboutView({
 
             {metaRow}
 
-            <p className="mt-10 whitespace-pre-wrap text-[16px] leading-6 text-[#e4e4e4]">
-              {community.description?.trim() || "This community hasn't added a description yet."}
-            </p>
+            {community.description?.trim() ? (
+              <DescriptionBody description={community.description} className="mt-10" />
+            ) : (
+              <p className="mt-10 whitespace-pre-wrap text-[16px] leading-6 text-[#e4e4e4]">
+                This community hasn&apos;t added a description yet.
+              </p>
+            )}
 
             <ReviewsSection
               communityId={community.id}

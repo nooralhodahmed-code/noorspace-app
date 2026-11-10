@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Check, Loader2, X } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
 import { initialsFrom } from "@/lib/format";
+import { descriptionText, withPreservedMedia } from "@/lib/description-media";
 import NotificationPrefsForm from "./NotificationPrefsForm";
 
 /* Skool's group admin (measured on skool.com/<group> → Settings):
@@ -136,7 +137,7 @@ export default function AdminView({
 
   const [tab, setTab] = useState<AdminTab>(initialTab);
   const [name, setName] = useState(community.name);
-  const [description, setDescription] = useState(community.description ?? "");
+  const [description, setDescription] = useState(descriptionText(community.description));
   const [avatarUrl, setAvatarUrl] = useState(community.avatar_url ?? "");
   const [coverUrl, setCoverUrl] = useState(community.cover_url ?? "");
   const [isPublic, setIsPublic] = useState(!community.settings?.private);
@@ -222,8 +223,9 @@ export default function AdminView({
 
   const saveDescription = () => {
     const next = description.trim().slice(0, 150);
-    if (next === (community.description ?? "")) return;
-    void patch({ description: next || null });
+    const stored = withPreservedMedia(next, community.description);
+    if (stored === (community.description ?? "")) return;
+    void patch({ description: stored || null });
   };
 
   const upload = async (file: File, kind: "icon" | "cover") => {

@@ -4,6 +4,7 @@ import JoinButton from "./JoinButton";
 import { createClient } from "@/utils/supabase/server";
 import { getCommunityLeaderboard, getMembershipStatus, getViewer } from "@/lib/communities";
 import { formatMembers, initialsFrom, displayName, joinLabel, type CommunitySummary, type PublicProfile } from "@/lib/format";
+import { descriptionText } from "@/lib/description-media";
 
 type Props = {
   community: CommunitySummary;
@@ -73,7 +74,8 @@ export default async function GroupSidebar({ community, isMember, isLoggedIn = f
           <p className="text-[13px] font-bold leading-[20px] text-[#909090]">noorspace.com/{community.slug}</p>
 
           <p className="mt-[25px] text-[16px] leading-6 text-fg">
-            {community.description?.trim() || "Add your group description here by clicking the \u201cSettings\u201d button."}
+            {descriptionText(community.description) ||
+              "Add your group description here by clicking the \u201cSettings\u201d button."}
           </p>
 
           <div className="mt-[25px] flex items-start gap-12 py-2">

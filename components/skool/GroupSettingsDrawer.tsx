@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Copy, Loader2, Settings, Trash2, Upload, X } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
 import { initialsFrom } from "@/lib/format";
+import { descriptionText, withPreservedMedia } from "@/lib/description-media";
 import NotificationPrefsForm from "./NotificationPrefsForm";
 
 type Community = {
@@ -80,7 +81,7 @@ export default function GroupSettingsDrawer({
   >(isOwner ? "General" : "Invite");
 
   const [name, setName] = useState(community.name);
-  const [description, setDescription] = useState(community.description ?? "");
+  const [description, setDescription] = useState(descriptionText(community.description));
   const [category, setCategory] = useState(community.category ?? "Other");
   const [avatarUrl, setAvatarUrl] = useState(community.avatar_url ?? "");
   const [coverUrl, setCoverUrl] = useState(community.cover_url ?? "");
@@ -341,7 +342,7 @@ export default function GroupSettingsDrawer({
       .from("communities")
       .update({
         name: name.trim(),
-        description: description.trim() || null,
+        description: withPreservedMedia(description, community.description) || null,
         category,
         avatar_url: avatarUrl.trim() || null,
         cover_url: coverUrl.trim() || null,

@@ -6,6 +6,7 @@ import DiscoveryFilterBar from "./DiscoveryFilterBar";
 import SiteFooter from "./SiteFooter";
 import { getPublishedCommunities, getPublicProfile, getViewer, getViewerCommunities } from "@/lib/communities";
 import { communityTags } from "@/lib/format";
+import { descriptionText } from "@/lib/description-media";
 
 type SearchParams = {
   q?: string;
@@ -51,7 +52,7 @@ export default async function DiscoveryView({ searchParams }: { searchParams: Pr
         !needle ||
         community.name.toLowerCase().includes(needle) ||
         community.slug.toLowerCase().includes(needle) ||
-        (community.description ?? "").toLowerCase().includes(needle) ||
+        descriptionText(community.description).toLowerCase().includes(needle) ||
         communityTags(community).some((tag) => tag.toLowerCase().includes(needle));
       const matchesCategory = category === "all" || community.category === category;
       const isFree = (community.pricing_type ?? "free") === "free";

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import GroupHeader from "@/components/skool/GroupHeader";
 import TopBar from "@/components/skool/TopBar";
 import { getCommunityBySlug, getMembershipStatus, getPublicProfile, getViewer, getViewerCommunities } from "@/lib/communities";
+import { descriptionText } from "@/lib/description-media";
 
 export async function generateMetadata({
   params,
@@ -15,7 +16,7 @@ export async function generateMetadata({
   if (!community) return { title: "Community not found" };
   return {
     title: community.name,
-    description: community.description ?? `Join ${community.name}.`,
+    description: descriptionText(community.description) || `Join ${community.name}.`,
   };
 }
 

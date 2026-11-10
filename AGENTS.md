@@ -123,6 +123,15 @@ row of `CANCEL` `125×48` (`16px/700` `#909090`, transparent) and `SAVE` `103×4
 on `#f8d481`) — both radius 4, `padding: 0 32px`, `text-transform: uppercase`. `CANCEL` on an empty
 description returns to the prompt row above.
 
+**Description media (our addition, requested by the product owner)**: the editor box carries a 36px
+icon row — emoji (`emoji-picker-react` 288×370, theme follows `data-theme`), image
+(`accept="image/*"` → `post-images`), video (dialog with a YouTube/Loom/Vimeo/Wistia link or an
+upload → `post-videos`), GIF (`GifPicker`). File attachments are **not** accepted. Media are stored as
+bare URLs on their own lines after the prose inside `communities.description`; `lib/description-media.ts`
+splits them out and `DescriptionBody` renders them as blocks (image/GIF capped at 260 tall, radius 10;
+video 16:9 capped at 560 wide) so a long URL never breaks the paragraph. Cards, sidebar, settings
+inputs, search and page metadata read `descriptionText()` — the prose only.
+
 ## Measured: sidebar join CTA (241×48, radius 4, `16px/700`, ink on `#f5d97b`)
 The label always carries the real terms — never a generic word:
 - free group → `JOIN GROUP` on Skool's own free "Skoolers" community (we render `JOIN FOR FREE`
