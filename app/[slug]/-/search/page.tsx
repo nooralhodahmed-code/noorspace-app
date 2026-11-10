@@ -28,6 +28,15 @@ export default async function SearchPage({
   ]);
 
   let posts: Array<{ id: string; title: string | null; content: string; created_at: string; author_id: string }> = [];
+  let postCount = 0;
+  {
+    const { count } = await supabase
+      .from("posts")
+      .select("id", { count: "exact", head: true })
+      .eq("community_id", community.id)
+      .eq("is_deleted", false);
+    postCount = count ?? 0;
+  }
   if (query) {
     const { data } = await supabase
       .from("posts")
@@ -59,39 +68,27 @@ export default async function SearchPage({
     : members;
 
   const tabs = [
-    { key: "community", label: "Community", count: posts.length },
-    { key: "classroom", label: "Classroom", count: matchingCourses.length },
-    { key: "members", label: "Members", count: matchingMembers.length },
+    { key: "community", label: "Community", count: postCount, found: posts.length },
+    { key: "classroom", label: "Classroom", count: courses.length, found: matchingCourses.length },
+    { key: "members", label: "Members", count: members.length, found: matchingMembers.length },
   ];
 
   return (
     <main className="mx-auto w-full max-w-[1109px] px-3 pb-24 pt-8">
-      <form action={`/${community.slug}/-/search`} method="get" className="max-w-[640px]">
-        <input
-          name="q"
-          defaultValue={query}
-          placeholder="Search"
-          aria-label="Search"
-          className="h-11 w-full rounded-[10px] border-[0.8px] border-line bg-surface px-4 text-[16px] text-fg outline-none placeholder:text-mut focus:border-mut"
-        />
-        <input type="hidden" name="type" value={type} />
-      </form>
-
-      <div className="mt-4 flex flex-wrap items-center gap-2">
+      <div className="flex items-center gap-6">
         {tabs.map((tab) => {
           const active = tab.key === type;
           return (
             <Link
               key={tab.key}
               href={`/${community.slug}/-/search?type=${tab.key}${query ? `&q=${encodeURIComponent(query)}` : ""}`}
-              className={`flex h-9 items-center gap-1 rounded-[25px] border-[0.8px] px-4 text-[14px] transition-colors ${
-                active
-                  ? "border-accent bg-accent text-[#202124]"
-                  : "border-line text-mut hover:border-mut hover:text-fg"
+              aria-current={active ? "page" : undefined}
+              className={`flex h-10 items-center gap-2 text-[16px] transition-colors ${
+                active ? "pointer-events-none font-bold text-fg" : "text-mut hover:text-fg"
               }`}
             >
               {tab.label}
-              <span className={active ? "text-[#202124]/70" : "text-mut"}>{tab.count}</span>
+              <span className={active ? "font-bold text-fg" : "text-mut"}>{tab.count}</span>
             </Link>
           );
         })}
@@ -102,7 +99,7 @@ export default async function SearchPage({
       ) : (
         <>
           <p className="mt-6 text-[14px] text-mut">
-            {tabs.find((tab) => tab.key === type)?.count ?? 0} results for &ldquo;{query}&rdquo; in{" "}
+            {tabs.find((tab) => tab.key === type)?.found ?? 0} results for &ldquo;{query}&rdquo; in{" "}
             {tabs.find((tab) => tab.key === type)?.label}
           </p>
           <div className="mt-4 space-y-3">

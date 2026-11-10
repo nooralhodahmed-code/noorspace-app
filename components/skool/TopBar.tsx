@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   Bell,
   ChevronRight,
@@ -69,6 +69,8 @@ export default function TopBar({
   searchPlaceholder,
 }: Props) {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const searchQuery = searchParams.get("q") ?? "";
   const { locale, setLocale, t } = useLocale();
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuQuery, setMenuQuery] = useState("");
@@ -284,7 +286,9 @@ export default function TopBar({
               <div className="relative flex h-12 w-full max-w-[625px] items-center">
                 <Search size={18} className="pointer-events-none absolute start-4 text-mut" />
                 <input
+                  key={searchQuery}
                   name="q"
+                  defaultValue={searchQuery}
                   placeholder={placeholder}
                   className="h-12 w-full rounded-[10px] bg-[#444444] ps-10 pe-3 text-[16px] text-fg outline-none placeholder:text-mut"
                 />

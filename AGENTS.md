@@ -428,6 +428,18 @@ top-right and Skool's privacy pill pinned **centred 16px above the bottom edge**
 (`Pins are off by 10+ miles for privacy` + an info glyph). Skool fuzzes each member's pin; we only ever
 store a member's country, so our pill tells that truth instead of pretending to have pins.
 
+## Measured: search (skool.com/<group>/-/search?q=..., verified from live HTML)
+
+There is **one** search field on the page and it is the global header one: on Skool's header the
+input carries the query (`value="news"`), and the results page has no second input of its own.
+- Directly under the chrome, a row of three scope **buttons** (`<button>`, not links, not underlined
+  tabs): `Community <n>`, `Classroom <n>`, `Members <n>`. The counts are the **totals** of each scope,
+  not the match counts, and the active scope is inert (`pointer-events: none`).
+- Then one results line: `0 results for "news" in Community` (that count *is* the match count).
+- Ours follows that: the header form posts `q` to `/{slug}/-/search` and keeps the query in the box
+  (`defaultValue` from `?q`), the page renders only the scope row at `y 144` (`16px`, active bold) and
+  the results line, then the results for the active scope.
+
 ## Course page row menu (owner, hover a page row)
 
 Skool lists seven rows here. Ours keeps five and drops the two we cannot honour:
