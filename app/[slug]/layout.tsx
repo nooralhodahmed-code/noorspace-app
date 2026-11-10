@@ -87,13 +87,15 @@ export default async function GroupLayout({
       />
       {children}
       <GroupRail
-        groups={groups.map(({ slug: groupSlug, name, avatar_url, created_at }) => ({
+        groups={groups.map(({ slug: groupSlug, name, avatar_url, created_at, creator_id }) => ({
           slug: groupSlug,
           name,
           avatar_url,
           created_at,
+          creator_id,
         }))}
         currentSlug={community.slug}
+        viewerId={user?.id ?? null}
       />
       <Suspense fallback={null}>
         <PreviewBar slug={community.slug} isOwner={isOwner} />

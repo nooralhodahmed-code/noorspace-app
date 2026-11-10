@@ -68,6 +68,8 @@
 }
 [data-theme="light"] .bg-\[\#1b9e55\].text-white,
 [data-theme="light"] .bg-\[\#1f5f47\].text-white,
+[data-theme="light"] .bg-\[\#df1a1a\].text-white,
+[data-theme="light"] .bg-\[\#df1a1a\] .text-white,
 [data-theme="light"] .bg-black\/50 .text-white,
 [data-theme="light"] .bg-black\/60 .text-white {
   color: #ffffff;

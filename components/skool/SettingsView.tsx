@@ -300,24 +300,25 @@ export default function SettingsView({
 
   const prefOf = (group: CommunitySummary & { membership_status?: string }) =>
     resolveGroupPref(prefs[group.slug], group.creator_id === userId || group.slug === MOTHER_COMMUNITY_SLUG);
-  const listedGroups = [...groups].sort((a, b) => Number(prefOf(b).pinned) - Number(prefOf(a).pinned));
+  /* Settings list: the founding community first, then pinned ones (newest pin first), then the rest. */
+  const listedGroups = [...groups].sort((a, b) => {
+    const mother = Number(b.slug === MOTHER_COMMUNITY_SLUG) - Number(a.slug === MOTHER_COMMUNITY_SLUG);
+    if (mother !== 0) return mother;
+    const pin = Number(prefOf(b).pinned) - Number(prefOf(a).pinned);
+    if (pin !== 0) return pin;
+    return prefOf(b).pinnedAt - prefOf(a).pinnedAt;
+  });
   const switcherGroups = groups.filter((group) => prefOf(group).inSwitcher);
-  /* The founding community holds the top slot of the rail even when it was never pinned; every
-     other tile follows the pin order, where the community pinned last sits highest. */
-  const motherGroup = listedGroups.find((group) => group.slug === MOTHER_COMMUNITY_SLUG);
-  const railGroups = [
-    ...(motherGroup ? [motherGroup] : []),
-    ...listedGroups
-      .filter((group) => group.slug !== MOTHER_COMMUNITY_SLUG && prefOf(group).pinned)
-      .sort((a, b) => prefOf(b).pinnedAt - prefOf(a).pinnedAt),
-  ];
+  const activeGroups = groups.filter((group) => group.membership_status !== "pending");
 
   return (
     <div className="min-h-screen bg-ink">
       <TopBar
         isLoggedIn
         showTabs={false}
-        groups={switcherGroups.filter((group) => group.membership_status !== "pending").map(({ slug, name, avatar_url }) => ({ slug, name, avatar_url }))}
+        groups={switcherGroups
+          .filter((group) => group.membership_status !== "pending")
+          .map(({ slug, name, avatar_url }) => ({ slug, name, avatar_url }))}
         viewer={{
           name: displayName(profile),
           avatar_url: profile?.avatar_url ?? null,
@@ -325,10 +326,7 @@ export default function SettingsView({
           email,
         }}
       />
-      <GroupRail
-        groups={railGroups.filter((group) => group.membership_status !== "pending")}
-        currentSlug=""
-      />
+      <GroupRail groups={activeGroups} currentSlug="" viewerId={userId} />
 
       <main className="mx-auto w-full max-w-[1085px] px-3 pb-24 pt-8 md:px-0">
         <div className="flex flex-col gap-8 md:flex-row">
@@ -349,7 +347,6 @@ export default function SettingsView({
 
           <section className="min-w-0 flex-1 self-start rounded-[10px] border-[0.8px] border-line bg-surface p-8">
             <h1 className="text-[20px] font-bold leading-[30px] text-fg">{tab}</h1>
-
             {tab === "Communities" && (
               <div>
                 <p className="text-[16px] leading-6 text-mut">Drag and drop to reorder, pin to sidebar, or hide.</p>
@@ -369,7 +366,7 @@ export default function SettingsView({
                       return (
                         <div key={group.id} className="flex h-[41px] items-center gap-x-3">
                           <Link href={`/${group.slug}`} className="shrink-0">
-                            <span className="flex h-10 w-10 items-center justify-center overflow-hidden text-white rounded-[10px] bg-[#df1a1a] text-[14px] font-bold text-fg">
+                            <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-[10px] bg-[#df1a1a] text-[14px] font-bold text-white">
                               {group.avatar_url ? (
                                 // eslint-disable-next-line @next/next/no-img-element
                                 <img src={group.avatar_url} alt="" className="h-full w-full object-cover" />

@@ -21,10 +21,10 @@ export default function CommunityCard({ community, priority = false }: Props) {
       className="group flex flex-col overflow-hidden rounded-[10px] bg-[#333333] transition-transform duration-200 hover:-translate-y-0.5"
     >
       <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#3d3d3d]">
-        {community.cover_url ? (
+        {community.cover_url || community.avatar_url ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={community.cover_url}
+            src={(community.cover_url ?? community.avatar_url) as string}
             alt=""
             loading={priority ? "eager" : "lazy"}
             decoding="async"
@@ -32,8 +32,8 @@ export default function CommunityCard({ community, priority = false }: Props) {
             className="h-full w-full object-cover"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#3a3a3a] to-[#2b2b2b]">
-            <span className="text-[34px] font-medium text-white/25">{initialsFrom(community.name)}</span>
+          <div className="flex h-full w-full items-center justify-center bg-[#df1a1a]">
+            <span className="text-[34px] font-medium text-white">{initialsFrom(community.name)}</span>
           </div>
         )}
       </div>

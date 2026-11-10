@@ -499,8 +499,11 @@ the page was full-bleed — that was measured in a 903-wide tab where 1085 could
 A person is drawn from **`profiles.avatar_url`** and a community from **`communities.avatar_url`** — the
 same value on every surface (feed, comments, notifications, chat, members, leaderboards, reviews,
 settings, header, rail, discovery cards). The fallback is always the founding **red tile `#df1a1a`**
-with white initials (people) or the name's first letter (communities) — never a different grey,
-gradient or accent per page. When a photo is missing, every page must show that same red tile.
+with **white** initials (people) or the name's first letter (communities) — never a different grey,
+gradient or accent per page, and never dark lettering: `app/theme-light.css` keeps
+`.bg-[#df1a1a].text-white` white even though light mode turns generic `.text-white` ink.
+A discovery card without a cover shows the community's logo (`avatar_url`) and otherwise the same red
+block, never a gradient.
 
 ## Omitted on purpose (payments and beyond)
 
