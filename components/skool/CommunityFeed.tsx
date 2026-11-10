@@ -104,7 +104,7 @@ export default function CommunityFeed({
           <button
             type="button"
             onClick={() => setActive("all")}
-            className={`sk-pill shrink-0 ${active === "all" ? "bg-[#3a3a3a] text-white" : ""}`}
+            className="sk-pill shrink-0"
             data-active={active === "all" ? "true" : undefined}
           >
             All
@@ -115,7 +115,7 @@ export default function CommunityFeed({
               key={category.id}
               type="button"
               onClick={() => setActive(category.id)}
-              className={`sk-pill shrink-0 ${active === category.id ? "bg-[#3a3a3a] text-white" : ""}`}
+              className="sk-pill shrink-0"
               data-active={active === category.id ? "true" : undefined}
             >
               {category.emoji ? `${category.emoji} ` : ""}

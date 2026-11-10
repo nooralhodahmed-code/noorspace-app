@@ -131,15 +131,16 @@
   background: #101010;
 }
 [data-theme="light"] .sk-pill {
-  background: #ececea;
-  color: #4c4c47;
+  background: #f2f1ee;
+  color: #909090;
 }
 [data-theme="light"] .sk-pill:hover {
-  background: #e2e2de;
-  color: #1d1d1b;
+  background: #e8e7e3;
+  color: #202124;
 }
 [data-theme="light"] .sk-pill[data-active="true"] {
-  background: #1d1d1b;
+  background: #909090;
+  border-color: #909090;
   color: #ffffff;
 }
 [data-theme="light"] .sk-divider {

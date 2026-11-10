@@ -37,7 +37,16 @@ export default async function GroupSidebar({ community, isMember, isLoggedIn = f
 
   return (
     <aside className="w-full shrink-0 lg:w-[273px]">
-      <div className="overflow-hidden rounded-[10px] bg-surface-3">
+      <div className="relative overflow-hidden rounded-[10px] bg-[#333]">
+        {/* Skool's corner sash, measured on skool.com/<group>/about: 120x37 rotated 45°, anchored
+            inside the group card so the card's overflow clips it, gold #f8d481, 11px copy. */}
+        <Link
+          href="/"
+          className="absolute right-[-30px] top-[10px] z-[3] flex h-[37px] w-[120px] rotate-45 flex-col items-center justify-start gap-[2px] bg-[#f8d481] pt-1 text-center text-[11px] leading-none text-[#202124] [filter:drop-shadow(0_1px_8px_rgba(0,0,0,0.1))_drop-shadow(0_2px_6px_rgba(60,64,67,0.15))_drop-shadow(0_1px_2px_rgba(60,64,67,0.32))]"
+        >
+          <span>powered by</span>
+          <span className="text-[10px] font-extrabold tracking-tight">noOrSpace</span>
+        </Link>
         {isOwner ? (
           <Link
             href={`/${community.slug}?sm=adminGeneral`}

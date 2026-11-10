@@ -191,9 +191,9 @@ select {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 34px;
-  padding: 0 14px;
-  border-radius: 999px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 25px;
   border: 1px solid transparent;
   background: var(--color-surface-2);
   color: var(--color-mut);
