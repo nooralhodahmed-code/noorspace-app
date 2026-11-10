@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import GroupHeader from "@/components/skool/GroupHeader";
+import GroupRail from "@/components/skool/GroupRail";
 import PreviewBar from "@/components/skool/PreviewBar";
 import TopBar from "@/components/skool/TopBar";
 import { getCommunityBySlug, getMembershipStatus, getPublicProfile, getViewer, getViewerCommunities } from "@/lib/communities";
@@ -85,6 +86,16 @@ export default async function GroupLayout({
         }
       />
       {children}
+      <GroupRail
+        groups={groups.map(({ slug: groupSlug, name, avatar_url, creator_id }) => ({
+          slug: groupSlug,
+          name,
+          avatar_url,
+          creator_id,
+        }))}
+        currentSlug={community.slug}
+        viewerId={user?.id ?? null}
+      />
       <Suspense fallback={null}>
         <PreviewBar slug={community.slug} isOwner={isOwner} />
       </Suspense>

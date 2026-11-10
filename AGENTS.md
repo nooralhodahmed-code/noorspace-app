@@ -190,6 +190,18 @@ their embed; Esc, the backdrop and the X close it and body scroll is locked whil
   first (take a screenshot or `void document.body.offsetHeight` in `page.evaluate`) and read
   `textContent` instead of `innerText`.
 
+## Measured: group rail (left column on every group page)
+
+Fixed 56-wide column hugging the left edge, starting **40px below the header** (top 145 on our 105px
+header) and hidden below `xl` so it never collides with the centred content:
+- **Discovery** tile 40×40, radius **8**, background `#e4e4e4` (light) with a 20px compass in `#909090`.
+- **Group marks** 40×40, radius **10**, `0.8px #e4e4e4` border, 18px/500 white lettering (or the group
+  image) on the group colour; 16px gap between marks, 16px from the left edge.
+- Order: **the group you are in is pinned first** (that is the "fixed" one) with a 3px × 24px bar at the
+  rail edge and the ink border, then the groups you **created**, then the ones you **joined** (the
+  `noOrSpacors` default group lands here). `title` gives the name tooltip, `aria-current="page"` marks
+  the open one.
+
 ## Measured: sidebar join CTA (241×48, radius 4, `16px/700`, ink on `#f5d97b`)
 The label always carries the real terms — never a generic word:
 - free group → `JOIN GROUP` on Skool's own free "Skoolers" community (we render `JOIN FOR FREE`
