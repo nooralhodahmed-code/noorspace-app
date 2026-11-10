@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronLeft, ChevronRight, List, Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
 import type { EventRow } from "@/lib/format";
 
@@ -242,13 +242,6 @@ export default function CalendarView({
                 Create event
               </button>
             )}
-            <button
-              type="button"
-              aria-label="List view"
-              className="flex h-9 w-9 items-center justify-center rounded-full text-mut hover:bg-raise hover:text-fg"
-            >
-              <List size={16} />
-            </button>
           </div>
         </div>
 

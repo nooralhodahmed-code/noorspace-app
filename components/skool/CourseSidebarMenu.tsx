@@ -49,7 +49,6 @@ export default function CourseSidebarMenu({ slug, courseId }: { slug: string; co
       triggerClassName="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-fg hover:bg-raise"
       items={[
         { label: "Add page", onSelect: () => void addPage() },
-        { label: "Add folder", onSelect: () => {} },
         { label: "View as member", onSelect: () => router.push(`/${slug}/classroom/${courseId}?view=member` as never) },
       ]}
     />
