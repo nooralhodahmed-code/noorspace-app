@@ -568,8 +568,12 @@ close them. Never sign in/out or touch auth cookies in the user's tabs â€” 
 flows in an isolated browser context instead.
 
 ## Themes
+
 Dark is the default. Light is toggled from the user menu (stored as `noorspace.theme` in
-localStorage and applied as `data-theme="light"` before paint by `app/layout.tsx`).
+localStorage and applied as `data-theme="light"` before paint by `app/layout.tsx`). The user-menu row
+reads **`Light mode`** with its switch reflecting the theme that is actually active (`pressed` = light),
+so it can never show "on" while the app is light-on-dark or vice-versa; the Language row shows just
+`Language` + a chevron and only reveals the options after it is opened.
 New UI must use the palette tokens (`bg-surface`, `text-fg`, `border-line`, â€¦). The light theme
 re-maps the hard-coded dark colours older components use (`bg-[#333]`, `text-[#909090]`,
 `border-white/[0.07]`, â€¦) in `app/theme-light.css` â€” add a mapping there when introducing a new

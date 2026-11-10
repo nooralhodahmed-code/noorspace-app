@@ -1,7 +1,7 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
-import { Moon, Sun } from "lucide-react";
+import { Sun } from "lucide-react";
 import { useLocale } from "./LocaleProvider";
 
 const THEME_KEY = "noorspace.theme";
@@ -34,10 +34,11 @@ export default function ThemeToggle() {
       type="button"
       onClick={toggle}
       aria-pressed={light}
+      aria-label={t("menu.lightMode")}
       className="mt-1 flex h-[45px] w-full items-center gap-2 px-[15px] text-left text-[16px] text-[#909090] hover:bg-[#3a3a3a]"
     >
-      {light ? <Moon size={16} /> : <Sun size={16} />}
-      {light ? t("menu.darkMode") : t("menu.lightMode")}
+      <Sun size={16} />
+      {t("menu.lightMode")}
       <span
         className={`ml-auto flex h-5 w-9 shrink-0 items-center rounded-full px-0.5 transition-colors ${
           light ? "bg-[#f5d97b]" : "bg-[#3a3a3a]"

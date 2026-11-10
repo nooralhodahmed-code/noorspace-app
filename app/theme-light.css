@@ -102,7 +102,10 @@
 [data-theme="light"] .hover\:bg-white\/\[0\.04\]:hover,
 [data-theme="light"] .hover\:bg-white\/\[0\.06\]:hover,
 [data-theme="light"] .hover\:bg-white\/\[0\.07\]:hover,
-[data-theme="light"] .hover\:bg-white\/\[0\.08\]:hover {
+[data-theme="light"] .hover\:bg-white\/\[0\.08\]:hover,
+[data-theme="light"] .hover\:bg-\[\#3a3a3a\]:hover,
+[data-theme="light"] .hover\:bg-\[\#3d3d3d\]:hover,
+[data-theme="light"] .hover\:bg-\[\#444444\]:hover {
   background-color: rgba(0, 0, 0, 0.05);
 }
 /* The hard-coded text remaps above match a plain class, so they beat Tailwind's

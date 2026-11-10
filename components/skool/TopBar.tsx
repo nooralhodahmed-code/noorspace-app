@@ -430,7 +430,6 @@ export default function TopBar({
                             >
                               <Globe size={16} />
                               {t("menu.language")}
-                              <span className="ml-auto text-[13px]">{locale === "ar" ? "العربية" : "English"}</span>
                               <ChevronRight size={15} className="ml-auto" />
                             </button>
 
