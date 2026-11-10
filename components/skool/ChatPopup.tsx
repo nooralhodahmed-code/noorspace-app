@@ -284,6 +284,21 @@ export default function ChatPopup({
     [supabase, viewerId]
   );
 
+  // Sending bumps conversations.last_message_at, so the sender has to move their own
+  // last_read_at with it — otherwise their own message lights the chat dot for them. The
+  // stamp uses the message's own created_at, so client clock skew cannot leave a dot behind.
+  const stampOwnRead = useCallback(
+    async (conversationId: string, readAt: string) => {
+      if (!viewerId) return;
+      await supabase
+        .from("conversation_participants")
+        .update({ last_read_at: readAt })
+        .eq("conversation_id", conversationId)
+        .eq("user_id", viewerId);
+    },
+    [supabase, viewerId]
+  );
+
   useEffect(() => {
     if (!menuFor && !actionsOpen && !filterOpen) return;
     const onDown = (event: MouseEvent) => {
@@ -313,12 +328,13 @@ export default function ChatPopup({
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, (payload) => {
         const message = payload.new as Message & { conversation_id?: string };
         if (!message.conversation_id) return;
+        const mine = message.sender_id === viewerId;
 
         if (active?.id === message.conversation_id) {
           setMessages((current) => (current.some((row) => row.id === message.id) ? current : [...current, message]));
           // Only stamp "read" while the window is actually in front of the member;
           // otherwise the message stays at "delivered" until they come back.
-          if (message.sender_id !== viewerId && document.visibilityState === "visible") {
+          if (!mine && document.visibilityState === "visible") {
             void markConversationRead(message.conversation_id);
           }
         }
@@ -330,7 +346,8 @@ export default function ChatPopup({
                   ...row,
                   last_message_preview: message.content.slice(0, 120),
                   last_message_at: message.created_at,
-                  unread: active?.id === row.id ? false : true,
+                  // Your own message can never be unread for you, whatever thread is open.
+                  unread: mine ? row.unread : active?.id !== row.id,
                 }
               : row
           )
@@ -405,6 +422,7 @@ export default function ChatPopup({
       return;
     }
     setMessages((current) => [...current, data as Message]);
+    void stampOwnRead(active.id, (data as Message).created_at);
   };
 
   const stopRecording = (cancel = false) => {
@@ -500,6 +518,7 @@ export default function ChatPopup({
     setSending(false);
     if (error || !data) return;
     setMessages((current) => [...current, data as Message]);
+    void stampOwnRead(active.id, (data as Message).created_at);
   };
 
   const sendGif = async (url: string) => {
@@ -523,6 +542,7 @@ export default function ChatPopup({
       return;
     }
     setMessages((current) => [...current, data as Message]);
+    void stampOwnRead(active.id, (data as Message).created_at);
   };
 
   const startEdit = (message: Message) => {
@@ -707,6 +727,7 @@ export default function ChatPopup({
 
     setMessages((current) => [...current, data as Message]);
     setText("");
+    void stampOwnRead(active.id, (data as Message).created_at);
   };
 
   const needle = query.trim().toLowerCase();
