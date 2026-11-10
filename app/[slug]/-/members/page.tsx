@@ -1,5 +1,4 @@
-﻿import { CalendarDays } from "lucide-react";
-import InviteButton from "@/components/skool/InviteButton";
+﻿import InviteButton from "@/components/skool/InviteButton";
 import ChatMemberButton from "@/components/skool/ChatMemberButton";
 import JoinRequests from "@/components/skool/JoinRequests";
 import { getCommunityMembers, getJoinRequests, getJoinedCommunity, getPublicProfile } from "@/lib/communities";
@@ -46,26 +45,18 @@ export default async function MembersPage({
 
   return (
     <main className="mx-auto w-full max-w-[1109px] px-3 pb-24 pt-8">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="sk-pill" data-active="true">
-          Members <span className="ml-1 text-white/50">{formatMembers(memberCount)}</span>
-        </span>
-        <span className="sk-pill">
-          Admins <span className="ml-1 text-white/50">1</span>
-        </span>
-        <span className="sk-pill">
-          Online <span className="ml-1 text-white/50">0</span>
-        </span>
-        <div className="ml-auto">
-          <InviteButton slug={community.slug} communityId={community.id} />
-        </div>
+      <div className="flex h-12 items-center justify-between gap-3">
+        <h1 className="text-[16px] font-medium leading-6 text-fg">
+          Members <span className="text-mut">{formatMembers(memberCount)}</span>
+        </h1>
+        <InviteButton slug={community.slug} communityId={community.id} />
       </div>
 
       {isOwner && <JoinRequests requests={requests} highlight={tab === "requests"} />}
 
-      <div className="mt-4 overflow-hidden rounded-xl border border-white/[0.07] bg-surface-2">
+      <div className="mt-4 border-t-[0.8px] border-line">
         {rows.length === 0 ? (
-          <p className="px-6 py-16 text-center text-[15px] text-mut">No members yet.</p>
+          <p className="py-16 text-center text-[16px] text-mut">No members yet.</p>
         ) : (
           rows.map((row) => {
             const profile = row.profile;
@@ -79,38 +70,27 @@ export default async function MembersPage({
                 .replace(/^-|-$/g, "")}-${row.member_id.slice(0, 4)}`;
 
             return (
-              <div key={row.member_id} className="flex items-start gap-4 border-b border-white/[0.06] p-5 last:border-b-0">
-                <div className="relative shrink-0">
-                  <span className="flex h-[72px] w-[72px] items-center justify-center overflow-hidden rounded-full bg-surface-3 text-lg font-bold text-white">
-                    {profile?.avatar_url ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={profile.avatar_url} alt="" className="h-full w-full object-cover" />
-                    ) : (
-                      initialsFrom(displayName(profile))
-                    )}
-                  </span>
-                  <span className="absolute -bottom-0.5 -right-0.5 flex h-6 min-w-6 items-center justify-center rounded-full border-2 border-surface-2 bg-ink px-1 text-[11px] font-bold text-white">
-                    {level.level}
-                  </span>
-                </div>
+              <div
+                key={row.member_id}
+                className="flex h-[63px] items-center gap-3 border-b-[0.8px] border-line py-2"
+              >
+                <span className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-3 text-[15px] font-bold text-fg">
+                  {profile?.avatar_url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={profile.avatar_url} alt="" className="h-full w-full object-cover" />
+                  ) : (
+                    initialsFrom(displayName(profile))
+                  )}
+                </span>
 
                 <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-[19px] font-bold text-white">{displayName(profile)}</span>
-                    {isAdmin && <span className="text-[14px]">ðŸ‘‘</span>}
-                  </div>
-                  <p className="text-[13px] text-dim">@{handle}</p>
-                  <p className="mt-2 text-[14px] leading-6 text-mut">
-                    {profile?.bio?.trim() || "Member"}
+                  <p className="truncate text-[16px] font-bold leading-6 text-fg">
+                    {displayName(profile)}
+                    {isAdmin && <span className="ml-1 text-[13px] font-normal text-mut">Admin</span>}
                   </p>
-                  <p className="mt-2 flex items-center gap-2 text-[13px] text-dim">
-                    <CalendarDays size={13} />
-                    Joined{" "}
-                    {new Date(row.joined_at).toLocaleDateString("en-US", {
-                      month: "short",
-                      day: "numeric",
-                      year: "numeric",
-                    })}
+                  <p className="truncate text-[13px] leading-5 text-mut">
+                    @{handle} · Level {level.level} · joined{" "}
+                    {new Date(row.joined_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
                   </p>
                 </div>
 

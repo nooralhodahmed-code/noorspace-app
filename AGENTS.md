@@ -400,6 +400,27 @@ The label always carries the real terms â€” never a generic word:
 - monthly â†’ `JOIN $9/month`; one-time â†’ `JOIN $97`. The `/month` suffix stays lowercase, so the
   button must not use a CSS `uppercase` transform.
 
+## Measured: Calendar / Members / Map (skool.com/<group>)
+
+**Calendar** — no card, just a bordered grid inside the 1085 column.
+- Toolbar 48 tall, `padding 0 16px`: `Today` pill 67×40 at the left (radius 25, white, `0.8px #e4e4e4`,
+  `14px #909090`, `0 14px`), the month `16px/700` centred between two 40×40 arrows, and on the right the
+  `Create event` button (owner) plus a list/grid toggle.
+- Weekday strip **37** tall, seven equal cells, `13px/700` uppercase, hairline `0.8px #e4e4e4` borders.
+- Week rows **122** tall; every cell carries the hairline; the day number is a **24×24 circle**
+  (`border-radius 33px`, `13px`) 6px in from the cell's corner; **today is white on `#e74c3c`**.
+  Six rows (42 days), leading/trailing days dimmed.
+
+**Members** — a plain list on the 1085 column, no cards and no filter pills.
+Rows are **63** tall with 8px vertical padding and a hairline separator, a **48×48** round avatar, the name
+at `16px/700`, and a `13px #909090` secondary line. (Skool also prints `Member · Online · Admin` columns;
+we have no presence tracking, so ours shows handle · level · joined date and the chat button.)
+
+**Map** — the map is full-bleed under the chrome (`calc(100vh - 112px)`), with a zoom cluster pinned to the
+top-right and Skool's privacy pill pinned **centred 16px above the bottom edge**
+(`Pins are off by 10+ miles for privacy` + an info glyph). Skool fuzzes each member's pin; we only ever
+store a member's country, so our pill tells that truth instead of pretending to have pins.
+
 ## Course page row menu (owner, hover a page row)
 
 Skool lists seven rows here. Ours keeps five and drops the two we cannot honour:

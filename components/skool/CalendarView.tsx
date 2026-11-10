@@ -202,40 +202,42 @@ export default function CalendarView({
 
   return (
     <main className="mx-auto w-full max-w-[1109px] px-3 pb-24 pt-8">
-      <div className="overflow-hidden rounded-xl border border-white/[0.07] bg-ink">
-        <div className="flex items-center gap-3 px-4 py-3">
-          <button type="button" onClick={() => setView(new Date())} className="sk-btn h-9 px-3 text-[12px]">
+      <div className="border-[0.8px] border-line bg-ink">
+        <div className="flex h-12 items-center justify-between gap-4 px-4">
+          <button
+            type="button"
+            onClick={() => setView(new Date())}
+            className="flex h-10 items-center rounded-[25px] border-[0.8px] border-line bg-surface px-[14px] text-[14px] text-mut hover:text-fg"
+          >
             Today
           </button>
 
-          <div className="mx-auto flex flex-col items-center">
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => setView(new Date(view.getFullYear(), view.getMonth() - 1, 1))}
-                aria-label="Previous month"
-                className="flex h-8 w-8 items-center justify-center rounded-full text-mut hover:bg-white/10 hover:text-white"
-              >
-                <ChevronLeft size={18} />
-              </button>
-              <span className="min-w-[170px] text-center text-[15px] font-semibold text-white">{monthLabel(view)}</span>
-              <button
-                type="button"
-                onClick={() => setView(new Date(view.getFullYear(), view.getMonth() + 1, 1))}
-                aria-label="Next month"
-                className="flex h-8 w-8 items-center justify-center rounded-full text-mut hover:bg-white/10 hover:text-white"
-              >
-                <ChevronRight size={18} />
-              </button>
-            </div>
-            <p className="text-[12px] text-dim">
-              {nowLabel} {timezone}
-            </p>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => setView(new Date(view.getFullYear(), view.getMonth() - 1, 1))}
+              aria-label="Previous month"
+              className="flex h-10 w-10 items-center justify-center rounded-full text-mut hover:bg-raise hover:text-fg"
+            >
+              <ChevronLeft size={18} />
+            </button>
+            <span className="min-w-[130px] text-center text-[16px] font-bold leading-6 text-fg">{monthLabel(view)}</span>
+            <button
+              type="button"
+              onClick={() => setView(new Date(view.getFullYear(), view.getMonth() + 1, 1))}
+              aria-label="Next month"
+              className="flex h-10 w-10 items-center justify-center rounded-full text-mut hover:bg-raise hover:text-fg"
+            >
+              <ChevronRight size={18} />
+            </button>
           </div>
 
           <div className="flex items-center gap-2">
+            <span className="hidden text-[13px] text-dim sm:block">
+              {nowLabel} {timezone}
+            </span>
             {isOwner && (
-              <button type="button" onClick={openCreate} className="sk-btn sk-btn-accent h-9 px-3 text-[12px]">
+              <button type="button" onClick={openCreate} className="sk-btn h-9 px-3 text-[13px]">
                 <Plus size={14} />
                 Create event
               </button>
@@ -243,20 +245,25 @@ export default function CalendarView({
             <button
               type="button"
               aria-label="List view"
-              className="flex h-8 w-8 items-center justify-center rounded-full text-mut hover:bg-white/10"
+              className="flex h-9 w-9 items-center justify-center rounded-full text-mut hover:bg-raise hover:text-fg"
             >
               <List size={16} />
             </button>
           </div>
         </div>
 
-        <div className="grid grid-cols-7 border-t border-white/[0.07]">
+        <div className="flex border-t-[0.8px] border-line">
           {WEEKDAYS.map((day) => (
-            <div key={day} className="border-b border-white/[0.07] px-2 py-2 text-center text-[12px] font-semibold text-dim">
+            <div
+              key={day}
+              className="flex h-[37px] flex-1 items-center justify-center border-r-[0.8px] border-line text-[13px] font-bold uppercase text-fg last:border-r-0"
+            >
               {day}
             </div>
           ))}
+        </div>
 
+        <div className="grid grid-cols-7">
           {cells.map(({ date, inMonth }, index) => {
             const dayEvents = eventsFor(date);
             const isToday =
@@ -267,13 +274,13 @@ export default function CalendarView({
             return (
               <div
                 key={`${date.toISOString()}-${index}`}
-                className={`min-h-[120px] border-b border-r border-white/[0.07] p-2 md:min-h-[170px] ${
-                  inMonth ? "" : "opacity-35"
+                className={`h-[122px] overflow-hidden border-r-[0.8px] border-t-[0.8px] border-line p-[6px] [&:nth-child(7n)]:border-r-0 ${
+                  inMonth ? "" : "opacity-40"
                 }`}
               >
                 <span
-                  className={`inline-flex h-7 w-7 items-center justify-center rounded-full text-[12px] font-semibold ${
-                    isToday ? "bg-danger text-white" : "text-white/70"
+                  className={`flex h-6 w-6 items-center justify-center rounded-[33px] text-[13px] ${
+                    isToday ? "bg-[#e74c3c] text-white" : "text-fg"
                   }`}
                 >
                   {date.getDate()}
@@ -285,13 +292,13 @@ export default function CalendarView({
                       key={event.id}
                       type="button"
                       onClick={() => setSelected(event)}
-                      className="block w-full truncate rounded px-1 py-0.5 text-left text-[12px] text-link hover:bg-white/5"
+                      className="block w-full truncate rounded px-1 py-0.5 text-left text-[12px] text-mut hover:bg-raise"
                     >
                       {new Date(event.starts_at).toLocaleTimeString("en-US", {
                         hour: "numeric",
                         minute: "2-digit",
                       })}{" "}
-                      - ðŸ”’ {event.title}
+                      - {event.title}
                     </button>
                   ))}
                 </div>
