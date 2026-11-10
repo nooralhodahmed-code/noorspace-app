@@ -1,12 +1,5 @@
-﻿import { Lock, ThumbsUp } from "lucide-react";
 import { getCommunityLeaderboard, getJoinedCommunity, getPublicProfile } from "@/lib/communities";
-import {
-  LEVELS,
-  displayName,
-  formatMembers,
-  initialsFrom,
-  levelForPoints,
-} from "@/lib/format";
+import { LEVELS, displayName, formatMembers, initialsFrom, levelForPoints } from "@/lib/format";
 
 export default async function LeaderboardsPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -25,87 +18,49 @@ export default async function LeaderboardsPage({ params }: { params: Promise<{ s
 
   return (
     <main className="mx-auto w-full max-w-[1109px] px-3 pb-24 pt-8">
-      <div className="rounded-xl border border-white/[0.07] bg-surface-2 p-6 md:p-8">
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[300px_1fr]">
-          <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
-            <span className="flex h-[140px] w-[140px] items-center justify-center overflow-hidden rounded-full bg-surface-3 text-3xl font-bold text-white">
-              {viewerProfile?.avatar_url ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={viewerProfile.avatar_url} alt="" className="h-full w-full object-cover" />
-              ) : (
-                initialsFrom(displayName(viewerProfile))
-              )}
-            </span>
-            <p className="mt-4 text-[24px] font-bold text-white">
-              {displayName(viewerProfile)}
-            </p>
-            <p className="mt-1 text-[16px] font-semibold text-link">Level {viewerLevel.level}</p>
-            <p className="mt-2 text-[14px] text-mut">
-              {viewerLevel.nextLevel ? `${viewerLevel.pointsToNext} points to level up` : "Max level"}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2">
-            {LEVELS.map((level) => {
-              const unlocked = viewerLevel.level >= level.level;
-              const percent = memberCount > 0 ? Math.round(((levelCounts.get(level.level) ?? 0) / memberCount) * 100) : 0;
-
-              return (
-                <div key={level.level} className="flex items-start gap-3">
-                  <span
-                    className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[12px] font-bold ${
-                      level.level === 1
-                        ? "bg-accent text-ink"
-                        : unlocked
-                          ? "bg-white/15 text-white"
-                          : "bg-surface-3 text-mut"
-                    }`}
-                  >
-                    {level.level === 1 ? "1" : <Lock size={12} />}
-                  </span>
-                  <div>
-                    <p className="text-[15px] font-semibold text-white">
-                      Level {level.level}
-                    </p>
-                    <p className="text-[12px] text-dim">
-                      {level.level === 2
-                        ? "Unlock Post to feed"
-                        : level.level === 3
-                          ? "Unlock Chat with members"
-                          : level.level === 1
-                            ? "Everyone starts here"
-                            : `Requires ${formatMembers(level.points)} points`}
-                    </p>
-                    <p className="text-[12px] text-link">{percent}% of members</p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+      <div className="flex flex-col gap-6 sm:flex-row">
+        <div className="flex shrink-0 flex-col items-center gap-2 sm:w-[220px]">
+          <span className="flex h-[140px] w-[140px] items-center justify-center overflow-hidden rounded-full bg-surface-3 text-3xl font-bold text-fg">
+            {viewerProfile?.avatar_url ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={viewerProfile.avatar_url} alt="" className="h-full w-full object-cover" />
+            ) : (
+              initialsFrom(displayName(viewerProfile))
+            )}
+          </span>
+          <p className="text-[16px] font-bold text-fg">Level {viewerLevel.level}</p>
+          <p className="text-[13px] text-mut">
+            {viewerLevel.nextLevel ? `${viewerLevel.pointsToNext} points to level up` : "Max level"}
+          </p>
         </div>
+
+        <ul className="min-w-0 flex-1 space-y-2">
+          {LEVELS.map((level) => {
+            const percent = memberCount > 0 ? Math.round(((levelCounts.get(level.level) ?? 0) / memberCount) * 100) : 0;
+            return (
+              <li key={level.level} className="flex items-baseline gap-2 text-[14px] leading-5">
+                <span className="font-bold text-fg">Level {level.level}</span>
+                <span className="text-mut">{percent}% of members</span>
+              </li>
+            );
+          })}
+        </ul>
       </div>
 
-      <p className="mt-3 text-[12px] text-dim">
-        Last updated:{" "}
-        {new Date().toLocaleString("en-US", {
-          month: "short",
-          day: "numeric",
-          year: "numeric",
-          hour: "numeric",
-          minute: "2-digit",
-        })}
-      </p>
+      {leaderboard.length === 0 && (
+        <p className="mt-8 text-[14px] text-mut">Leaderboards will be updated when there is more activity</p>
+      )}
 
-      <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+      <div className="mt-6 space-y-6">
         {["7-day", "30-day", "all-time"].map((range) => (
-          <div key={range} className="rounded-xl border border-white/[0.07] bg-surface-2 p-5">
-            <h2 className="text-[16px] font-bold text-white">Leaderboard ({range})</h2>
+          <div key={range}>
+            <h2 className="text-[16px] font-bold text-fg">Leaderboard ({range})</h2>
             {range === "all-time" && leaderboard.length > 0 ? (
-              <div className="mt-3 space-y-3">
+              <div className="mt-3 space-y-2">
                 {leaderboard.map((row, index) => (
-                  <div key={row.member.id} className="flex items-center gap-3">
-                    <span className="w-5 text-[13px] font-semibold text-dim">{index + 1}</span>
-                    <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-surface-3 text-[11px] font-bold text-white">
+                  <div key={row.member.id} className="flex h-[63px] items-center gap-3 border-b-[0.8px] border-line py-2">
+                    <span className="w-5 text-[13px] text-mut">{index + 1}</span>
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-3 text-[14px] font-bold text-fg">
                       {row.member.avatar_url ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={row.member.avatar_url} alt="" className="h-full w-full object-cover" />
@@ -113,21 +68,41 @@ export default async function LeaderboardsPage({ params }: { params: Promise<{ s
                         initialsFrom(displayName(row.member))
                       )}
                     </span>
-                    <span className="truncate text-[14px] text-white/85">{displayName(row.member)}</span>
-                    <span className="ml-auto text-[13px] font-semibold text-ok">+{row.points}</span>
+                    <span className="min-w-0 flex-1 truncate text-[16px] text-fg">{displayName(row.member)}</span>
+                    <span className="text-[14px] font-bold text-fg">{formatMembers(row.points)}</span>
                   </div>
                 ))}
               </div>
             ) : (
-              <div className="flex flex-col items-center py-10 text-center">
-                <ThumbsUp size={22} className="text-dim" />
-                <p className="mt-2 text-[13px] text-dim">No activity yet</p>
-              </div>
+              <p className="mt-2 text-[14px] text-mut">No activity yet</p>
             )}
           </div>
         ))}
       </div>
+
+      <section className="mt-10 space-y-8">
+        <div>
+          <h2 className="text-[16px] font-bold text-fg">Points</h2>
+          <p className="mt-2 text-[14px] leading-6 text-mut">
+            You earn points when other members like your posts or comments. 1 like = 1 point. This encourages users to
+            produce quality content and interact with other members in their community.
+          </p>
+        </div>
+        <div>
+          <h2 className="text-[16px] font-bold text-fg">Levels</h2>
+          <p className="mt-2 text-[14px] leading-6 text-mut">
+            As you gain points, you level up. Your level is shown at the bottom right of your avatar. The number of points
+            required to get to the next level is shown under your avatar on your profile page.
+          </p>
+          <ul className="mt-3 space-y-1">
+            {LEVELS.map((level) => (
+              <li key={level.level} className="text-[14px] leading-6 text-mut">
+                Level {level.level} - {formatMembers(level.points)} points
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
     </main>
   );
 }
-

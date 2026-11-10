@@ -1,5 +1,4 @@
 ﻿import Link from "next/link";
-import { Search as SearchIcon } from "lucide-react";
 import {
   getCommunityCourses,
   getCommunityMembers,
@@ -67,31 +66,19 @@ export default async function SearchPage({
 
   return (
     <main className="mx-auto w-full max-w-[1109px] px-3 pb-24 pt-8">
-      <form action={`/${community.slug}/-/search`} method="get" className="flex items-center">
-        <div className="relative w-full max-w-[640px]">
-          <SearchIcon size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-white/40" />
-          <input
-            name="q"
-            defaultValue={query}
-            placeholder="Search"
-            className="h-11 w-full rounded-lg bg-surface-2 pl-10 pr-3 text-[15px] text-white outline-none placeholder:text-white/35 focus:bg-surface-3"
-          />
-          <input type="hidden" name="type" value={type} />
-        </div>
-      </form>
-
-      <div className="mt-4 flex gap-6 border-b border-white/[0.07]">
+      <div className="flex gap-6 border-b-[0.8px] border-line">
         {tabs.map((tab) => (
           <Link
             key={tab.key}
             href={`/${community.slug}/-/search?type=${tab.key}${query ? `&q=${encodeURIComponent(query)}` : ""}`}
-            className="-mb-px border-b-2 py-3 text-[15px] font-semibold"
-            style={{
-              borderColor: type === tab.key ? "#fff" : "transparent",
-              color: type === tab.key ? "#fff" : "rgba(255,255,255,0.45)",
-            }}
+            className="relative -mb-px py-3 text-[16px] font-medium"
+            style={{ color: type === tab.key ? "var(--color-fg)" : "var(--color-mut)" }}
           >
-            {tab.label} <span className="ml-1 text-[13px] text-dim">{tab.count}</span>
+            <span
+              className={`relative ${type === tab.key ? "after:absolute after:-bottom-[13px] after:left-0 after:h-[3px] after:w-full after:rounded-full after:bg-accent" : ""}`}
+            >
+              {tab.label} <span className="ml-1 text-[13px] text-mut">{tab.count}</span>
+            </span>
           </Link>
         ))}
       </div>
@@ -99,10 +86,15 @@ export default async function SearchPage({
       {!query ? (
         <p className="py-16 text-center text-[15px] text-mut">Search posts, courses, and members.</p>
       ) : (
-        <div className="mt-4 space-y-3">
+        <>
+          <p className="mt-4 text-[14px] text-mut">
+            {tabs.find((tab) => tab.key === type)?.count ?? 0} results for &ldquo;{query}&rdquo; in{" "}
+            {tabs.find((tab) => tab.key === type)?.label}
+          </p>
+          <div className="mt-4 space-y-3">
           {type === "community" &&
             (posts.length === 0 ? (
-              <p className="py-10 text-center text-[14px] text-mut">No posts found for â€œ{query}â€.</p>
+              <p className="py-10 text-center text-[14px] text-mut">No posts found for &ldquo;{query}&rdquo;.</p>
             ) : (
               posts.map((post) => {
                 const author = profilesById.get(post.author_id);
@@ -122,7 +114,7 @@ export default async function SearchPage({
                         )}
                       </span>
                       <span className="font-semibold text-white/75">{displayName(author)}</span>
-                      <span>â€¢</span>
+                      <span>Ã¢â‚¬Â¢</span>
                       <span>{relativeTime(post.created_at)}</span>
                     </div>
                     {post.title && <h3 className="mt-2 text-[18px] font-bold text-white">{post.title}</h3>}
@@ -134,7 +126,7 @@ export default async function SearchPage({
 
           {type === "classroom" &&
             (matchingCourses.length === 0 ? (
-              <p className="py-10 text-center text-[14px] text-mut">No courses found for â€œ{query}â€.</p>
+              <p className="py-10 text-center text-[14px] text-mut">No courses found for &ldquo;{query}&rdquo;.</p>
             ) : (
               matchingCourses.map((course) => (
                 <Link
@@ -142,7 +134,7 @@ export default async function SearchPage({
                   href={`/${community.slug}/classroom/${course.id}`}
                   className="flex items-center gap-4 rounded-xl border border-white/[0.07] bg-surface-2 p-4 hover:border-white/20"
                 >
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-surface-3 text-lg">ðŸŽ“</span>
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-surface-3 text-lg">Ã°Å¸Å½â€œ</span>
                   <div className="min-w-0">
                     <p className="text-[16px] font-semibold text-white">{course.title}</p>
                     <p className="sk-clamp-1 text-[13px] text-mut">{course.description ?? "Course"}</p>
@@ -153,7 +145,7 @@ export default async function SearchPage({
 
           {type === "members" &&
             (matchingMembers.length === 0 ? (
-              <p className="py-10 text-center text-[14px] text-mut">No members found for â€œ{query}â€.</p>
+              <p className="py-10 text-center text-[14px] text-mut">No members found for &ldquo;{query}&rdquo;.</p>
             ) : (
               matchingMembers.map((row) => (
                 <div
@@ -176,6 +168,7 @@ export default async function SearchPage({
               ))
             ))}
         </div>
+        </>
       )}
     </main>
   );
