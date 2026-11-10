@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { Lock, Star, Tag, Users } from "lucide-react";
 import AboutDescription from "./AboutDescription";
 import AboutMediaStrip from "./AboutMediaStrip";
@@ -28,8 +28,8 @@ type Props = {
 };
 
 /* Measured on skool.com/<community>/about as a logged-out guest (770px card):
-   title 23/700 lh34.5 · rating line 21px tall, stars 16px #ffbd25 gap 2px, text 14/700 #909090
-   cover 704x396 radius 10 · media strip h90, 8px gap, 90x90 tiles radius 10
+   title 23/700 lh34.5 Â· rating line 21px tall, stars 16px #ffbd25 gap 2px, text 14/700 #909090
+   cover 704x396 radius 10 Â· media strip h90, 8px gap, 90x90 tiles radius 10
    meta row sits 40px under the cover block, 16px/500 #e4e4e4, 40px column gap, 24px icons
    description 40px under meta, 16px/24. Reviews block is part of the same card, 32px down. */
 function RatingLine({ avg, count }: { avg: number; count: number }) {
@@ -45,7 +45,7 @@ function RatingLine({ avg, count }: { avg: number; count: number }) {
         ))}
       </span>
       <span className="text-[14px] font-bold text-[#909090]">
-        {avg.toFixed(1)} · {count} review{count === 1 ? "" : "s"}
+        {avg.toFixed(1)} Â· {count} review{count === 1 ? "" : "s"}
       </span>
     </div>
   );
@@ -67,7 +67,7 @@ export default function AboutView({
   const hasLandingMedia = Boolean(community.cover_url) || Boolean(community.landing_video_url) || media.length > 0;
   // Skool lets a creator check the member experience; the preview bar then replaces the card link.
   const showPreviewBar = canEdit && !ownerView;
-  // Nobody reviews their own community — the creator is a member, but reviews are for members only.
+  // Nobody reviews their own community â€” the creator is a member, but reviews are for members only.
   const canReview = isMember && !canEdit;
   const ratingCount = community.rating_count || reviews.length;
   const ratingAvg =
@@ -105,7 +105,7 @@ export default function AboutView({
 
   if (ownerView) {
     return (
-      <main className="mx-auto w-full max-w-[1085px] px-3 pb-24 pt-[39px]">
+      <main className="mx-auto w-full max-w-[1109px] px-3 pb-24 pt-8">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[770px_271px] lg:gap-[44px]">
           <div>
             {/* Skool's owner About page is the landing-page editor, measured on
@@ -153,7 +153,7 @@ export default function AboutView({
   }
 
   return (
-    <main className="mx-auto w-full max-w-[1085px] px-3 pb-24 pt-[39px]">
+    <main className="mx-auto w-full max-w-[1109px] px-3 pb-24 pt-8">
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-[770px_271px] lg:gap-[44px]">
         <div>
           <article className="rounded-[10px] border-[0.8px] border-line bg-[#333] px-8 pb-5 pt-6">
@@ -211,3 +211,4 @@ export default function AboutView({
     </main>
   );
 }
+

@@ -214,7 +214,7 @@ export default function AboutDescription({
                 {draftMedia.map((url, index) => (
                   <div
                     key={`${url}-${index}`}
-                    className="relative h-[84px] w-[84px] overflow-hidden rounded-[8px] border border-line bg-ink-2"
+                    className="group relative h-[84px] w-[84px] overflow-hidden rounded-[8px] border border-line bg-ink-2"
                   >
                     {mediaKind(url) === "video" && !VIDEO_FILE.test(url) ? (
                       <span className="flex h-full w-full items-center justify-center text-[11px] font-bold uppercase tracking-wide text-[#909090]">
@@ -230,7 +230,7 @@ export default function AboutDescription({
                       type="button"
                       onClick={() => setDraftMedia((current) => current.filter((item) => item !== url))}
                       aria-label="Remove attachment"
-                      className="absolute right-1 top-1 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80"
+                      className="absolute right-1 top-1 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white opacity-0 transition-opacity hover:bg-black/80 focus-visible:opacity-100 group-hover:opacity-100"
                     >
                       <X size={13} />
                     </button>

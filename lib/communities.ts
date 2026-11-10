@@ -9,6 +9,7 @@ import type {
   PostRow,
   PublicProfile,
 } from "./format";
+import type { CourseAccessMode } from "./courses";
 
 const COMMUNITY_COLUMNS = [
   "id",
@@ -368,6 +369,86 @@ export async function getCommunityCourses(communityId: string) {
 
   if (error) return [] as CourseRow[];
   return (data ?? []) as unknown as CourseRow[];
+}
+
+export type ClassroomCourse = CourseRow & {
+  access_mode: CourseAccessMode | null;
+  unlock_level: number | null;
+  unlock_days: number | null;
+  price_egp: number | null;
+  sort_index: number | null;
+  lesson_count: number;
+  completed_count: number;
+  percent: number;
+};
+
+/** Courses for the classroom grid, in the owner's manual order, with the viewer's real lesson progress. */
+export async function getClassroomCourses(communityId: string, viewerId: string | null, includeDrafts = false) {
+  const supabase = await createClient();
+  const columns =
+    "id, title, description, thumbnail_url, status, access_mode, unlock_level, unlock_days, price_egp, sort_index";
+  const build = (list: string, ordered: boolean) => {
+    let query = supabase.from("courses").select(list).eq("community_id", communityId).eq("is_deleted", false);
+    if (!includeDrafts) query = query.eq("status", "published");
+    return ordered
+      ? query.order("sort_index", { ascending: true, nullsFirst: false }).order("created_at", { ascending: true })
+      : query.order("created_at", { ascending: true });
+  };
+
+  let { data, error } = await build(columns, true);
+  if (error) ({ data, error } = await build("id, title, description, thumbnail_url, status", false));
+  if (error || !data?.length) return [] as ClassroomCourse[];
+
+  const courses = data as unknown as Array<
+    CourseRow & {
+      access_mode?: CourseAccessMode | null;
+      unlock_level?: number | null;
+      unlock_days?: number | null;
+      price_egp?: number | null;
+      sort_index?: number | null;
+    }
+  >;
+  const courseIds = courses.map((course) => course.id);
+
+  const { data: lessons } = await supabase
+    .from("lessons")
+    .select("id, course_id")
+    .in("course_id", courseIds)
+    .eq("is_deleted", false);
+
+  const lessonsByCourse = new Map<string, string[]>();
+  for (const lesson of (lessons ?? []) as Array<{ id: string; course_id: string }>) {
+    const list = lessonsByCourse.get(lesson.course_id) ?? [];
+    list.push(lesson.id);
+    lessonsByCourse.set(lesson.course_id, list);
+  }
+
+  const completed = new Set<string>();
+  if (viewerId) {
+    const { data: progress } = await supabase
+      .from("lesson_progress")
+      .select("lesson_id")
+      .in("course_id", courseIds)
+      .eq("member_id", viewerId)
+      .eq("is_completed", true);
+    for (const row of (progress ?? []) as Array<{ lesson_id: string }>) completed.add(row.lesson_id);
+  }
+
+  return courses.map((course): ClassroomCourse => {
+    const lessonIds = lessonsByCourse.get(course.id) ?? [];
+    const done = lessonIds.filter((id) => completed.has(id)).length;
+    return {
+      ...course,
+      access_mode: course.access_mode ?? null,
+      unlock_level: course.unlock_level ?? null,
+      unlock_days: course.unlock_days ?? null,
+      price_egp: course.price_egp ?? null,
+      sort_index: course.sort_index ?? null,
+      lesson_count: lessonIds.length,
+      completed_count: done,
+      percent: lessonIds.length === 0 ? 0 : Math.round((done / lessonIds.length) * 100),
+    };
+  });
 }
 
 export async function getCommunityEvents(communityId: string) {

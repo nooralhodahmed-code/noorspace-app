@@ -23,7 +23,7 @@ export default function GroupRail({ groups, currentSlug }: { groups: Group[]; cu
   });
 
   return (
-    <nav aria-label="Your communities" className="fixed left-0 top-[145px] z-40 hidden w-[56px] flex-col gap-4 xl:flex">
+    <nav aria-label="Your communities" className="fixed left-0 top-[145px] z-[1000] hidden w-[56px] flex-col gap-4 min-[1230px]:flex">
       <Link
         href="/discovery"
         aria-label="Discovery"
@@ -37,14 +37,14 @@ export default function GroupRail({ groups, currentSlug }: { groups: Group[]; cu
         {ordered.map((group) => {
           const active = group.slug === currentSlug;
           return (
-            <div key={group.slug} className="relative flex h-10 w-10">
-              {active && <span aria-hidden className="absolute left-0 top-0 h-10 w-[6px] bg-fg" />}
+            <div key={group.slug} className="relative h-10 w-14">
+              {active && <span aria-hidden className="absolute left-0 top-0 h-10 w-[6px] rounded-r-[10px] bg-fg" />}
               <Link
                 href={`/${group.slug}`}
                 title={group.name}
                 aria-label={group.name}
                 aria-current={active ? "page" : undefined}
-                className="ml-4 flex h-10 w-10 items-center justify-center overflow-hidden rounded-[10px] border-[0.8px] border-line bg-[#df1a1a] text-[18px] font-medium text-[#ffffff] transition-colors hover:border-mut"
+                className="ml-4 flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-[10px] border-[0.8px] border-line bg-[#df1a1a] text-[18px] font-medium text-[#ffffff] transition-colors hover:border-mut"
               >
                 {group.avatar_url ? (
                   // eslint-disable-next-line @next/next/no-img-element

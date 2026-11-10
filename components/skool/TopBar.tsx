@@ -179,7 +179,7 @@ export default function TopBar({
   return (
     <>
       <header className="sticky top-0 z-50 bg-ink">
-        <div className="mx-auto flex h-16 w-full max-w-[1085px] items-center gap-1 px-3">
+        <div className="mx-auto flex h-16 w-full max-w-[1109px] items-center gap-1 px-3">
           <div className="relative flex items-center">
             {variant === "marketing" ? (
               <div className="flex h-16 items-center px-1">
@@ -485,8 +485,8 @@ export default function TopBar({
         </div>
 
         {group && showTabs && (
-          <div className="border-b border-white/10">
-            <div className="mx-auto w-full max-w-[1085px] px-3">
+          <div className="border-b border-white/10 pt-[7px]">
+            <div className="mx-auto w-full max-w-[1109px] px-3">
               <nav className="flex h-10 items-stretch overflow-x-auto">
                 {TABS.map((tab) => {
                   const active = tab.key === activeTab;
@@ -494,13 +494,14 @@ export default function TopBar({
                     <Link
                       key={tab.key}
                       href={`/${group.slug}${tab.href}`}
-                      className={`flex items-center whitespace-nowrap border-b-4 px-4 text-[16px] font-medium transition-colors ${
-                        active
-                          ? "border-fg text-fg"
-                          : "border-transparent text-[#909090] hover:text-fg"
+                      className={`relative flex h-10 items-center whitespace-nowrap px-4 text-[16px] font-medium transition-colors ${
+                        active ? "text-fg" : "text-[#909090] hover:text-fg"
                       }`}
                     >
-                      {t(`nav.${tab.key}`)}
+                      {/* Skool paints the active marker under the label itself, not across the whole tab. */}
+                      <span className={`relative ${active ? "after:absolute after:-bottom-[7px] after:left-0 after:h-[3px] after:w-full after:rounded-full after:bg-accent" : ""}`}>
+                        {t(`nav.${tab.key}`)}
+                      </span>
                     </Link>
                   );
                 })}

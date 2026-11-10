@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { Globe2, Info } from "lucide-react";
 import MemberMap, { type CountryCount } from "@/components/skool/MemberMap";
 import { createClient } from "@/utils/supabase/server";
@@ -18,7 +18,7 @@ export default async function MapPage({ params }: { params: Promise<{ slug: stri
   const known = countries.filter((row) => COUNTRY_BY_CODE.has(row.code));
 
   return (
-    <main className="relative h-[calc(100vh-105px)] w-full overflow-hidden bg-ink-2">
+    <main className="relative h-[calc(100vh-112px)] w-full overflow-hidden bg-ink-2">
       <MemberMap countries={known} />
 
       <div className="pointer-events-none absolute left-4 top-4 flex items-center gap-2 rounded-lg border border-black/10 bg-white px-3 py-2 text-[13px] font-medium text-black shadow-lg">
@@ -42,7 +42,7 @@ export default async function MapPage({ params }: { params: Promise<{ slug: stri
 
       <div className="pointer-events-none absolute bottom-4 left-4 flex items-center gap-2 rounded-lg border border-black/10 bg-white px-3 py-2 text-[12px] font-medium text-black shadow-lg">
         <Info size={14} />
-        Only counts are shown — no individual member locations
+        Only counts are shown â€” no individual member locations
       </div>
     </main>
   );

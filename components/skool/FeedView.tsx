@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { CalendarDays } from "lucide-react";
 import GroupSidebar from "./GroupSidebar";
 import CommunityFeed from "./CommunityFeed";
@@ -62,7 +62,7 @@ export default async function FeedView({ community, creator, adminTab = null }: 
   };
 
   return (
-    <main className="mx-auto w-full max-w-[1085px] px-3 pb-24 pt-[39px]">
+    <main className="mx-auto w-full max-w-[1109px] px-3 pb-24 pt-8">
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[770px_273px] lg:gap-[42px]">
         <div className="min-w-0">
           {nextEvent && (
@@ -71,7 +71,7 @@ export default async function FeedView({ community, creator, adminTab = null }: 
               className="mb-3 flex items-center justify-center gap-2 py-2 text-[14px] font-medium text-link hover:underline"
             >
               <CalendarDays size={15} />
-              <span className="text-mut">🔒 {nextEvent.title} is happening in</span>
+              <span className="text-mut">ðŸ”’ {nextEvent.title} is happening in</span>
               <span>
                 {Math.max(
                   1,
@@ -127,3 +127,4 @@ export default async function FeedView({ community, creator, adminTab = null }: 
     </main>
   );
 }
+

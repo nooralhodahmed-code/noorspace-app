@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -182,7 +182,7 @@ export default function CalendarView({
   };
 
   const deleteEvent = async (event: EventRow) => {
-    if (!window.confirm(`Delete “${event.title}”?`)) return;
+    if (!window.confirm(`Delete â€œ${event.title}â€?`)) return;
     const supabase = createClient();
     await supabase.from("events").update({ is_deleted: true }).eq("id", event.id);
     setEditor(null);
@@ -201,7 +201,7 @@ export default function CalendarView({
     });
 
   return (
-    <main className="mx-auto w-full max-w-[1400px] px-4 pb-16 pt-5 md:px-6">
+    <main className="mx-auto w-full max-w-[1109px] px-3 pb-24 pt-8">
       <div className="overflow-hidden rounded-xl border border-white/[0.07] bg-ink">
         <div className="flex items-center gap-3 px-4 py-3">
           <button type="button" onClick={() => setView(new Date())} className="sk-btn h-9 px-3 text-[12px]">
@@ -291,7 +291,7 @@ export default function CalendarView({
                         hour: "numeric",
                         minute: "2-digit",
                       })}{" "}
-                      - 🔒 {event.title}
+                      - ðŸ”’ {event.title}
                     </button>
                   ))}
                 </div>
@@ -334,7 +334,7 @@ export default function CalendarView({
                 Join link
               </a>
             )}
-            <p className="mt-3 text-[14px] text-mut">🔒 This event is for members only.</p>
+            <p className="mt-3 text-[14px] text-mut">ðŸ”’ This event is for members only.</p>
 
             <button
               type="button"
@@ -342,7 +342,7 @@ export default function CalendarView({
               disabled={rsvpLoading}
               className={`sk-btn mt-6 w-full ${rsvped ? "" : "sk-btn-accent"}`}
             >
-              {rsvpLoading ? "Saving..." : rsvped ? "✓ Going (click to cancel)" : "RSVP"}
+              {rsvpLoading ? "Saving..." : rsvped ? "âœ“ Going (click to cancel)" : "RSVP"}
             </button>
 
             {isOwner && (
@@ -437,7 +437,7 @@ export default function CalendarView({
                   <input
                     value={joinUrl}
                     onChange={(event) => setJoinUrl(event.target.value)}
-                    placeholder="https://…"
+                    placeholder="https://â€¦"
                     className="sk-input h-11 text-sm"
                   />
                 </label>
@@ -466,3 +466,4 @@ export default function CalendarView({
     </main>
   );
 }
+

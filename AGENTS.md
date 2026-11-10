@@ -1,13 +1,13 @@
-<!-- BEGIN:nextjs-agent-rules -->
+﻿<!-- BEGIN:nextjs-agent-rules -->
 # This is NOT the Next.js you know
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
+This version has breaking changes â€” APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
 <!-- END:nextjs-agent-rules -->
 
 <!-- BEGIN:noor-space-rules -->
-# noOrSpace — product rules (non-negotiable)
+# noOrSpace â€” product rules (non-negotiable)
 
-## RULE 1 — Skool is the source of truth, in every detailnoOrSpace is a Skool clone. Mirror skool.com exactly: UI, layout, spacing, sizes, wording,
+## RULE 1 â€” Skool is the source of truth, in every detailnoOrSpace is a Skool clone. Mirror skool.com exactly: UI, layout, spacing, sizes, wording,
 flows, step order, naming, plans, prices, empty states, error texts, menu contents.
 
 - **Never invent** features, plans, prices, fields, buttons, copy, or steps.
@@ -16,7 +16,7 @@ flows, step order, naming, plans, prices, empty states, error texts, menu conten
 - When Skool does something in an odd way, keep the odd way. Do not "improve" it.
 - Anything we cannot support yet (e.g. plans/payments) must be **omitted**, never faked.
 
-## RULE 1a — Colours and style are part of the clone
+## RULE 1a â€” Colours and style are part of the clone
 Layout alone is not a clone. Every screen must use Skool's exact colours, typography and shape:
 hex values (`#f8f7f5` page, `#ffffff` cards, `#202124` copy, `#909090` secondary, `#e4e4e4` hairlines,
 `#2e6ef5` links, `#fae3ac` selected nav, `#f8d481` accent button, `#df1a1a` cover fallback), font
@@ -24,65 +24,65 @@ sizes/weights, radii, border widths/styles, padding and gaps. Read them from the
 writing markup, and never substitute an approximate token or a "close enough" grey.
 Anything the platform cannot do for real is omitted, not greyed out.
 
-## RULE 2 — No mock data, no dead UI
+## RULE 2 â€” No mock data, no dead UI
 Every control must do something real. No placeholder lists, no disabled "coming soon" rows.
 
-## RULE 3 — Signed-in users never see signup
+## RULE 3 â€” Signed-in users never see signup
 If a session exists, skip account fields entirely. Creating a community as a signed-in user
 asks only what Skool asks (group name), never name/email/password again.
 
-## RULE 4 — Keep `AGENTS.md` honest
+## RULE 4 â€” Keep `AGENTS.md` honest
 When Skool's behaviour is verified/measured, note the numbers here so later work matches.
 
-## RULE 5 — Joining is idempotent
+## RULE 5 â€” Joining is idempotent
 `memberships` has a unique index on `(community_id, member_id)`; `member_count` is
 `count(*)` of active rows, so a duplicate would inflate the member count and fire a second
 "joined" notification. Always join through the `join_community(uuid)` RPC (or
 `redeem_invite`), never a raw insert. The owner's membership is created by the
-`trg_add_creator_membership` trigger — do not insert it again after creating a community.
-A signed-in visitor on `/signup/create?next=…` must never see account fields (RULE 3); the
+`trg_add_creator_membership` trigger â€” do not insert it again after creating a community.
+A signed-in visitor on `/signup/create?next=â€¦` must never see account fields (RULE 3); the
 server resolves the join and sends an existing member straight to the feed.
 
 
 ## Measured: guest community About page (skool.com/<community>/about)
 Card `770px`, bg `#333`, radius 10, padding `24px 32px 20px` (content width 704).
-- Title `23px/700`, line-height 34.5 → 35px tall.
+- Title `23px/700`, line-height 34.5 â†’ 35px tall.
 - Rating line directly under it (21px tall, 3px gap): five 16px stars `#ffbd25`, 2px apart,
-  then `"4.9 · 138 reviews"` at `14px/700` `#909090`. Only rendered when the group has reviews.
-- Cover `16:9` (704×396), radius 10, 23px under the title block.
-- Media strip: 8px under the cover, `flex`, 8px gap, `overflow:scroll`; tiles `90×90` radius 10,
+  then `"4.9 Â· 138 reviews"` at `14px/700` `#909090`. Only rendered when the group has reviews.
+- Cover `16:9` (704Ã—396), radius 10, 23px under the title block.
+- Media strip: 8px under the cover, `flex`, 8px gap, `overflow:scroll`; tiles `90Ã—90` radius 10,
   background-image. Owner-managed (`communities.media_urls`).
 - Meta row 40px under the cover block: icons `24px`, label `16px/500` `#e4e4e4`, 40px column gap,
-  8px icon gap. Order: `Private` (lock) · `<n> members` (users) · price (tag) · `By <creator>`.
+  8px icon gap. Order: `Private` (lock) Â· `<n> members` (users) Â· price (tag) Â· `By <creator>`.
   Price uses a **tag** icon (was wrongly a shield) and a free group reads `Free`.
 - Description 40px under the meta row: `16px`, line-height 24.
 - Reviews block is part of the same card, `margin-top: 32px`: header = 22px star +
-  `"4.9 · 138 reviews"` at `23px/700` with a 40×40 sort button (menu options: **Top**, **Recent**).
+  `"4.9 Â· 138 reviews"` at `23px/700` with a 40Ã—40 sort button (menu options: **Top**, **Recent**).
   Each review = 40px avatar + `#222` card (radius 15, padding 12/13) with name + 16px stars +
   `16px/24` body. Five shown, then a `16px/700` `#909090` **See more** link.
 
 ## Measured: owner's community view (skool.com/first-try-5070, light)
 "Set up your group" card sits at the top of the feed column (770 wide): white, radius 10, 1px `#e4e4e4`
-border. Header 56px, padding `0 4px 0 16px` — 24px progress ring, 12px gap, `16px/500` title, `40×40`
+border. Header 56px, padding `0 4px 0 16px` â€” 24px progress ring, 12px gap, `16px/500` title, `40Ã—40`
 chevron button on the right. Body `padding 16`, column `gap 12`; each row is 24px tall, `16px/400`,
-link blue `#2e6ef5`, radius 4, with **no bullet/check icon**. Skool's rows are Watch 2 min intro video ·
-Set cover image · Complete your about page · Invite 3 people · Write your first post · Download app; we
+link blue `#2e6ef5`, radius 4, with **no bullet/check icon**. Skool's rows are Watch 2 min intro video Â·
+Set cover image Â· Complete your about page Â· Invite 3 people Â· Write your first post Â· Download app; we
 render only the four that can do something real (no intro video, no app), and drop the card once all pass.
 
-Sidebar group card (owner): 271 wide, `padding 16` → 239 content, white, radius 10.- Name `18px/500` (27px line), URL `13px/700` `#909090`, description `16px/400` (24px line).
+Sidebar group card (owner): 271 wide, `padding 16` â†’ 239 content, white, radius 10.- Name `18px/500` (27px line), URL `13px/700` `#909090`, description `16px/400` (24px line).
 - Stats row `padding 8px 0`: three left-aligned blocks 48px apart, number `18px/500` over label
-  `13px/400` `#909090` — `Member`, `Online`, `Admin`. No dividers, no borders.
-- `Settings` button `239×48`, radius 4, 1px `#e4e4e4` border, `16px/700` `#909090` — **not** uppercase.
+  `13px/400` `#909090` â€” `Member`, `Online`, `Admin`. No dividers, no borders.
+- `Settings` button `239Ã—48`, radius 4, 1px `#e4e4e4` border, `16px/700` `#909090` â€” **not** uppercase.
 
 Our light theme maps `text-[#909090]` to `#64645f` for contrast, so those labels read one step darker
 than Skool; sizes and spacing match exactly.
 
 Skool's light palette (all matched in `app/theme-light.css`): page `#f8f7f5`, primary copy `#202124`,
 secondary copy `#909090`, hairline `#e4e4e4`, link `#2e6ef5`, cards `#ffffff`.
-No cover photo → the 144px cover slot is solid red `#df1a1a` with white `16px/400` "Upload cover photo";
+No cover photo â†’ the 144px cover slot is solid red `#df1a1a` with white `16px/400` "Upload cover photo";
 it is never a gradient.
 
-Leaderboard rank badge (skool.com/skoolers/-/leaderboards): 27px circle, `16px/700` white number —
+Leaderboard rank badge (skool.com/skoolers/-/leaderboards): 27px circle, `16px/700` white number â€”
 #1 `#f8d481`, #2 `#909090`, #3 `#a77b53`, 4th and below transparent with `#909090` text. The sidebar
 card lists five rows and only shows "See all leaderboards" when there are more than five.
 
@@ -92,8 +92,8 @@ hovering turns the label `#202124`. Header icon buttons are 48x48 with `#909090`
 bell 25px); the profile picture is 32x32, and a lettered fallback is a 32px `#df1a1a` circle with white
 `16px/500`. The group mark is 40x40, radius 10, `#df1a1a`, white `18px/500`.
 
-"Powered by" appears twice on Skool: a centred 14px link under the sidebar card, and — on the About
-page — a 120x37 gold `#f8d481` sash rotated 45° at `top 10px / right -30px`, 11px copy over a wordmark,
+"Powered by" appears twice on Skool: a centred 14px link under the sidebar card, and â€” on the About
+page â€” a 120x37 gold `#f8d481` sash rotated 45Â° at `top 10px / right -30px`, 11px copy over a wordmark,
 with three stacked drop shadows.
 
 Posting and commenting are open to every active member; the only lock is the creator's own
@@ -103,67 +103,67 @@ Posting and commenting are open to every active member; the only lock is the cre
 Card 770 wide, white, radius 10, 0.8px `#e4e4e4` border, padding `24px 32px 20px`. Title row 35px:
 name `23px/700` plus a `View as member` link (`14px`, `#909090`).
 
-**Landing dropzone**: `704×397`, page-grey `#f8f7f5`, **2.8px dotted `#e4e4e4`**, radius 10, centred
-`20px/700` `#909090` title + `16px/400` `#909090` subtitle + a `258×48` gold `#f8d481` button
+**Landing dropzone**: `704Ã—397`, page-grey `#f8f7f5`, **2.8px dotted `#e4e4e4`**, radius 10, centred
+`20px/700` `#909090` title + `16px/400` `#909090` subtitle + a `258Ã—48` gold `#f8d481` button
 (radius 4, `16px/700` `#202124`, uppercase). The panel is `cursor: pointer` and has **no** hover change
 of its own; only the gold button darkens to `#f1d07c` on hover. Clicking opens the **Add media** dialog:
-white card 454 wide, radius 10, padding 32, 0.8px `#e4e4e4` — "Add media", "Upload an image
+white card 454 wide, radius 10, padding 32, 0.8px `#e4e4e4` â€” "Add media", "Upload an image
 (1400 x 790 recommended)", `Upload Image`, then Cancel / Add.
 
-**Description prompt**: order on Skool is title → dropzone → meta row → description. The row is
-`704×58`, `#f8f7f5`, 0.8px `#e4e4e4`, radius 10, padding `16/32/16/16`, copy `16px/400` `#202124`,
+**Description prompt**: order on Skool is title â†’ dropzone â†’ meta row â†’ description. The row is
+`704Ã—58`, `#f8f7f5`, 0.8px `#e4e4e4`, radius 10, padding `16/32/16/16`, copy `16px/400` `#202124`,
 `EDIT` `16px/700` `#909090` with `padding-left: 16`; the whole row is a pointer. With no description yet
 the copy reads `Tell people what's inside and why they should join...` (three dots).
 
-Clicking swaps it for the inline editor — `732` wide (14px wider than the row on each side):
-wrapper 0.8px `#e4e4e4`, radius 10, padding 13, transparent; editable `705×24` at `16px/400` `#202124`,
-no placeholder text; then a `732×28` right-aligned row (`padding: 8px 0`) with `0 / 1000` at
-`13px/400` `#909090` (an error goes left of it at `13px` `#e74c3c`, `padding: 0 12px`); then a `228×48`
-row of `CANCEL` `125×48` (`16px/700` `#909090`, transparent) and `SAVE` `103×48` (`16px/700` `#202124`
-on `#f8d481`) — both radius 4, `padding: 0 32px`, `text-transform: uppercase`. `CANCEL` on an empty
+Clicking swaps it for the inline editor â€” `732` wide (14px wider than the row on each side):
+wrapper 0.8px `#e4e4e4`, radius 10, padding 13, transparent; editable `705Ã—24` at `16px/400` `#202124`,
+no placeholder text; then a `732Ã—28` right-aligned row (`padding: 8px 0`) with `0 / 1000` at
+`13px/400` `#909090` (an error goes left of it at `13px` `#e74c3c`, `padding: 0 12px`); then a `228Ã—48`
+row of `CANCEL` `125Ã—48` (`16px/700` `#909090`, transparent) and `SAVE` `103Ã—48` (`16px/700` `#202124`
+on `#f8d481`) â€” both radius 4, `padding: 0 32px`, `text-transform: uppercase`. `CANCEL` on an empty
 description returns to the prompt row above.
 
 **Description media (our addition, requested by the product owner)**: the editor box carries a 36px
-icon row — emoji (`emoji-picker-react` 288×370, theme follows `data-theme`), image
-(`accept="image/*"` → `post-images`), video, GIF (`GifPicker`). File attachments are **not** accepted.
+icon row â€” emoji (`emoji-picker-react` 288Ã—370, theme follows `data-theme`), image
+(`accept="image/*"` â†’ `post-images`), video, GIF (`GifPicker`). File attachments are **not** accepted.
 Media are stored as bare URLs on their own lines after the prose inside `communities.description`;
 `lib/description-media.ts` splits them out and `DescriptionBody` renders them as blocks (image/GIF
 capped at 260 tall, radius 10; video 16:9 capped at 560 wide) so a long URL never breaks the paragraph.
-Cards, sidebar, settings inputs, search and page metadata read `descriptionText()` — the prose only.
+Cards, sidebar, settings inputs, search and page metadata read `descriptionText()` â€” the prose only.
 
 The pickers are one 288-wide panel anchored to the toolbar: fixed position, **flipped above the
 toolbar when there isn't room below it**, clamped inside the viewport, and dismissed on scroll/resize.
-The video panel is 288×241 with two equal, obvious choices — `Paste a video link` + `ADD LINK`, then an
-`or` rule, then `UPLOAD A VIDEO` (`accept="video/*"`) — never a modal with one ambiguous field.
+The video panel is 288Ã—241 with two equal, obvious choices â€” `Paste a video link` + `ADD LINK`, then an
+`or` rule, then `UPLOAD A VIDEO` (`accept="video/*"`) â€” never a modal with one ambiguous field.
 
 ## Measured: group tab bar + member About (skool.com/<group>/about)
 
-**Tabs** — each tab is an `a` with an inner element at `16px/500`, `padding: 0 16px`, height 40, and a
+**Tabs** â€” each tab is an `a` with an inner element at `16px/500`, `padding: 0 16px`, height 40, and a
 `4px` bottom border that is transparent when inactive and `#202124` when active. Idle copy is `#909090`;
 **hover turns the copy `#202124` and nothing else changes** (no underline, no transition, no background).
 `cursor: pointer`. Tab widths for a 7-tab group: 98 / 109 / 96 / 100 / 64 / 131 / 75.
 
-**Member / non-member About card** — 770 wide, `padding: 24px 32px 20px`, radius 10, white,
-**0.8px `#e4e4e4` border** → 704 content. Title `23px/700`, line-height 34.5 (35 tall). The meta row is
-**40px** below the title (or below the cover block) — never 23.
-- No cover, no landing video, no gallery media → **no media block at all** (Skool renders nothing; an
-  empty group's card is just title + meta, 770×168). Never a gradient placeholder.
-- No description → **nothing**. Skool has no "hasn't added a description yet" copy.
-- Reviews block only when the group has reviews: 22px star + `"4.9 · 138 reviews"` at `23px/700` with a
-  40×40 sort button (Top / Recent); each review = 40px avatar + `#222` card (radius 15, padding 12/13);
+**Member / non-member About card** â€” 770 wide, `padding: 24px 32px 20px`, radius 10, white,
+**0.8px `#e4e4e4` border** â†’ 704 content. Title `23px/700`, line-height 34.5 (35 tall). The meta row is
+**40px** below the title (or below the cover block) â€” never 23.
+- No cover, no landing video, no gallery media â†’ **no media block at all** (Skool renders nothing; an
+  empty group's card is just title + meta, 770Ã—168). Never a gradient placeholder.
+- No description â†’ **nothing**. Skool has no "hasn't added a description yet" copy.
+- Reviews block only when the group has reviews: 22px star + `"4.9 Â· 138 reviews"` at `23px/700` with a
+  40Ã—40 sort button (Top / Recent); each review = 40px avatar + `#222` card (radius 15, padding 12/13);
   five shown, then `16px/700` `#909090` **See more**. With zero reviews there is no "No reviews yet"
-  header — a member just gets a `16px/700` `#909090` **Write a review** control that opens the form.
+  header â€” a member just gets a `16px/700` `#909090` **Write a review** control that opens the form.
 - `View as member` / `View as owner` is `16px/700` `#909090`, `cursor: pointer`, and hovers to `#202124`
   (no underline).
 
-**Preview bar (creator checking the member view)** — when the owner opens `?view=member` the card link is
+**Preview bar (creator checking the member view)** â€” when the owner opens `?view=member` the card link is
 replaced by Skool's floating pill, fixed **16px above the bottom edge, centred**: 64 tall, radius 333,
-background `#202124`, padding `16px 29px`, 24px gaps, white `16px/500` copy — a 20px **eye**, the current
+background `#202124`, padding `16px 29px`, 24px gaps, white `16px/500` copy â€” a 20px **eye**, the current
 page name as a button with a small chevron, the label `as member`, and a 14px **X** that closes the view
 (back to the owner About). The page button opens a panel **upward**: 186 wide, radius 10, `padding: 16px 0`,
 Material shadow (`0 1px 2px rgba(60,64,67,.32), 0 2px 6px rgba(60,64,67,.15), 0 1px 8px rgba(0,0,0,.1)`);
 rows are 52 tall with `14px 15px` padding at `16px/700`, and the current page is tinted `#fae3ac`.
-The list is Community · Classroom · Calendar · Members · About (Skool also lists **Plans**, which we omit
+The list is Community Â· Classroom Â· Calendar Â· Members Â· About (Skool also lists **Plans**, which we omit
 because payments are not supported). Nothing in the bar changes on hover except the cursor.
 The bar is rendered **once from `app/[slug]/layout.tsx`** (`PreviewBar` reads `?view=member` itself), so it
 stays on every group page like Skool's; the page name comes from the pathname and the X returns to the
@@ -175,8 +175,8 @@ migration `31_block_creator_review.sql` enforces it in the database with a `befo
 trigger on `community_reviews` (`ERROR 42501: A community creator cannot review their own community`)
 plus a cleanup delete of any historical self-review.
 
-**Media viewer** — Skool plays gallery media in a full-screen overlay, so the member About cover and every
-90×90 strip tile are buttons that open one: backdrop `rgba(0,0,0,.9)` at `z-[120]`, 40px round close X
+**Media viewer** â€” Skool plays gallery media in a full-screen overlay, so the member About cover and every
+90Ã—90 strip tile are buttons that open one: backdrop `rgba(0,0,0,.9)` at `z-[120]`, 40px round close X
 top-right, images `object-contain` capped at `85vh`, uploaded videos with real controls, linked videos as
 their embed; Esc, the backdrop and the X close it and body scroll is locked while open.
 
@@ -185,58 +185,246 @@ their embed; Esc, the backdrop and the X close it and body scroll is locked whil
 - `npm run dev:fresh` deletes `.next` before starting. Use it after heavy edits / a `next build` ran
   against a live dev server, otherwise the dev server can serve stale modules.
 - **Chromium skips layout in a hidden tab**: `document.visibilityState === "hidden"` makes
-  `getBoundingClientRect()` return `0×0` for every element, `document.body.innerText` return `""`, and
-  Playwright clicks fail with "element is not visible". It is *not* a broken page — force a layout pass
+  `getBoundingClientRect()` return `0Ã—0` for every element, `document.body.innerText` return `""`, and
+  Playwright clicks fail with "element is not visible". It is *not* a broken page â€” force a layout pass
   first (take a screenshot or `void document.body.offsetHeight` in `page.evaluate`) and read
   `textContent` instead of `innerText`.
 
+## Measured: the page frame every group tab shares (skool.com, 1280 viewport)
+
+Everything lives in **one 1085-wide column**: `/first-try-5070/about` has the group link at `x 98`,
+the search field at `x 323`, the first tab at `x 98`, the tab box `98..1183` (`width 1085`) and the About
+card at `x 98 / 770`. So `(1280 - 1085) / 2 = 97.5` — the header row, the tab bar and the page body all
+start on the same left edge; nothing is inset.
+- Group header row: `h 64` (group link 48 tall at `y 8`), the header block carries `padding-top: 8px`.
+- Tabs: `y 71`, height **40** → the tab bar (7px gap under the 64 row) ends at **111**, plus the 1px
+  border = **112 chrome**.
+- Page body: **y 144** on every tab (About card, calendar, leaderboards …) → **32px** under the chrome.
+- The fixed rail sits at `y 145`, i.e. flush with the first line of content.
+
+Ours must therefore be, on every tab: `header > div` and the tab row both `max-w-[1109px] px-3`
+(= 1085 content), the tab wrapper `pt-[7px]` with `h-10` tabs, and the page `<main>` at
+`max-w-[1109px] px-3 pb-24 pt-8` (= 32px). Verified on /gonat, /gonat/classroom, /gonat/calendar,
+/gonat/-/members, /gonat/-/leaderboards and /gonat/about: `main` top **112** and the first content
+child at **y 144** on all six. The map is the one full-bleed tab (`h-[calc(100vh-112px)]`).
+
 ## Measured: group rail (left column on every group page)
 
-Fixed 56-wide column hugging the left edge, starting **40px below the header** (top 145 on our 105px
-header) and hidden below `xl` so it never collides with the centred content:
-- **Discovery** tile 40×40, radius **8**, background `#e4e4e4` (light) with a 20px compass in `#909090`.
-- **Group marks** 40×40, radius **10**, `0.8px #e4e4e4` border, 18px/500 white lettering (or the group
+Fixed 56-wide column hugging the left edge (`position: fixed; left: 0; z-index: 1000`), starting at
+**top 145** — 1px under the 144 content line — and it must stay on **every** tab (Community, Classroom,
+Calendar, Members, Map, Leaderboards, About). Ours only shows from `min-[1230px]` so the 56px rail never
+collides with the centred 1085 column:
+- **Discovery** tile 40Ã—40, radius **8**, background `#e4e4e4` (light) with a 20px compass in `#909090`.
+- **Group marks** 40Ã—40, radius **10**, `0.8px #e4e4e4` border, 18px/500 white lettering (or the group
   image) on the group colour; 16px gap between marks, 16px from the left edge.
-- Order: **creation order, oldest first** — it never re-orders when you switch groups (a newly created
+- Order: **creation order, oldest first** â€” it never re-orders when you switch groups (a newly created
   community lands under the older ones). Skool keeps the list in its own draggable order and only moves
   the marker.
-- **Active marker**: a `6px × 40px` (full tile height) bar of the ink colour (`#202124` light / `#e4e4e4`
-  dark) flush with the rail's left edge, square corners — Skool draws it as the item wrapper's `::after`.
-  The tile keeps the same hairline as the others; only the bar (and `aria-current="page"`) says which one
-  is open.
+- **Active marker**: a `6px Ã— 40px` bar of the ink colour (`#202124` light / `#e4e4e4` dark) flush with the
+  rail's left edge, **square on the left and `10px` rounded on the right** (Skool draws it as the item
+  wrapper's `::after` with `border-radius: 0 10px 10px 0`). The tile keeps the same hairline as the others;
+  only the bar (and `aria-current="page"`) says which one is open.
+- Each tile wrapper must be the full **56px** wide (`w-14`) with the 40px mark at `margin-left: 16px` â€”
+  a 40px wrapper squeezes the mark, because the 16px margin eats into the flex line.
 
-## Measured: sidebar join CTA (241×48, radius 4, `16px/700`, ink on `#f5d97b`)
-The label always carries the real terms — never a generic word:
-- free group → `JOIN GROUP` on Skool's own free "Skoolers" community (we render `JOIN FOR FREE`
+## Measured: Classroom (skool.com/<group>/classroom, light)
+
+Empty state and grid start at the same place: `margin-top` puts the first tile **144px** from the top of
+the group page (our `pt-[39px]` under the 105px header lands the same). No page heading â€” the tab bar is
+the only title.
+- **Courses grid**: `flex` wrap of **350-wide** cards with `32px` row / `16px` column gaps, so **exactly 3 per
+  row** â€” the grid content is **1082** wide (350Ã—3 + 16Ã—2) inside Skool's 1085 wrapper. Ours must therefore
+  use `max-w-[1106px] px-3` (1082 content); at 1085 the 24px of padding squeezed it to 2 per row.
+- **Course card** 350Ã—355, `#ffffff`, radius 10, `0.8px #e4e4e4`, overflow hidden, `cursor:pointer`,
+  `transition:all`; **hover adds Material elevation** and nothing else (no scale, no border change):
+  `0 1px 2px rgba(60,64,67,.32), 0 2px 6px rgba(60,64,67,.15), 0 1px 8px rgba(0,0,0,.1)`.
+  Cover `348Ã—187` (fills the card width, `object-fit:cover`). Body `padding 16px 13px 24px`:
+  title `20px/700` lh 30 (single line, truncated), **8px** gap, description `16px/24` **ink `#202124`**
+  (not grey), 2 lines. Progress pill `322Ã—24`, radius **33**, track `#e4e4e4`, label `13px/700` at
+  **16px** from the left edge.
+- **New course tile** (owner only): Skool makes it a full grid cell **350Ã—355**, radius 10, **`2px dashed
+  #e4e4e4`**, a centred **row** = 14-wide Ã— 40-tall box holding a **14px plus** (Skool's filled plus SVG; not a
+  chevron) then `New course` `16px/500` `#909090` â€” no gap between them; **hover fills `#e4e4e4` and the text
+  goes ink `#202124`** (border unchanged). **Product owner wants it smaller and YouTube-thumbnail shaped, so
+  ours is 350Ã—197 (16:9)** with the same dashed border, plus and hover; it stays top-aligned with the cards
+  (`items-start`), so it never stretches a row.
+- **Owner card menu** (the `â€¦` on a course card): trigger **40Ã—40 white circle** (`border-radius:50%`, icon
+  `#909090`) inset **8px** from the card's top-right corner. Dropdown **186 wide**, radius 10, white, Material
+  shadow (same elevation as the card hover), **`padding 16px 0`**, rows **52** tall `padding 14px 15px`
+  `16px/700` ink, **hover `#e4e4e4`**; `Delete course` is `#e74c3c`. Items: `Edit course`, `Move â†`,
+  `Move â†’`, `Duplicate course`, `View as member`, `Share course key`, `Delete course` (6 rows = 344 tall).
+  We **omit `Share course key`** â€” no course-key or import flow exists (the panel already omits
+  `Import with key`), so it would be dead UI. `Move` swaps `courses.sort_index`
+  (`supabase/migrations/20261112_33_course_sort.sql`), first/last disable the unusable direction;
+  `Duplicate course` copies the course plus its modules and lessons as `<title> copy` at the end of the
+  order; `View as member` opens the player with `?view=member`; `Delete course` confirms then soft-deletes
+  (`is_deleted = true`). New courses append (`max(sort_index) + 1`), so the grid reads
+  `sort_index nulls last, created_at`.
+- **Pagination bar** under the grid (only when the group has courses): block **1082 wide, `padding 32px 0`**
+  (112 tall), row **48** tall flex `space-between`. Left group is a `flex` with a **4px** gap:
+  `Previous` (99.3Ã—48, radius 33, `padding 0 14px`, gap 8 between a **12Ã—12 chevron and the label**,
+  `13px/700`, idle `#909090` / enabled ink), then one **48Ã—48 circle per page** (`border-radius:50%`,
+  `13px/700`; current page `#fae3ac` with **ink `#202124`** â€” not the page background token, which is
+  near-white in the light theme), then `Next` (75.2Ã—48, same style). The arrows are a **tall narrow chevron
+  in a `0 0 25 40` viewBox rendered at 12Ã—12** (lucide's 12px chevron is visibly thinner/squatter).
+  Right side: `1-1 of 1` at `13px/400 #909090`. The page number is **always shown**, even for a single page.
+- **Add course panel** (opens on the tile): full-viewport fixed scroll layer, white card **800 wide**,
+  radius 10, `0.8px #e4e4e4`, `padding 32` â†’ 734 content, top 12.
+  Header `Add course` `23px/700` lh 34.5 (the right-hand `Import with key` link is omitted â€” no import).
+  Fields are MUI outlined inputs: box **734Ã—52** (textarea **734Ã—104**), `0.8px #e4e4e4` border, radius 4,
+  padding `0 14px`, `16px/400`; the floating label drops into the border notch at `13px`. Counter row under
+  each field: `pt 8`, `13px/400 #909090`, right-aligned (`0 / 50`, `0 / 500`).
+  Cover row 734Ã—188: preview **365Ã—188** radius 10 fill `#e4e4e4` with `Upload` in `16px/400 #2e6ef5`;
+  the info column is **129.5 wide and sits 16px right of the preview** (a plain `gap`, not space-between),
+  top-aligned: `Cover` `16px/700`, `1460 x 752 px` `13px/400 #909090`, then a `Change`
+  button **129.5Ã—48** white, `0.8px #e4e4e4`, radius 4, `16px/700 #909090`.
+  Picking a picture never uploads it raw â€” Skool opens **`Crop new cover photo`** (it is `react-easy-crop`,
+  same library here): backdrop `rgba(0,0,0,.65)`, card **454** wide, radius 10, `0.8px`, `padding 32`;
+  title `23px/700` centred; viewport **388.4Ã—220** black radius 10 holding the crop window as the **largest
+  1460:752 rectangle â€” 388.4Ã—200, filling the viewport width** (Skool's own box is a smaller 200Ã—103; the
+  product owner wants the real size, so we don't copy that), the picture is `objectFit="cover"` so a square,
+  wide or tall upload always fills the window and can be dragged/zoomed; `SAVE` **388.4Ã—48**, radius 4, gold
+  `#f8d481` (hover `#f1d07c`), `16px/700` uppercase ink; then `Or,` in ink followed by
+  **`upload a different photo` in blue `#2e6ef5`** (16px/400, no underline) 16px below, which reopens the picker.
+  Saving rasterises the crop to **1460Ã—752** JPEG before upload (whatever the source size, the stored cover is
+  always the recommended size). The dialog closes on the **Ã— in its top-right corner** (36Ã—36, 12px inset),
+  on `Esc`, or on a backdrop click â€” the Add-course panel stays open behind it. Once a cover exists, hovering
+  it reveals an
+  **Ã— in the top-right corner** that removes it (same hover-Ã— on the About description's image/video tiles).
+  Footer 734Ã—48, 32 above the card edge: `Published` toggle left (`16px/700`, green **`#009e5d`**, 26-tall
+  switch = 44Ã—20 pill + 26px knob), `Cancel` (`124Ã—48`, transparent, `16px/700 #909090`) + `Add`
+  (`96Ã—48`, radius 4, disabled `bg #e4e4e4` / `#909090`) right.
+  **Access row** (109.6 tall, `0.8px #e4e4e4`, radius 4): five `146.7Ã—108` cells, `padding 16px 10px`;
+  the picked cell is `#ffffff` radius 4, the rest `#f8f7f5` radius 0. Radio `24Ã—24` with a `2px` ring
+  (`#2e6ef5` picked / `#909090` idle) + a `12Ã—12` dot, label `16px/400` **ink**, description `13px/400`
+  ink 13px below the title. Titles/descriptions are Skool's exact strings.
+  **Hover an idle cell and the ring + dot turn grey `#c6c6c6`** (Skool's rule is
+  `:hover .radio { border-color: #c6c6c6 } :hover .radio > div { background: #c6c6c6 }`); a picked cell
+  stays blue on hover.
+  Choosing a mode reveals one outlined field (`734Ã—52`, 24px below the row): `Level unlock` â†’
+  `Access starts at level`, `Buy now` â†’ `One-time purchase price`, `Time unlock` â†’ `Access starts at day`.
+  The level picker is **Skool's custom listbox**, never a native `<select>`: the field's value is the bare
+  number + a 12px chevron, and the panel is **367Ã—234**, radius 10, Material shadow, `padding 16px 0`,
+  scrollable, rows **26** tall `16px/700` with `padding 0 15px`, the picked row tinted `#fae3ac`; the
+  options are `1â€¦9` (numbers, not "Level n").
+  The buy/time fields are Skool's **number inputs** (`type="number"`, `inputmode` spinbutton, `padding 0 14px`,
+  `16px/400`), **empty by default** (never pre-filled), auto-focused the moment the mode is picked, and the
+  focused box switches from `0.8px #e4e4e4` to **`2px` ink**. The price shows an `EGP` prefix; `Add` stays
+  disabled until the number is filled in.
+  `Private` is **disabled** (greyed, `cursor-not-allowed`) with the copy `Allow only members with tiers to
+  access.` and a store-style **`COMING SOON` badge** (87Ã—16, radius 4, gold `#f8d481` + ink text, `10px/700`
+  uppercase) pinned **inside the cell's 16px top padding** (`top 0, right 6`) so it sits above the content and
+  never shifts the radio/title â€” all five cells stay **108** tall with the dot at `16,10` and the title at `16,42`. `Buy now`'s description reads `Members pay a one time price to unlock.`
+  (product-owner wording; Skool writes "1-time").
+  `Free trial members: Can access` and `Or members on/above <tier>` are Skool's tier/trial lines and
+  are **not rendered yet**: no trial state exists in `memberships` and no tiers are configured, so they
+  would be dead controls (RULE 2). `required_tier_id` is already honoured by the gate below, so the
+  tier line drops in with the Plans work.
+- **Access is enforced**, not decorative: `course_access_state(course_id, member_id)` in
+  `supabase/migrations/20261112_32_course_access.sql` returns `granted | level | buy | time | private`
+  and the panel, the grid and the course page all read that one answer (`lib/courses.ts`).
+  `courses.access_mode` + `unlock_level` (level 1-9 XP thresholds), `unlock_days` (days since
+  `memberships.joined_at`), `price_egp`, and per-member grants in `course_access`; purchases land in
+  `course_purchases` (`status = 'success'` unlocks). The community creator is always `granted`.
+  A locked course still lists in the grid but its page shows the title + why it is locked
+  (`courseLockMessage`), never the lessons. Private courses are granted from the course page
+  ("Members with access"); Skool does it from Members â†’ Membership â†’ Courses, which we add with that tab.
+  **Buy now stores the price and gates the course; the Paymob checkout is the one missing link** â€” wire
+  it when payments go live.
+- **Course player** (`/classroom/<id>?md=<lesson>`) â€” measured on skool.com/first-try-5070/classroom/0c4f4c7e:
+  the page is a **flex row of exactly 1085** (sidebar 360 + panel 725), starting at the same 144px the
+  classroom grid uses. Our content box is `max-w-[1109px] px-3` because the 24px of padding has to sit
+  outside the 1085 â€” with `1085`/`px-3` the panel came out 701 instead of 725.
+  - **Sidebar** `360` wide with `padding 0 32px 0 0` â†’ **328** content, no border/background, and a
+    **`margin-top: -6px`** pull-up (Skool's `.sidebar{margin-top:-6px; max-width:360px; min-width:274px}`,
+    so the sidebar starts at 138 while the panel starts at 144 â€” without it the course title sits 6px low).
+    Header block **64** tall: a **40**-tall title row (`padding-left 10`) holding the course title
+    `18px/500` lh 27 truncated, and the `â€¦` trigger **40Ã—40 radius 50%** at the row's right edge â€” Skool
+    only shows it on hover of the title row (`.titleRow:hover .menu{display:flex}`), so ours is
+    `hidden group-hover:flex`. Under it, wrapped in `padding 0 10px`, the progress pill **308Ã—24**,
+    radius **33**, track `#e4e4e4`, label `13px/700` lh 19.5 ink with `padding-left 16` â€” the pill sits
+    directly against the title row (no margin) and the **first row starts 24px** under the block.
+    Rows: **328Ã—48**, radius 10, `padding 12px 0 12px 10px`, title `16px/400` lh 24 truncated with
+    `padding-right 8`; **active row `#fae3ac` + ink**; hovering a row swaps its trailing indicator for a
+    `â€¦` button (that page menu is the next step).
+  - **Right panel** `725` wide: a card `bg #fff`, radius 10, `0.8px #e4e4e4`, `padding 32` â†’ 659.4 of
+    content. First line is a **40**-tall row, `space-between` + `align-items:center`: the page title
+    `23px/700` lh 34.5 (truncated, flex 1) and an **80Ã—40** button group (gap 8) â€” `Mark as done` as a
+    **40Ã—40 circle** (`border-radius:50%`, `16px/700`, `#909090`) with a **24px circle-check** icon, plus a
+    pencil **40Ã—40** with a **20px** icon (page editing = next step). The content area follows the row
+    immediately: 16:9 video (radius 10) then body `16px/24` ink.
+  - The `â€¦` menu is Skool's standard dropdown (**186 wide**, `padding 16px 0`, rows **52**, 16px/700,
+    hover `#e4e4e4`) opened **4px under the trigger**, right-aligned to the sidebar. Skool lists
+    `Add page`, `Add folder`, `View as member`; only `View as member` is live until the page editor lands.
+- A course with **no pages** must still render (Skool opens the freshly created course); only a missing
+  course 404s. **Do not invent a "Manage course" panel** â€” that was ours, not Skool's: adding pages happens
+  through the sidebar `â€¦` menu, which is the next step.
+
+## Measured: course page editor (the pencil inside a course)
+Skool opens a Tiptap editor in the right column (`skool-editor2`), measured on the same course page:
+- Card **725** wide, white, radius 10, `0.8px #e4e4e4`.
+- **Toolbar** 723.4 wide, `padding 8`, bg **`#f8f7f5`**, radius `10px 10px 0 0`, **`position: sticky`, `top: 64px`, `z-index: 2`**, `1px` top border
+  â†’ 56.8 tall, holding a **40**-tall row of **40Ã—40 radius-50% buttons** (`#909090`, hover ink) with
+  **20px** glyphs for H1-H4/Image/Link/Add video and **24px** for Bold/Italic/Strikethrough/Inline code/
+  Bullet/Numbered/Blockquote/Code block/Horizontal rule. **1Ã—40 `#e4e4e4` dividers with `margin 0 7px`**
+  sit after H4, after inline code and after code block.
+- **Body** `padding 24` â†’ 675.4: title `23px/700` lh 34.5 (placeholder `Title`), then the Tiptap surface at
+  `16px/1.5` with `padding 16px 0 32px` (72 tall when empty). Media is centred: images `max-width:100%`/`max-height:480px` `margin:16px auto`, video `max-width:640px` (`16:9`) centred, `pre` `margin:16px auto`, `hr` centred.
+- **Footer** 48 tall, `space-between`: `ADD` **101.2Ã—48**, radius 4, white, `0.8px #e4e4e4`, `16px/700 #909090`,
+  `0 14px`, 12px chevron; then `Published` (`16px/700 #009e5d`, gap 16, 52Ã—26 box = 44Ã—20 track + 26 knob),
+  `CANCEL` (`0 32px`, `16px/700 #909090`) and `SAVE` (radius 4, `#e4e4e4` until dirty, then gold ink).
+- **Content typography** is Skool's `.skool-editor2` sheet, mirrored as `.sk-page-content` in `globals.css`:
+  p `16/1.5` `margin-block 1em`, h1 `23/700`, h2 `20/700`, h3 `20/500`, h4 `18/500`, links `#2e6ef5`,
+  img `max-width:100%` radius 4, blockquote `#f8f7f5` with a 3px left rule, `pre` `#f8f7f5` padding 16
+  radius 5, inline `code` `85%`, lists `padding-inline-start 2em`, `hr` margin 8.
+- **Data**: `lessons.content` (HTML) + `lessons.status` (`published|draft`,
+  `supabase/migrations/20261112_34_lesson_content.sql`). A `draft` page is hidden from members.
+- The glyphs are Skool's **filled** icons (20px for H1-H4/Image/Link/Add video, 24px for the text tools) in `components/skool/EditorIcon.tsx` — lucide's stroked icons look wrong next to them.
+- **No `window.prompt`/`confirm`**: the integrated browser blocks `prompt()` ("prompt() is not supported"), so Link and Add video open an inline URL row under the toolbar instead.
+- Ours: the pencil and the row menu's `Edit page` open `?md=<page>&edit=<page>`; `Add page` in the sidebar
+  `â€¦` creates the page and drops straight into the editor; **Save** writes title + HTML + status and returns
+  to the read view, which renders the HTML through `.sk-page-content`. Video is inserted as a 16:9
+  `div[data-video]` iframe node (YouTube/Vimeo/Loom), images upload to the `post-images` bucket.
+
+## Measured: course panel `Published` toggle (Add/Edit course footer)
+`Published` `16px/700` in green **`#009e5d`** when on, grey `#909090` when off; the switch is a 44Ã—20 pill
+plus a 26px knob in a 52Ã—26 box, and the **state really writes `courses.status`** (`published` / `draft`).
+Knob travel 26px with `transition-[left,background-color] 200ms ease-out`, track `background-color` 200ms,
+label colour 200ms â€” no jump. `draft` courses stay visible to the owner in the grid (`includeDrafts`) and
+404 for members.
+
+## Measured: sidebar join CTA (241Ã—48, radius 4, `16px/700`, ink on `#f5d97b`)
+The label always carries the real terms â€” never a generic word:
+- free group â†’ `JOIN GROUP` on Skool's own free "Skoolers" community (we render `JOIN FOR FREE`
   per product-owner instruction).
-- monthly → `JOIN $9/month`; one-time → `JOIN $97`. The `/month` suffix stays lowercase, so the
+- monthly â†’ `JOIN $9/month`; one-time â†’ `JOIN $97`. The `/month` suffix stays lowercase, so the
   button must not use a CSS `uppercase` transform.
 
 ## Measured: what a non-member may see (Skool, verified)
-As a guest / non-member the group shows **no tab bar** — only the group name and the join CTA.
+As a guest / non-member the group shows **no tab bar** â€” only the group name and the join CTA.
 `/classroom`, `/calendar` and `/-/members` all bounce back to the About page. Ours does the same:
 `getJoinedCommunity(slug)` in `lib/communities.ts` redirects to `/{slug}` unless the viewer has an
 **active** membership, and it guards classroom (incl. the course player), calendar, members, map,
 leaderboards, search and post pages. Never read member-only data before that check.
 
 ## Two join modes (creator's choice, `communities.join_mode`)
-- `auto` (default) → `join_community()` inserts an `active` membership immediately.
-- `approval` → the row is inserted as `pending`; the creator approves or declines it with
+- `auto` (default) â†’ `join_community()` inserts an `active` membership immediately.
+- `approval` â†’ the row is inserted as `pending`; the creator approves or declines it with
   `respond_join_request(membership_id, approve)`. Declining deletes the row so they can ask again.
 `member_count` counts **active rows only**, so a pending request is not a member. While pending the
 CTA reads `REQUEST PENDING` and the person still only sees the About page. Pending requests show up
 as a queue on `/-/members` for the owner (notification links to `/-/members?tab=requests`).
 
 ## Display names
-`displayName(profile, fallback = "Member")` — the neutral fallback is `Member`. Pass
+`displayName(profile, fallback = "Member")` â€” the neutral fallback is `Member`. Pass
 `"Community admin"` only where the creator is being introduced (About page, sidebar card).
 `handle_new_user()` copies the `full_name` the person typed at signup into `profiles.full_name`;
 without that every account was nameless and showed up as "Community admin".
 
 ## Chat permissions
-- `profiles.allow_dms` (default on) — a member can switch off "Members can message me" in
-  Settings → Chat.
-- `communities.allow_member_chat` (default on) — the creator's switch in Settings → Membership.
+- `profiles.allow_dms` (default on) â€” a member can switch off "Members can message me" in
+  Settings â†’ Chat.
+- `communities.allow_member_chat` (default on) â€” the creator's switch in Settings â†’ Membership.
 - The community creator and admins are **never blocked**; they can always message a member.
 - Enforced by `can_send_in_conversation(conversation_id)` in the `messages` INSERT policy, so it
   holds even if the UI is bypassed. The members list greys the Chat button with the reason, and
@@ -244,24 +432,61 @@ without that every account was nameless and showed up as "Community admin".
 
 ## Browser tabs (hard rule)
 Never open a second tab for a site that is already open (Supabase dashboard, the local app,
-Vercel, Skool, GIPHY…). Check the already-shared pages first and reuse them; only open a new
+Vercel, Skool, GIPHYâ€¦). Check the already-shared pages first and reuse them; only open a new
 page when nothing for that site exists. Duplicates fragment the session and the user has to
-close them. Never sign in/out or touch auth cookies in the user's tabs — test auth-dependent
+close them. Never sign in/out or touch auth cookies in the user's tabs â€” test auth-dependent
 flows in an isolated browser context instead.
 
 ## Themes
 Dark is the default. Light is toggled from the user menu (stored as `noorspace.theme` in
 localStorage and applied as `data-theme="light"` before paint by `app/layout.tsx`).
-New UI must use the palette tokens (`bg-surface`, `text-fg`, `border-line`, …). The light theme
+New UI must use the palette tokens (`bg-surface`, `text-fg`, `border-line`, â€¦). The light theme
 re-maps the hard-coded dark colours older components use (`bg-[#333]`, `text-[#909090]`,
-`border-white/[0.07]`, …) in `app/theme-light.css` — add a mapping there when introducing a new
+`border-white/[0.07]`, â€¦) in `app/theme-light.css` â€” add a mapping there when introducing a new
 hard-coded colour, or better, switch it to a token.
 
 ## i18n
 - Dictionaries and `dirFor()` live in `lib/i18n.ts`; the locale is the `noorspace.locale` cookie.
 - Server components read it with `getLocale()` (`lib/locale-server.ts`); client components use
-  `useLocale()` from `LocaleProvider` → `{ locale, setLocale, t }`.
+  `useLocale()` from `LocaleProvider` â†’ `{ locale, setLocale, t }`.
 - Translated today: app chrome (header, nav tabs, user menu, auth buttons). Page bodies are still
-  English — add keys to both dictionaries as each page gets translated.
+  English â€” add keys to both dictionaries as each page gets translated.
 
 <!-- END:noor-space-rules -->
+
+
+## Measured: editor "Add a video" modal (the toolbar video icon)
+Skool opens a modal instead of inserting on click: card **454** wide, `padding 32`, radius 10, `0.8px #e4e4e4`,
+white, Material shadow; title `Add a video` at **23/700** lh 34.5; a **388×52** outlined field (radius 4,
+`0.8px`) with a 17px link glyph and `padding 0 14 0 8` for the input
+(`YouTube, Loom, Vimeo, or Wistia link`); **32px** under it a **388×163** drop zone — `2px dashed #909090`,
+radius 10, a 40×27 upload glyph, `Drag and drop video here` then `or select file`; **32px** under that the
+footer: `Cancel` **125×48** (`0 32px`, `16px/700 #909090`) and `Add` **96×48** (radius 4, `#e4e4e4` until
+the field has a URL, then gold ink). Ours uploads a selected file to storage and inserts a `<video>` node;
+a pasted link becomes the 16:9 iframe node.
+
+## Code block = VS Code Dark+
+Skool paints code blocks `#f8f7f5`; the product owner wants them to read like VS Code, so ours are
+`#1e1e1e` with `#d4d4d4` text, 13.5px monospace, radius 8, `margin 16px auto`, highlighted with
+`@tiptap/extension-code-block-lowlight` (+`lowlight`, `defaultLanguage: javascript`) and the token palette
+`#569cd6` keyword · `#ce9178` string · `#dcdcaa` function · `#4ec9b0` type · `#9cdcfe` variable/attr ·
+`#6a9955` comment. Tiptap keeps highlighting as a decoration, so **the page is re-highlighted in `save()`**
+(`withHighlightedCode`) before the HTML is stored, otherwise the read view loses every colour.
+
+## Editor footer `ADD` menu (measured)
+186 wide, `padding 16px 0`, radius 10, rows **52** at `14px 15px` `16px/700`, 240 tall for four items,
+Material shadow, and it opens **4px below the button, left-flush** — not above it. Skool places it with
+Popper (`bottom`, flip on no room): on a 637 viewport the button's bottom was 420 with 217px left, so the
+panel stayed at y 424 and was **clamped to 205 and scrolled** rather than flipping. The panel is 201 wide
+there only because the visible scrollbar eats 15px; the items stay 186.
+Ours does the same: the course page now keeps **192px** under the card (Skool measured 192 below its card),
+so the footer has room below and the menu opens downward, clamped to the room it has (verified 205 tall,
+4px gap, 186-wide rows at a 900 viewport) and flipping above only when a side is tight.
+Skool's items and what ours does: `Add resource link` (URL row →
+appends a link line), `Add resource file` (upload → link line with the file name), `Add transcript`
+(`.vtt/.srt/.txt` upload → link line `Transcript — name`), `Pin community post` (post link → `Pinned post — url`).
+
+## Header tab marker
+Skool underlines the **label**, not the tab: the 4px bar spans the text only. Ours puts a 3px `bg-accent`
+(the same token the buttons use) under the label inside the 40-tall tab, so the bar is as wide as the text
+and takes the button gold in both themes.

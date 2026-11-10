@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+﻿import { notFound } from "next/navigation";
 import GroupSidebar from "@/components/skool/GroupSidebar";
 import PostCard from "@/components/skool/PostCard";
 import CommentSection, { type CommentItem } from "@/components/skool/CommentSection";
@@ -78,7 +78,7 @@ export default async function PostPage({
   const viewerProfile = user ? await getPublicProfile(user.id) : null;
 
   return (
-    <main className="mx-auto w-full max-w-[1085px] px-3 pb-24 pt-[39px]">
+    <main className="mx-auto w-full max-w-[1109px] px-3 pb-24 pt-8">
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[770px_273px] lg:gap-[42px]">
         <div className="min-w-0">
           <article className="overflow-hidden rounded-[10px] border border-[#444] bg-[#333]">
@@ -104,3 +104,4 @@ export default async function PostPage({
     </main>
   );
 }
+

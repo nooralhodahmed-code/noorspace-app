@@ -1,4 +1,4 @@
-@import "tailwindcss";
+﻿@import "tailwindcss";
 
 @theme {
   /* Skool palette */
@@ -6,9 +6,12 @@
   --color-ink-2: #262626;
   --color-surface: #2b2b2b;
   --color-surface-2: #2b2b2b;
+  --color-toolbar: #2b2b2b;
   --color-surface-3: #333333;
   --color-line: #3a3a3a;
   --color-fg: #e4e4e4;
+  /* hover / placeholder fill Skool paints #e4e4e4 in light mode */
+  --color-raise: #3a3a3a;
   --rail-tile: #3a3a3a;
   --color-mut: #a0a0a0;
   --color-dim: #8b8b8b;
@@ -228,3 +231,216 @@ select {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+
+/* Skool's page editor / page body typography (skool.com `.skool-editor2`), mirrored for both themes. */
+.sk-page-content {
+  font-size: 16px;
+  line-height: 1.5;
+  color: inherit;
+  overflow: hidden;
+  overflow-wrap: break-word;
+}
+.sk-page-content:focus {
+  outline: none;
+}
+.sk-page-content p {
+  font-size: 16px;
+  line-height: 1.5;
+  margin-block: 1em;
+}
+.sk-page-content h1,
+.sk-page-content h2,
+.sk-page-content h3,
+.sk-page-content h4 {
+  line-height: 1.5;
+  margin-block: 0.67em;
+}
+.sk-page-content h1 { font-size: 23px; font-weight: 700; }
+.sk-page-content h2 { font-size: 20px; font-weight: 700; }
+.sk-page-content h3 { font-size: 20px; font-weight: 500; }
+.sk-page-content h4 { font-size: 18px; font-weight: 500; }
+.sk-page-content h1:first-child,
+.sk-page-content h2:first-child,
+.sk-page-content h3:first-child,
+.sk-page-content h4:first-child {
+  margin-top: 0;
+}
+.sk-page-content a {
+  color: #2e6ef5;
+  text-decoration: none;
+}
+.sk-page-content a:hover {
+  text-decoration: underline;
+}
+.sk-page-content img {
+  display: block;
+  margin: 16px auto;
+  max-width: 100%;
+  max-height: 480px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 4px;
+}
+.sk-page-content blockquote {
+  background-color: var(--color-surface-2);
+  margin: 16px 8px;
+}
+.sk-page-content blockquote p {
+  border-left: 3px solid currentColor;
+  padding: 0.5em 16px;
+  margin-block: 0;
+}
+.sk-page-content blockquote p:first-child {
+  padding-top: 1em;
+  padding-bottom: 0.5em;
+}
+.sk-page-content blockquote p:last-child {
+  padding-top: 0.5em;
+  padding-bottom: 1em;
+}
+.sk-page-content hr {
+  margin: 16px auto;
+  max-width: 100%;
+  border-top: 1px solid var(--color-line);
+}
+/* Code block reads like VS Code (Dark+) in both themes: dark surface, monospaced, coloured tokens. */
+.sk-page-content pre {
+  background-color: #1e1e1e;
+  color: #d4d4d4;
+  display: block;
+  max-width: 100%;
+  margin: 16px auto;
+  padding: 16px;
+  border-radius: 8px;
+  overflow: auto;
+  white-space: pre-wrap;
+  font-family: SFMono-Regular, Menlo, Consolas, "PT Mono", "Liberation Mono", monospace;
+  font-size: 13.5px;
+  line-height: 1.55;
+  tab-size: 2;
+}
+.sk-page-content pre code {
+  background: none;
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+}
+.sk-page-content .hljs-comment,
+.sk-page-content .hljs-quote { color: #6a9955; font-style: italic; }
+.sk-page-content .hljs-keyword,
+.sk-page-content .hljs-selector-tag,
+.sk-page-content .hljs-literal,
+.sk-page-content .hljs-doctag,
+.sk-page-content .hljs-name { color: #569cd6; }
+.sk-page-content .hljs-string,
+.sk-page-content .hljs-regexp,
+.sk-page-content .hljs-meta .hljs-string { color: #ce9178; }
+.sk-page-content .hljs-number,
+.sk-page-content .hljs-symbol,
+.sk-page-content .hljs-bullet,
+.sk-page-content .hljs-variable,
+.sk-page-content .hljs-template-variable,
+.sk-page-content .hljs-attr,
+.sk-page-content .hljs-attribute { color: #9cdcfe; }
+.sk-page-content .hljs-title,
+.sk-page-content .hljs-title.function_,
+.sk-page-content .hljs-section { color: #dcdcaa; }
+.sk-page-content .hljs-type,
+.sk-page-content .hljs-title.class_,
+.sk-page-content .hljs-built_in { color: #4ec9b0; }
+.sk-page-content .hljs-params { color: #9cdcfe; }
+.sk-page-content .hljs-punctuation,
+.sk-page-content .hljs-operator { color: #d4d4d4; }
+.sk-page-content .hljs-comment,
+.sk-page-content .hljs-meta { color: #6a9955; }
+.sk-page-content .hljs-tag { color: #569cd6; }
+.sk-page-content .hljs-attr { color: #9cdcfe; }
+.sk-page-content .hljs-emphasis { font-style: italic; }
+.sk-page-content .hljs-strong { font-weight: 700; }
+.sk-page-content code {
+  background-color: var(--color-surface-2);
+  border-radius: 3px;
+  padding: 0.2em 0.4em;
+  font-family: SFMono-Regular, Menlo, Consolas, "PT Mono", "Liberation Mono", monospace;
+  font-size: 85%;
+}
+.sk-page-content pre code {
+  background: none;
+  padding: 0;
+  font-size: 85%;
+}
+.sk-page-content ul,
+.sk-page-content ol {
+  padding-inline-start: 2em;
+  margin-block: 1em;
+}
+.sk-page-content ul { list-style: disc; }
+.sk-page-content ol { list-style: decimal; }
+.sk-page-content li p { margin-block: 0; }
+.sk-page-content .sk-video {
+  position: relative;
+  width: 100%;
+  max-width: 640px;
+  margin-inline: auto;
+  aspect-ratio: 16 / 9;
+  margin-block: 16px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #000;
+}
+.sk-page-content .sk-video iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.sk-page-content .is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  color: var(--color-mut);
+  pointer-events: none;
+}
+
+
+.sk-toolbar {
+  background-color: #2b2b2b;
+}
+
+/* Dropdown entrance/exit: Skool's poppers scale from the anchor corner with a short fade. */
+@keyframes sk-menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes sk-menu-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+.sk-menu-in {
+  animation: sk-menu-in 130ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+.sk-menu-out {
+  animation: sk-menu-out 100ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+
+
+
+

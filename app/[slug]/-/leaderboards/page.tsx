@@ -1,4 +1,4 @@
-import { Lock, ThumbsUp } from "lucide-react";
+﻿import { Lock, ThumbsUp } from "lucide-react";
 import { getCommunityLeaderboard, getJoinedCommunity, getPublicProfile } from "@/lib/communities";
 import {
   LEVELS,
@@ -24,7 +24,7 @@ export default async function LeaderboardsPage({ params }: { params: Promise<{ s
   }
 
   return (
-    <main className="mx-auto w-full max-w-[1085px] px-3 pb-24 pt-[39px]">
+    <main className="mx-auto w-full max-w-[1109px] px-3 pb-24 pt-8">
       <div className="rounded-xl border border-white/[0.07] bg-surface-2 p-6 md:p-8">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[300px_1fr]">
           <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
@@ -130,3 +130,4 @@ export default async function LeaderboardsPage({ params }: { params: Promise<{ s
     </main>
   );
 }
+

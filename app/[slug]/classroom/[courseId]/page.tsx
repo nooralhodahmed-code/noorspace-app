@@ -1,9 +1,14 @@
-import { notFound } from "next/navigation";
+﻿import { notFound } from "next/navigation";
 import Link from "next/link";
-import { CheckCircle2, ChevronLeft } from "lucide-react";
+import { Check, Pencil } from "lucide-react";
+import CourseAccessManager from "@/components/skool/CourseAccessManager";
+import CoursePageEditor from "@/components/skool/CoursePageEditor";
+import CourseSidebarMenu from "@/components/skool/CourseSidebarMenu";
+import PageRowMenu from "@/components/skool/PageRowMenu";
 import LessonCompleteButton from "@/components/skool/LessonCompleteButton";
-import CourseManager from "@/components/skool/CourseManager";
-import { getJoinedCommunity } from "@/lib/communities";
+import { getJoinedCommunity, getPublicProfiles } from "@/lib/communities";
+import { courseLockMessage, getCourseAccess } from "@/lib/courses";
+import { displayName } from "@/lib/format";
 
 type Lesson = {
   id: string;
@@ -11,6 +16,8 @@ type Lesson = {
   course_id: string;
   title: string;
   description: string | null;
+  content: string | null;
+  status: string | null;
   video_type: string | null;
   video_url: string | null;
   bunny_video_id: string | null;
@@ -18,8 +25,6 @@ type Lesson = {
   order_index: number | null;
   is_free_preview: boolean;
 };
-
-type Module = { id: string; title: string; order_index: number | null };
 
 function embedUrl(lesson: Lesson) {
   const url = lesson.video_url ?? "";
@@ -48,15 +53,15 @@ export default async function LessonPage({
   searchParams,
 }: {
   params: Promise<{ slug: string; courseId: string }>;
-  searchParams: Promise<{ md?: string }>;
+  searchParams: Promise<{ md?: string; view?: string; edit?: string }>;
 }) {
   const { slug, courseId } = await params;
-  const { md } = await searchParams;
+  const { md, view, edit } = await searchParams;
 
   const { community, supabase, user } = await getJoinedCommunity(slug);
   const { data: course } = await supabase
     .from("courses")
-    .select("id, title, description, community_id")
+    .select("id, title, description, community_id, thumbnail_url, status, access_mode, unlock_level, unlock_days, price_egp")
     .eq("id", courseId)
     .eq("community_id", community.id)
     .eq("is_deleted", false)
@@ -64,148 +69,175 @@ export default async function LessonPage({
 
   if (!course) notFound();
 
-  const [{ data: modules }, { data: lessons }] = await Promise.all([
-    supabase.from("modules").select("id, title, order_index").eq("course_id", courseId).eq("is_deleted", false).order("order_index"),
-    supabase
-      .from("lessons")
-      .select("id, module_id, course_id, title, description, video_type, video_url, bunny_video_id, duration_seconds, order_index, is_free_preview")
-      .eq("course_id", courseId)
-      .eq("is_deleted", false)
-      .order("order_index"),
-  ]);
+  const isOwner = user.id === community.creator_id;
+  const managing = isOwner && view !== "member";
+  if (!managing && (course as { status: string | null }).status !== "published") notFound();
 
-  const moduleList = (modules ?? []) as Module[];
-  const lessonList = (lessons ?? []) as Lesson[];
-  if (lessonList.length === 0) notFound();
+  const access = await getCourseAccess(supabase, courseId, user.id);
 
-  const active = lessonList.find((lesson) => lesson.id === md) ?? lessonList[0];
-
-  let completedIds = new Set<string>();
-  if (user) {
-    const { data: progress } = await supabase
-      .from("lesson_progress")
-      .select("lesson_id, is_completed")
-      .eq("course_id", courseId)
-      .eq("member_id", user.id)
-      .eq("is_completed", true);
-    completedIds = new Set(((progress ?? []) as Array<{ lesson_id: string }>).map((row) => row.lesson_id));
+  if (access !== "granted") {
+    return (
+      <main className="mx-auto w-full max-w-[1109px] px-3 pb-48 pt-8">
+        <h1 className="text-[23px] font-bold leading-[34.5px] text-fg">{course.title}</h1>
+        <p className="mt-2 text-[16px] leading-6 text-fg">{courseLockMessage(access, course)}</p>
+        <Link href={`/${community.slug}/classroom`} className="mt-6 inline-block text-[16px] font-bold text-mut hover:text-fg">
+          Back to classroom
+        </Link>
+      </main>
+    );
   }
 
-  const percent = Math.round((completedIds.size / lessonList.length) * 100);
-  const isComplete = completedIds.has(active.id);
-  const iframe = embedUrl(active);
-  const isFile = /\.(mp4|webm|ogg)(\?|$)/i.test(active.video_url ?? "");
+  const { data: lessons } = await supabase
+    .from("lessons")
+    .select("id, module_id, course_id, title, description, content, status, video_type, video_url, bunny_video_id, duration_seconds, order_index, is_free_preview")
+    .eq("course_id", courseId)
+    .eq("is_deleted", false)
+    .order("order_index");
+
+  const lessonList = (lessons ?? []) as Lesson[];
+
+  const memberOptions: Array<{ id: string; name: string }> = [];
+  const grantedMembers: Array<{ id: string; name: string }> = [];
+  if (managing && (course as { access_mode?: string | null }).access_mode === "private") {
+    const [{ data: memberRows }, { data: grantRows }] = await Promise.all([
+      supabase
+        .from("public_memberships")
+        .select("member_id")
+        .eq("community_id", community.id)
+        .eq("status", "active")
+        .limit(200),
+      supabase.from("course_access").select("member_id").eq("course_id", courseId),
+    ]);
+    const ids = ((memberRows ?? []) as Array<{ member_id: string }>).map((row) => row.member_id);
+    const grantedIds = new Set(((grantRows ?? []) as Array<{ member_id: string }>).map((row) => row.member_id));
+    const profiles = await getPublicProfiles(ids);
+    const byId = new Map(profiles.map((profile) => [profile.id, profile]));
+    for (const id of ids) {
+      const member = { id, name: displayName(byId.get(id) ?? null) };
+      memberOptions.push(member);
+      if (grantedIds.has(id)) grantedMembers.push(member);
+    }
+  }
+
+  const visibleLessons = managing ? lessonList : lessonList.filter((lesson) => (lesson.status ?? "published") !== "draft");
+  const active = visibleLessons.find((lesson) => lesson.id === md) ?? visibleLessons[0] ?? null;
+  const editingLesson = managing && edit ? lessonList.find((lesson) => lesson.id === edit) ?? null : null;
+
+  const completedIds = new Set<string>();
+  const { data: progress } = await supabase
+    .from("lesson_progress")
+    .select("lesson_id")
+    .eq("course_id", courseId)
+    .eq("member_id", user.id)
+    .eq("is_completed", true);
+  for (const row of (progress ?? []) as Array<{ lesson_id: string }>) completedIds.add(row.lesson_id);
+
+  const percent = visibleLessons.length === 0 ? 0 : Math.round((completedIds.size / visibleLessons.length) * 100);
+  const iframe = active ? embedUrl(active) : null;
+  const isFile = active ? /\.(mp4|webm|ogg)(\?|$)/i.test(active.video_url ?? "") : false;
 
   return (
-    <main className="mx-auto w-full max-w-[1400px] px-4 pb-20 pt-4 md:px-6">
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
-        <aside className="rounded-xl border border-white/[0.07] bg-surface-2 p-5">
-          <Link
-            href={`/${community.slug}/classroom`}
-            className="mb-3 inline-flex items-center gap-1 text-[12px] text-dim hover:text-white"
-          >
-            <ChevronLeft size={13} /> Classroom
-          </Link>
-          <h1 className="text-[24px] font-bold leading-tight text-white">{course.title}</h1>
+    <main className="mx-auto w-full max-w-[1109px] px-3 pb-48 pt-8">
+      <div className="flex flex-col gap-8 lg:flex-row lg:gap-0">
+        <aside className="mt-[-6px] w-full shrink-0 lg:w-[360px] lg:pr-8">
+          <div className="group relative flex h-10 items-center justify-between pl-[10px]">
+            <h1 className="truncate text-[18px] font-medium leading-[27px] text-fg">{course.title}</h1>
+            {managing && (
+              <span className="hidden group-hover:flex">
+                <CourseSidebarMenu slug={community.slug} courseId={courseId} />
+              </span>
+            )}
+          </div>
 
-          <div className="mt-3 flex items-center gap-2">
-            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10">
-              <div className="h-full rounded-full bg-ok" style={{ width: `${percent}%` }} />
+          <div className="px-[10px]">
+            <div className="relative h-6 w-[308px] max-w-full overflow-hidden rounded-full bg-line">
+              <div className="absolute inset-y-0 left-0 rounded-full bg-accent" style={{ width: `${percent}%` }} />
+              <span className="relative z-10 block pl-4 text-[13px] font-bold leading-6 text-fg">{percent}%</span>
             </div>
-            <span className="text-[11px] text-dim">{percent}%</span>
           </div>
 
-          <div className="mt-5 max-h-[380px] space-y-1 overflow-y-auto">
-            {moduleList.length === 0
-              ? lessonList.map((lesson) => (
-                  <LessonLink
-                    key={lesson.id}
-                    lesson={lesson}
-                    slug={community.slug}
-                    courseId={courseId}
-                    activeId={active.id}
-                    completed={completedIds.has(lesson.id)}
-                  />
-                ))
-              : moduleList.map((module) => {
-                  const moduleLessons = lessonList.filter((lesson) => lesson.module_id === module.id);
-                  if (moduleLessons.length === 0) return null;
-                  return (
-                    <div key={module.id} className="pb-2">
-                      <p className="px-2 pb-1 pt-3 text-[11px] font-bold uppercase tracking-wider text-dim">
-                        {module.title}
-                      </p>
-                      {moduleLessons.map((lesson) => (
-                        <LessonLink
-                          key={lesson.id}
-                          lesson={lesson}
-                          slug={community.slug}
-                          courseId={courseId}
-                          activeId={active.id}
-                          completed={completedIds.has(lesson.id)}
-                        />
-                      ))}
-                    </div>
-                  );
-                })}
-          </div>
+          <nav className="mt-6">
+            {active && visibleLessons.map((lesson) => (
+              <LessonRow
+                key={lesson.id}
+                lesson={lesson}
+                slug={community.slug}
+                courseId={courseId}
+                activeId={active.id}
+                completed={completedIds.has(lesson.id)}
+                managing={managing}
+              />
+            ))}
+          </nav>
 
-          {user?.id === community.creator_id && (
-            <CourseManager
-              courseId={courseId}
-              courseTitle={course.title}
-              communitySlug={community.slug}
-              modules={moduleList}
-              lessons={lessonList.map((lesson) => ({
-                id: lesson.id,
-                module_id: lesson.module_id,
-                title: lesson.title,
-                description: lesson.description,
-                video_url: lesson.video_url,
-                order_index: lesson.order_index,
-              }))}
-            />
+          {managing && (course as { access_mode?: string | null }).access_mode === "private" && (
+            <CourseAccessManager courseId={courseId} members={memberOptions} granted={grantedMembers} />
           )}
         </aside>
 
-        <section className="min-w-0 rounded-xl border border-white/[0.07] bg-surface-2 p-5 md:p-6">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <h2 className="text-[30px] font-bold leading-tight text-white">{active.title}</h2>
-              {active.description && <p className="mt-2 text-[14px] leading-6 text-mut">{active.description}</p>}
+        <section className="min-w-0 flex-1">
+          {editingLesson ? (
+            <CoursePageEditor
+              communityId={community.id}
+              backHref={`/${community.slug}/classroom/${courseId}?md=${editingLesson.id}`}
+              lesson={editingLesson}
+            />
+          ) : (
+          <div className="rounded-[10px] border-[0.8px] border-line bg-surface p-8">
+            <div className="flex h-10 items-center justify-between gap-3">
+              <h2 className="min-w-0 truncate text-[23px] font-bold leading-[34.5px] text-fg">
+                {active ? active.title : course.title}
+              </h2>
+              {active && (
+                <div className="flex shrink-0 items-center gap-2">
+                  <LessonCompleteButton
+                    lessonId={active.id}
+                    courseId={courseId}
+                    memberId={user.id}
+                    completed={completedIds.has(active.id)}
+                  />
+                  {managing && (
+                    <Link
+                      href={`?md=${active.id}&edit=${active.id}`}
+                      aria-label="Edit page"
+                      title="Edit page"
+                      className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-mut transition-colors hover:bg-raise hover:text-fg"
+                    >
+                      <Pencil size={20} />
+                    </Link>
+                  )}
+                </div>
+              )}
             </div>
-            {user && (
-              <LessonCompleteButton
-                lessonId={active.id}
-                courseId={courseId}
-                memberId={user.id}
-                completed={isComplete}
-              />
-            )}
-          </div>
 
-          <div className="mt-5 overflow-hidden rounded-lg bg-black">
-            {iframe ? (
-              <div className="relative aspect-video w-full">
-                <iframe
-                  src={iframe}
-                  title={active.title}
-                  allow="autoplay; fullscreen; picture-in-picture"
-                  allowFullScreen
-                  className="absolute inset-0 h-full w-full"
-                />
-              </div>
-            ) : isFile ? (
-              <video src={active.video_url ?? undefined} controls className="aspect-video w-full" />
-            ) : (
-              <div className="flex aspect-video w-full items-center justify-center text-[14px] text-white/40">
-                No video for this lesson yet.
-              </div>
-            )}
-          </div>
+            {active ? (
+              <>
+                {(iframe || isFile) && (
+                  <div className="mt-4 overflow-hidden rounded-[10px] bg-black">
+                    {iframe ? (
+                      <div className="relative aspect-video w-full">
+                        <iframe
+                          src={iframe}
+                          title={active.title}
+                          allow="autoplay; fullscreen; picture-in-picture"
+                          allowFullScreen
+                          className="absolute inset-0 h-full w-full"
+                        />
+                      </div>
+                    ) : (
+                      <video src={active.video_url ?? undefined} controls className="aspect-video w-full" />
+                    )}
+                  </div>
+                )}
 
-          {active.video_url && (
-            <p className="mt-3 truncate text-[11px] text-dim">Source: {active.video_url}</p>
+                {active.content ? (
+                  <div className="sk-page-content mt-4" dangerouslySetInnerHTML={{ __html: active.content }} />
+                ) : active.description ? (
+                  <p className="mt-6 whitespace-pre-wrap text-[16px] leading-6 text-fg">{active.description}</p>
+                ) : null}
+              </>
+            ) : null}
+          </div>
           )}
         </section>
       </div>
@@ -213,33 +245,44 @@ export default async function LessonPage({
   );
 }
 
-function LessonLink({
+function LessonRow({
   lesson,
   slug,
   courseId,
   activeId,
   completed,
+  managing,
 }: {
   lesson: Lesson;
   slug: string;
   courseId: string;
   activeId: string;
   completed: boolean;
+  managing: boolean;
 }) {
   const isActive = lesson.id === activeId;
   return (
-    <Link
-      href={`/${slug}/classroom/${courseId}?md=${lesson.id}`}
-      className={`flex items-center gap-2 rounded-lg px-3 py-2 text-[14px] font-medium transition-colors ${
-        isActive ? "bg-accent text-ink" : "text-white/75 hover:bg-white/5 hover:text-white"
-      }`}
-    >
-      {completed ? (
-        <CheckCircle2 size={15} className={isActive ? "text-ink" : "text-ok"} />
-      ) : (
-        <span className={`h-2 w-2 shrink-0 rounded-full ${isActive ? "bg-ink/60" : "bg-white/25"}`} />
-      )}
-      <span className="truncate">{lesson.title}</span>
-    </Link>
+    <div className="group/row relative">
+      <Link
+        href={`/${slug}/classroom/${courseId}?md=${lesson.id}`}
+        className={`flex h-12 items-center gap-2 rounded-[10px] py-3 pl-[10px] text-[16px] leading-6 transition-colors ${
+          isActive ? "bg-[#fae3ac] text-[#202124]" : "text-fg hover:bg-raise"
+        }`}
+      >
+        {completed && <Check size={14} className={isActive ? "text-[#202124]" : "text-ok"} />}
+        <span className="min-w-0 flex-1 truncate pr-2">{lesson.title}</span>
+      </Link>
+
+      {managing && <PageRowMenu active={isActive} slug={slug} courseId={courseId} lessonId={lesson.id} />}
+    </div>
   );
 }
+
+
+
+
+
+
+
+
+

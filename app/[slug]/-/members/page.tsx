@@ -1,4 +1,4 @@
-import { CalendarDays } from "lucide-react";
+﻿import { CalendarDays } from "lucide-react";
 import InviteButton from "@/components/skool/InviteButton";
 import ChatMemberButton from "@/components/skool/ChatMemberButton";
 import JoinRequests from "@/components/skool/JoinRequests";
@@ -45,7 +45,7 @@ export default async function MembersPage({
   const memberCount = community.member_count ?? rows.length;
 
   return (
-    <main className="mx-auto w-full max-w-[1085px] px-3 pb-24 pt-[39px]">
+    <main className="mx-auto w-full max-w-[1109px] px-3 pb-24 pt-8">
       <div className="flex flex-wrap items-center gap-2">
         <span className="sk-pill" data-active="true">
           Members <span className="ml-1 text-white/50">{formatMembers(memberCount)}</span>
@@ -97,7 +97,7 @@ export default async function MembersPage({
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-[19px] font-bold text-white">{displayName(profile)}</span>
-                    {isAdmin && <span className="text-[14px]">👑</span>}
+                    {isAdmin && <span className="text-[14px]">ðŸ‘‘</span>}
                   </div>
                   <p className="text-[13px] text-dim">@{handle}</p>
                   <p className="mt-2 text-[14px] leading-6 text-mut">
@@ -135,3 +135,4 @@ export default async function MembersPage({
     </main>
   );
 }
+

@@ -1,8 +1,8 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Loader2 } from "lucide-react";
+import { CircleCheck, Loader2 } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
 
 type Props = {
@@ -50,14 +50,19 @@ export default function LessonCompleteButton({ lessonId, courseId, memberId, com
       type="button"
       onClick={toggle}
       disabled={loading}
-      className={`flex h-9 items-center gap-2 rounded-full border px-3 text-[12px] font-semibold transition-colors ${
-        isCompleted
-          ? "border-ok/40 bg-ok/10 text-ok"
-          : "border-white/15 text-mut hover:border-white/30 hover:text-white"
+      aria-label={isCompleted ? "Mark as not done" : "Mark as done"}
+      title={isCompleted ? "Mark as not done" : "Mark as done"}
+      className={`flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-raise ${
+        isCompleted ? "text-ok" : "text-mut hover:text-fg"
       }`}
     >
-      {loading ? <Loader2 size={13} className="animate-spin" /> : <Check size={13} />}
-      {isCompleted ? "Completed" : "Mark as complete"}
+      {loading ? (
+        <Loader2 size={22} className="animate-spin" />
+      ) : isCompleted ? (
+        <CircleCheck size={24} />
+      ) : (
+        <CircleCheck size={24} strokeWidth={1.6} />
+      )}
     </button>
   );
 }

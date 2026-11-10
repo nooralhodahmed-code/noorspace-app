@@ -1,10 +1,10 @@
-/*
+﻿/*
  * Light theme.
  *
  * The app was built dark-first, so this file does two things:
- *  1. re-maps the Skool palette tokens (bg-ink, bg-surface, text-fg, …), and
+ *  1. re-maps the Skool palette tokens (bg-ink, bg-surface, text-fg, â€¦), and
  *  2. re-maps the handful of hard-coded colours that were used directly in
- *     components (bg-[#333], text-[#909090], border-white/[0.07], …).
+ *     components (bg-[#333], text-[#909090], border-white/[0.07], â€¦).
  *
  * New UI should use the palette tokens so it inherits both themes for free.
  */
@@ -19,6 +19,7 @@
   --color-surface-3: #f2f1ee;
   --color-line: #e4e4e4;
   --color-fg: #202124;
+  --color-raise: #e4e4e4;
   --color-mut: #909090;
   --color-dim: #909090;
   --color-accent: #b8912a;
@@ -60,8 +61,8 @@
 [data-theme="light"] .text-\[\#7a7a7a\] {
   color: #909090;
 }
-/* White copy on the page background (logo, headlines) must go dark…
-   …but stay white on the accent/green surfaces that keep their colour. */
+/* White copy on the page background (logo, headlines) must go darkâ€¦
+   â€¦but stay white on the accent/green surfaces that keep their colour. */
 [data-theme="light"] .text-white {
   color: #202124;
 }
@@ -104,7 +105,7 @@
 }
 /* The hard-coded text remaps above match a plain class, so they beat Tailwind's
    `hover:text-fg` (same specificity, later in the sheet). Re-assert the hover colour
-   after them — otherwise grey text never darkens on hover in light mode. */
+   after them â€” otherwise grey text never darkens on hover in light mode. */
 [data-theme="light"] .hover\:text-fg:hover,
 [data-theme="light"] .group:hover .group-hover\:text-fg {
   color: #202124;
@@ -166,3 +167,9 @@
 [data-theme="light"] *::-webkit-scrollbar-thumb {
   background: #c9c9c3;
 }
+
+
+[data-theme="light"] .sk-toolbar {
+  background-color: #f8f7f5;
+}
+

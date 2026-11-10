@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { Search as SearchIcon } from "lucide-react";
 import {
   getCommunityCourses,
@@ -66,7 +66,7 @@ export default async function SearchPage({
   ];
 
   return (
-    <main className="mx-auto w-full max-w-[1085px] px-3 pb-24 pt-[39px]">
+    <main className="mx-auto w-full max-w-[1109px] px-3 pb-24 pt-8">
       <form action={`/${community.slug}/-/search`} method="get" className="flex items-center">
         <div className="relative w-full max-w-[640px]">
           <SearchIcon size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-white/40" />
@@ -102,7 +102,7 @@ export default async function SearchPage({
         <div className="mt-4 space-y-3">
           {type === "community" &&
             (posts.length === 0 ? (
-              <p className="py-10 text-center text-[14px] text-mut">No posts found for “{query}”.</p>
+              <p className="py-10 text-center text-[14px] text-mut">No posts found for â€œ{query}â€.</p>
             ) : (
               posts.map((post) => {
                 const author = profilesById.get(post.author_id);
@@ -122,7 +122,7 @@ export default async function SearchPage({
                         )}
                       </span>
                       <span className="font-semibold text-white/75">{displayName(author)}</span>
-                      <span>•</span>
+                      <span>â€¢</span>
                       <span>{relativeTime(post.created_at)}</span>
                     </div>
                     {post.title && <h3 className="mt-2 text-[18px] font-bold text-white">{post.title}</h3>}
@@ -134,7 +134,7 @@ export default async function SearchPage({
 
           {type === "classroom" &&
             (matchingCourses.length === 0 ? (
-              <p className="py-10 text-center text-[14px] text-mut">No courses found for “{query}”.</p>
+              <p className="py-10 text-center text-[14px] text-mut">No courses found for â€œ{query}â€.</p>
             ) : (
               matchingCourses.map((course) => (
                 <Link
@@ -142,7 +142,7 @@ export default async function SearchPage({
                   href={`/${community.slug}/classroom/${course.id}`}
                   className="flex items-center gap-4 rounded-xl border border-white/[0.07] bg-surface-2 p-4 hover:border-white/20"
                 >
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-surface-3 text-lg">🎓</span>
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-surface-3 text-lg">ðŸŽ“</span>
                   <div className="min-w-0">
                     <p className="text-[16px] font-semibold text-white">{course.title}</p>
                     <p className="sk-clamp-1 text-[13px] text-mut">{course.description ?? "Course"}</p>
@@ -153,7 +153,7 @@ export default async function SearchPage({
 
           {type === "members" &&
             (matchingMembers.length === 0 ? (
-              <p className="py-10 text-center text-[14px] text-mut">No members found for “{query}”.</p>
+              <p className="py-10 text-center text-[14px] text-mut">No members found for â€œ{query}â€.</p>
             ) : (
               matchingMembers.map((row) => (
                 <div
@@ -180,3 +180,4 @@ export default async function SearchPage({
     </main>
   );
 }
+

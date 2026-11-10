@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ShieldAlert } from "lucide-react";
 import ModerationActions from "@/components/skool/ModerationActions";
@@ -61,7 +61,7 @@ export default async function ReportsPage({ params }: { params: Promise<{ slug: 
   const postMap = new Map((posts ?? []).map((p) => [p.id, p]));
   const commentMap = new Map((comments ?? []).map((c) => [c.id, c]));
 
-  // RLS can surface reports the viewer filed in other communities — keep this queue local.
+  // RLS can surface reports the viewer filed in other communities â€” keep this queue local.
   const scoped = reports.filter((report) => {
     if (report.target_type === "post") return postMap.get(report.target_id)?.community_id === community.id;
     const comment = commentMap.get(report.target_id);
@@ -80,7 +80,7 @@ export default async function ReportsPage({ params }: { params: Promise<{ slug: 
   const profileMap = new Map(profiles.map((p) => [p.id, p]));
 
   return (
-    <main className="mx-auto w-full max-w-[1085px] px-3 pb-24 pt-[39px]">
+    <main className="mx-auto w-full max-w-[1109px] px-3 pb-24 pt-8">
       <div className="flex items-center gap-2">
         <span className="sk-pill" data-active="true">
           Reports <span className="ml-1 text-white/50">{scoped.length}</span>
@@ -113,9 +113,9 @@ export default async function ReportsPage({ params }: { params: Promise<{ slug: 
                     {report.target_type === "post" ? "Post" : "Comment"} by{" "}
                     <span className="text-fg">{displayName(author)}</span>
                   </span>
-                  <span>·</span>
+                  <span>Â·</span>
                   <span>reported by {displayName(reporter)}</span>
-                  <span>·</span>
+                  <span>Â·</span>
                   <span>{relativeTime(report.created_at)}</span>
                 </div>
 
@@ -153,3 +153,4 @@ export default async function ReportsPage({ params }: { params: Promise<{ slug: 
     </main>
   );
 }
+
