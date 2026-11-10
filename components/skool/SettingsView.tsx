@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
-import Logo from "./Logo";
+import TopBar from "./TopBar";
+import GroupRail from "./GroupRail";
 import PasswordInput from "./PasswordInput";
 import PhoneField, { countryName, guessCountry, type Country } from "./PhoneField";
 import { parsePhoneNumberFromString } from "libphonenumber-js";
@@ -291,31 +292,38 @@ export default function SettingsView({
 
   return (
     <div className="min-h-screen bg-ink">
-      <header className="flex h-16 items-center justify-between px-5 md:px-8">
-        <Logo />
-        <Link href="/discovery" className="text-sm font-semibold text-white/75 hover:text-white">
-          Back to communities
-        </Link>
-      </header>
+      <TopBar
+        isLoggedIn
+        showTabs={false}
+        groups={groups.map(({ slug, name, avatar_url }) => ({ slug, name, avatar_url }))}
+        viewer={{
+          name: displayName(profile),
+          avatar_url: profile?.avatar_url ?? null,
+          username: profile?.username ?? null,
+          email,
+        }}
+      />
+      <GroupRail groups={groups} currentSlug="" />
 
-      <main className="mx-auto flex w-full max-w-[1100px] flex-col gap-8 pb-24 pt-8 md:flex-row">
-        <nav className="w-full shrink-0 md:w-[273px]">
-          {TABS.map((item) => (
-            <button
-              key={item}
-              type="button"
-              onClick={() => setTab(item)}
-              className={`flex h-12 w-full items-center rounded-[10px] px-4 text-left text-[16px] font-bold leading-6 transition-colors ${
-                tab === item ? "bg-[#fae3ac] text-[#202124]" : "text-fg hover:bg-raise"
-              }`}
-            >
-              {item}
-            </button>
-          ))}
-        </nav>
+      <main className="mx-auto w-full max-w-[1085px] px-3 pb-24 pt-8 md:px-0">
+        <div className="flex flex-col gap-8 md:flex-row">
+          <nav className="w-full shrink-0 md:w-[273px]">
+            {TABS.map((item) => (
+              <button
+                key={item}
+                type="button"
+                onClick={() => setTab(item)}
+                className={`flex h-12 w-full items-center rounded-[10px] px-4 text-left text-[16px] font-bold leading-6 transition-colors ${
+                  tab === item ? "bg-[#fae3ac] text-[#202124]" : "text-fg hover:bg-raise"
+                }`}
+              >
+                {item}
+              </button>
+            ))}
+          </nav>
 
-        <section className="min-w-0 flex-1 md:max-w-[598px] rounded-[10px] border-[0.8px] border-line bg-surface p-8">
-          <h1 className="text-[20px] font-bold leading-[30px] text-fg">{tab}</h1>
+          <section className="min-w-0 flex-1 rounded-[10px] border-[0.8px] border-line bg-surface p-8">
+            <h1 className="text-[20px] font-bold leading-[30px] text-fg">{tab}</h1>
 
             {tab === "Communities" && (
               <div>
@@ -660,6 +668,7 @@ export default function SettingsView({
               </div>
             )}
           </section>
+        </div>
       </main>
     </div>
   );
