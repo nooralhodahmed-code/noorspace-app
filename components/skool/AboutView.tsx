@@ -21,7 +21,6 @@ type Props = {
   myReview?: { rating: number; body: string | null } | null;
   ownerView?: boolean;
   canEdit?: boolean;
-  popular?: Array<{ slug: string; name: string; avatar_url: string | null }>;
 };
 
 /* Measured on skool.com/<community>/about as a logged-out guest (770px card):
@@ -58,7 +57,6 @@ export default function AboutView({
   myReview = null,
   ownerView = false,
   canEdit = false,
-  popular = [],
 }: Props) {
   const members = community.member_count ?? 0;
   const media = (community.media_urls ?? []).filter(Boolean);
@@ -128,34 +126,6 @@ export default function AboutView({
                 >
                   Upload images / videos
                 </Link>
-              </div>
-
-              <div className="mt-4 rounded-[10px] bg-[rgba(250,227,172,0.33)] p-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-[14px] text-fg">Get inspiration from popular groups:</p>
-                  <span className="text-[12px] text-[#909090]">Only visible to you</span>
-                </div>
-                {popular.length > 0 && (
-                  <div className="mt-2 flex flex-wrap items-center gap-4">
-                    {popular.map((row) => (
-                      <Link
-                        key={row.slug}
-                        href={`/${row.slug}`}
-                        className="flex items-center gap-2 text-[14px] text-link hover:underline"
-                      >
-                        <span className="flex h-6 w-6 items-center justify-center overflow-hidden rounded-full bg-[#df1a1a] text-[10px] font-bold text-[#ffffff]">
-                          {row.avatar_url ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img src={row.avatar_url} alt="" className="h-full w-full object-cover" />
-                          ) : (
-                            initialsFrom(row.name)
-                          )}
-                        </span>
-                        <span className="max-w-[180px] truncate">{row.name}</span>
-                      </Link>
-                    ))}
-                  </div>
-                )}
               </div>
 
               {metaRow}

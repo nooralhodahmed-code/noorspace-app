@@ -4,7 +4,6 @@ import {
   getCommunityBySlug,
   getCommunityReviews,
   getPublicProfile,
-  getPublishedCommunities,
   getViewer,
   isCommunityMember,
 } from "@/lib/communities";
@@ -27,9 +26,6 @@ export default async function AboutPage({
 
   // Skool shows the owner their landing-page editor until they pick "View as member".
   const ownerView = isOwner && query.view !== "member";
-  const popular = ownerView
-    ? (await getPublishedCommunities()).communities.filter((row) => row.id !== community.id).slice(0, 3)
-    : [];
 
   return (
     <AboutView
@@ -41,7 +37,6 @@ export default async function AboutPage({
       myReview={myReview}
       ownerView={ownerView}
       canEdit={isOwner}
-      popular={popular.map((row) => ({ slug: row.slug, name: row.name, avatar_url: row.avatar_url ?? null }))}
     />
   );
 }
