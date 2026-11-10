@@ -110,6 +110,7 @@ export default async function FeedView({ community, creator, adminTab = null }: 
             cover_url: community.cover_url,
             is_published: community.is_published,
             creator_id: community.creator_id,
+            media_urls: community.media_urls ?? null,
             settings: (community.settings ?? null) as {
               support_email?: string;
               private?: boolean;

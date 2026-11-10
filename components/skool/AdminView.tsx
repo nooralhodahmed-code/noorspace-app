@@ -13,7 +13,7 @@ import NotificationPrefsForm from "./NotificationPrefsForm";
    with #222 text); content column 778px with 52px outlined fields, 13px floating labels and
    right-aligned /30 and /150 counters. */
 
-export type AdminTab = "Dashboard" | "Discovery" | "Invite" | "General" | "Community" | "Notifications";
+export type AdminTab = "Dashboard" | "Discovery" | "Invite" | "General" | "Media" | "Community" | "Notifications";
 
 type AdminCommunity = {
   id: string;
@@ -25,6 +25,7 @@ type AdminCommunity = {
   cover_url: string | null;
   is_published: boolean;
   creator_id: string;
+  media_urls?: string[] | null;
   settings?: { support_email?: string; private?: boolean; discovery_listed?: boolean } | null;
 };
 
@@ -40,6 +41,7 @@ const NAV: Array<{ key: AdminTab; label: string; badge?: string }> = [
   { key: "Discovery", label: "Discovery", badge: "UNLISTED" },
   { key: "Invite", label: "Invite" },
   { key: "General", label: "General" },
+  { key: "Media", label: "Media" },
   { key: "Community", label: "Community" },
   { key: "Notifications", label: "Notifications" },
 ];
@@ -147,13 +149,13 @@ export default function AdminView({
   const [editingEmail, setEditingEmail] = useState(false);
   const [editingUrl, setEditingUrl] = useState(false);
   const [slug, setSlug] = useState(community.slug);
+  const [media, setMedia] = useState<string[]>(community.media_urls ?? []);
   const [busy, setBusy] = useState("");
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
 
-  const [categories, setCategories] = useState<Array<{ id: string; name: string; emoji: string | null; position: number }>>([]);
-  const [categoryName, setCategoryName] = useState("");
+  const [categories, setCategories] = useState<Array<{ id: string; name: string; emoji: string | null; position: number }>>([]);  const [categoryName, setCategoryName] = useState("");
   const [categoryEmoji, setCategoryEmoji] = useState("");
   const [categoryBusy, setCategoryBusy] = useState(false);
 
@@ -229,8 +231,43 @@ export default function AdminView({
     setBusy("");
   };
 
-  const saveSlug = async () => {
-    const next = slug.trim().toLowerCase();
+  const isVideoUrl = (url: string) => /\.(mp4|webm|mov|m4v)(\?|$)/i.test(url);
+
+  // The About media strip lives in the public community-media bucket; owners may upload there
+  // under their community's folder, so the same rule as the settings drawer applies.
+  const uploadMedia = async (files: File[]) => {
+    if (files.length === 0) return;
+    setBusy("media");
+    setError("");
+    const uploaded: string[] = [];
+
+    for (const file of files) {
+      const extension = file.name.split(".").pop() ?? "bin";
+      const path = `${community.id}/media-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${extension}`;
+      const { error: uploadError } = await supabase.storage.from("community-media").upload(path, file, { upsert: false });
+      if (uploadError) {
+        setError(`Upload failed: ${uploadError.message}`);
+        break;
+      }
+      uploaded.push(supabase.storage.from("community-media").getPublicUrl(path).data.publicUrl);
+    }
+
+    setBusy("");
+    if (uploaded.length === 0) return;
+    const next = [...media, ...uploaded].slice(0, 8);
+    setMedia(next);
+    await patch({ media_urls: next }, "Media updated");
+  };
+
+  const removeMedia = async (url: string) => {
+    const next = media.filter((item) => item !== url);
+    setMedia(next);
+    const path = url.split("/community-media/")[1];
+    if (path) await supabase.storage.from("community-media").remove([decodeURIComponent(path)]);
+    await patch({ media_urls: next }, "Media removed");
+  };
+
+  const saveSlug = async () => {    const next = slug.trim().toLowerCase();
     if (!/^[a-z0-9][a-z0-9-]{1,47}$/.test(next)) {
       setError("Use lowercase letters, numbers and dashes only.");
       return;
@@ -711,6 +748,60 @@ export default function AdminView({
                   <p className="border-t border-[#444] pt-5 text-[16px] text-[#909090]">
                     {setup.invitesDone} of 3 people joined through your invite links.
                   </p>
+                </div>
+              )}
+
+              {tab === "Media" && (
+                <div className="space-y-6">
+                  <div>
+                    <h2 className="text-[23px] font-bold text-fg">Media</h2>
+                    <p className="mt-2 text-[16px] leading-6 text-[#909090]">
+                      These show as the 90×90 strip under the cover on your About page.
+                    </p>
+                  </div>
+
+                  <label className="flex min-h-[160px] cursor-pointer flex-col items-center justify-center gap-3 rounded-[10px] border-[2.8px] border-dotted border-line bg-ink px-4 py-6 text-center transition-colors hover:border-[#909090]">
+                    <span className="text-[16px] font-bold uppercase text-[#909090]">
+                      {busy === "media" ? "Uploading…" : "Upload images / videos"}
+                    </span>
+                    <span className="text-[14px] text-[#909090]">PNG, JPG, GIF, MP4 · up to 8 files</span>
+                    <input
+                      type="file"
+                      accept="image/*,video/*"
+                      multiple
+                      className="hidden"
+                      onChange={(event) => {
+                        const files = Array.from(event.target.files ?? []);
+                        event.target.value = "";
+                        void uploadMedia(files);
+                      }}
+                    />
+                  </label>
+
+                  {media.length > 0 ? (
+                    <div className="grid grid-cols-4 gap-2">
+                      {media.map((url) => (
+                        <div key={url} className="group relative aspect-square overflow-hidden rounded-[10px] bg-surface-3">
+                          {isVideoUrl(url) ? (
+                            <video src={url} className="h-full w-full object-cover" muted playsInline />
+                          ) : (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={url} alt="" className="h-full w-full object-cover" />
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => void removeMedia(url)}
+                            aria-label="Remove media"
+                            className="absolute right-1 top-1 flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-white opacity-0 transition-opacity group-hover:opacity-100"
+                          >
+                            <X size={14} />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-[16px] text-[#909090]">No media yet.</p>
+                  )}
                 </div>
               )}
 

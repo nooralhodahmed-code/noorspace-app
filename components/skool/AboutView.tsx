@@ -115,18 +115,22 @@ export default function AboutView({
                 </Link>
               </div>
 
-              <div className="mt-6 flex min-h-[397px] flex-col rounded-[10px] bg-ink p-4">
-                <p className="text-[14px] text-fg">This is your landing page</p>
-                <p className="mt-1 text-[14px] text-[#909090]">
+              {/* Skool's landing-page dropzone: 704x397, page-grey fill, 2.8px dotted #e4e4e4,
+                  centred 20px/700 title, 16px subtitle, and a 258x48 gold button. */}
+              <Link
+                href={`/${community.slug}?sm=adminMedia`}
+                className="mt-6 flex min-h-[397px] flex-col items-center justify-center gap-4 rounded-[10px] border-[2.8px] border-dotted border-line bg-ink px-4 py-6 text-center"
+              >
+                <span className="block text-[20px] font-bold leading-[30px] text-[#909090]">
+                  This is your landing page
+                </span>
+                <span className="block max-w-[365px] text-[16px] leading-6 text-[#909090]">
                   Show people what&apos;s inside and why they should join
-                </p>
-                <Link
-                  href={`/${community.slug}?sm=adminGeneral`}
-                  className="mt-4 flex flex-1 items-center justify-center rounded-[10px] border border-dashed border-line text-[12px] font-medium uppercase tracking-wide text-[#909090] transition-colors hover:border-[#909090] hover:text-fg"
-                >
+                </span>
+                <span className="mt-2 flex h-12 w-[258px] max-w-full items-center justify-center rounded-[4px] bg-[#f8d481] text-[16px] font-bold uppercase text-[#202124] transition-opacity hover:opacity-90">
                   Upload images / videos
-                </Link>
-              </div>
+                </span>
+              </Link>
 
               {metaRow}
             </article>
@@ -192,11 +196,13 @@ export default function AboutView({
               {media.length > 0 && (
                 <div className="flex gap-2 overflow-x-auto">
                   {media.map((url) => (
-                    <div
-                      key={url}
-                      className="h-[90px] w-[90px] shrink-0 rounded-[10px] bg-center bg-cover"
-                      style={{ backgroundImage: `url("${url}")` }}
-                    />
+                    <div key={url} className="h-[90px] w-[90px] shrink-0 overflow-hidden rounded-[10px] bg-surface-3">
+                      {/\.(mp4|webm|mov|m4v)(\?|$)/i.test(url) ? (
+                        <video src={url} className="h-full w-full object-cover" muted playsInline />
+                      ) : (
+                        <div className="h-full w-full bg-center bg-cover" style={{ backgroundImage: `url("${url}")` }} />
+                      )}
+                    </div>
                   ))}
                 </div>
               )}

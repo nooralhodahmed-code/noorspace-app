@@ -62,8 +62,7 @@ link blue `#2e6ef5`, radius 4, with **no bullet/check icon**. Skool's rows are W
 Set cover image · Complete your about page · Invite 3 people · Write your first post · Download app; we
 render only the four that can do something real (no intro video, no app), and drop the card once all pass.
 
-Sidebar group card (owner): 271 wide, `padding 16` → 239 content, white, radius 10.
-- Name `18px/500` (27px line), URL `13px/700` `#909090`, description `16px/400` (24px line).
+Sidebar group card (owner): 271 wide, `padding 16` → 239 content, white, radius 10.- Name `18px/500` (27px line), URL `13px/700` `#909090`, description `16px/400` (24px line).
 - Stats row `padding 8px 0`: three left-aligned blocks 48px apart, number `18px/500` over label
   `13px/400` `#909090` — `Member`, `Online`, `Admin`. No dividers, no borders.
 - `Settings` button `239×48`, radius 4, 1px `#e4e4e4` border, `16px/700` `#909090` — **not** uppercase.
@@ -92,6 +91,14 @@ with three stacked drop shadows.
 
 Posting and commenting are open to every active member; the only lock is the creator's own
 `communities.post_min_level` (default 0 = everyone). Nothing gates posting at level 2 platform-wide.
+
+## Measured: owner About tab (skool.com/<group>/about, light)
+Card 770 wide, white, radius 10, padding `24px 32px 20px`. Title row 35px: name `23px/700` plus a
+`View as member` link (`14px`, `#909090`). Below it the landing-page dropzone: `704×397`, page-grey
+`#f8f7f5`, **2.8px dotted `#e4e4e4`** border, radius 10, content centred — title `20px/700` `#909090`,
+subtitle `16px/400` `#909090`, and a `258×48` gold `#f8d481` button (radius 4, `16px/700` `#202124`,
+uppercase). Then the meta row, and under the card a 732×86 prompt
+("Tell people what's inside and why they should join…" + `EDIT`).
 
 ## Measured: sidebar join CTA (241×48, radius 4, `16px/700`, ink on `#f5d97b`)
 The label always carries the real terms — never a generic word:
