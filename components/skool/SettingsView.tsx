@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Loader2 } from "lucide-react";
+import { Loader2, Eye, Pin } from "lucide-react";
 import TopBar from "./TopBar";
 import GroupRail from "./GroupRail";
 import PasswordInput from "./PasswordInput";
@@ -13,6 +13,7 @@ import { createClient } from "@/utils/supabase/client";
 import { COUNTRIES } from "@/lib/countries";
 import NotificationPrefsForm from "./NotificationPrefsForm";
 import { useLocale } from "./LocaleProvider";
+import { COMMUNITY_PREFS_EVENT, readCommunityPrefs, writeCommunityPref, type CommunityPrefs } from "@/lib/community-prefs";
 import { displayName, initialsFrom, priceLabel, type CommunitySummary, type PublicProfile } from "@/lib/format";
 
 const TABS = [
@@ -73,6 +74,13 @@ export default function SettingsView({
   const supabase = createClient();
   const { locale, setLocale } = useLocale();
   const [passwordOpen, setPasswordOpen] = useState(false);
+  const [prefs, setPrefs] = useState<CommunityPrefs>({});
+  useEffect(() => {
+    const sync = () => setPrefs(readCommunityPrefs());
+    sync();
+    window.addEventListener(COMMUNITY_PREFS_EVENT, sync);
+    return () => window.removeEventListener(COMMUNITY_PREFS_EVENT, sync);
+  }, []);
   const initial = (TABS.find((tab) => tab.toLowerCase() === (initialTab ?? "").toLowerCase()) ?? "Communities") as Tab;
   const [tab, setTab] = useState<Tab>(initial);
 
@@ -322,13 +330,13 @@ export default function SettingsView({
             ))}
           </nav>
 
-          <section className="min-w-0 flex-1 rounded-[10px] border-[0.8px] border-line bg-surface p-8">
+          <section className="min-w-0 flex-1 self-start rounded-[10px] border-[0.8px] border-line bg-surface p-8">
             <h1 className="text-[20px] font-bold leading-[30px] text-fg">{tab}</h1>
 
             {tab === "Communities" && (
               <div>
-                <p className="mt-1 text-[16px] leading-6 text-mut">Drag and drop to reorder, pin to sidebar, or hide.</p>
-                <div className="mt-8 space-y-6">
+                <p className="text-[16px] leading-6 text-mut">Drag and drop to reorder, pin to sidebar, or hide.</p>
+                <div className="mt-8 flex flex-col gap-6">
                   {groups.length === 0 ? (
                     <p className="text-[14px] text-mut">
                       You haven&apos;t joined any communities yet.{" "}
@@ -337,34 +345,58 @@ export default function SettingsView({
                       </Link>
                     </p>
                   ) : (
-                    groups.map((group) => (
-                      <div key={group.id} className="flex items-center gap-3">
-                        <Link href={`/${group.slug}`} className="shrink-0">
-                          <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-[10px] bg-surface-3 text-[14px] font-bold text-fg">
-                            {group.avatar_url ? (
-                              // eslint-disable-next-line @next/next/no-img-element
-                              <img src={group.avatar_url} alt="" className="h-full w-full object-cover" />
-                            ) : (
-                              group.name.charAt(0)
-                            )}
-                          </span>
-                        </Link>
-                        <div className="min-w-0 flex-1">
-                          <Link href={`/${group.slug}`} className="block truncate text-[14px] font-bold leading-[21px] text-fg">
-                            {group.name}
+                    groups.map((group) => {
+                      const pref = prefs[group.slug] ?? {};
+                      const owned = group.creator_id === userId;
+                      return (
+                        <div key={group.id} className="flex h-[41px] items-center gap-x-3">
+                          <Link href={`/${group.slug}`} className="shrink-0">
+                            <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-[10px] bg-surface-3 text-[14px] font-bold text-fg">
+                              {group.avatar_url ? (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img src={group.avatar_url} alt="" className="h-full w-full object-cover" />
+                              ) : (
+                                group.name.charAt(0)
+                              )}
+                            </span>
                           </Link>
-                          <p className="truncate text-[13px] leading-[19.5px] text-mut">
-                            {group.member_count ?? 0} member{(group.member_count ?? 0) === 1 ? "" : "s"} &bull; {priceLabel(group)}
-                          </p>
+                          <div className="min-w-0 flex-1">
+                            <Link href={`/${group.slug}`} className="block truncate text-[14px] font-bold leading-[21px] text-fg">
+                              {group.name}
+                            </Link>
+                            <p className="truncate text-[13px] leading-[19.5px] text-mut">
+                              {group.member_count ?? 0} member{(group.member_count ?? 0) === 1 ? "" : "s"} &bull;{" "}
+                              {priceLabel(group)}
+                            </p>
+                          </div>
+                          <div className="flex h-10 shrink-0 items-center gap-2">
+                            <Link
+                              href={`/${group.slug}`}
+                              className="mr-2 flex h-10 w-[132px] shrink-0 items-center justify-center rounded-[4px] border-[0.8px] border-line text-[14px] font-bold text-mut transition-colors hover:text-fg"
+                            >
+                              Settings
+                            </Link>
+                            <button
+                              type="button"
+                              title={owned ? "You own this community" : "Hide from sidebar"}
+                              disabled={owned}
+                              onClick={() => writeCommunityPref(group.slug, { hidden: !pref.hidden })}
+                              className="flex h-10 w-10 items-center justify-center rounded-full text-mut transition-colors hover:bg-raise hover:text-fg disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
+                            >
+                              <Eye size={20} />
+                            </button>
+                            <button
+                              type="button"
+                              title={pref.pinned ? "Unpin from sidebar" : "Pin to sidebar"}
+                              onClick={() => writeCommunityPref(group.slug, { pinned: !pref.pinned })}
+                              className="flex h-10 w-10 items-center justify-center rounded-full text-mut transition-colors hover:bg-raise hover:text-fg"
+                            >
+                              <Pin size={20} className={pref.pinned ? "text-fg" : undefined} />
+                            </button>
+                          </div>
                         </div>
-                        <Link
-                          href={`/${group.slug}`}
-                          className="flex h-10 w-[132px] shrink-0 items-center justify-center rounded-[4px] border-[0.8px] border-line text-[14px] font-bold text-mut transition-colors hover:bg-raise hover:text-fg"
-                        >
-                          Settings
-                        </Link>
-                      </div>
-                    ))
+                      );
+                    })
                   )}
                 </div>
               </div>

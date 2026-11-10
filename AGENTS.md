@@ -468,10 +468,13 @@ the page was full-bleed — that was measured in a 903-wide tab where 1085 could
   **52×26**.
 - Account rows: `Email`, `Password` (+ `Change password`), `Language`, `Timezone`,
   `Log out of all devices` (+ `Log out everywhere`).
-- Communities rows: 40px logo (radius 10), name `14px/700`, `N members • Free` at `13px #909090`,
-  `132×40` radius-4 `Settings` button, then Skool's two 20px icon buttons (`View`/`Pin`); rows 24 apart
-  and sortable by drag. Ours keeps the copy + `Settings` only — view/pin need per-user state we have
-  no table for.
+- Communities rows (measured 1268): row **41 tall** (`gap 12` columns), avatar **40** radius 10, info flex 1
+  with name `14px/700` lh 21 and `N members • <price|Pending>` at `13px #909090` lh 19.5, then a
+  right cluster `gap 8`: `Settings` **132×40**, radius 4, `0.8px` hairline, `padding 0 32px`,
+  `14px/700` **#909090**, `margin-right 8`, followed by two **40×40 round** icon buttons (20px glyphs,
+  #909090, 40% when disabled) — **eye = hide/show from sidebar** (disabled for a community you own)
+  and **pin = pin/unpin to sidebar**. List starts `margin-top 32` with `gap 24`; the panel itself is
+  `height: fit-content` (it does **not** stretch to the viewport).
 - Empty states use Skool's own words: Payouts "Payouts for community and affiliate earnings.",
   Payment history "You have no payments.", Payment methods shows just its title.
 

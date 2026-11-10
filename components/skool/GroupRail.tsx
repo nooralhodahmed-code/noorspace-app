@@ -1,5 +1,9 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Compass } from "lucide-react";
+import { COMMUNITY_PREFS_EVENT, readCommunityPrefs, type CommunityPrefs } from "@/lib/community-prefs";
 
 /* Skool's left group rail, measured on skool.com/<group> (the fixed column hugging the left edge):
    56px wide, the first tile starts 40px below the header, tiles are 40x40 with a 16px gap, 16px in
@@ -14,13 +18,30 @@ import { Compass } from "lucide-react";
 type Group = { slug: string; name: string; avatar_url: string | null; created_at?: string | null };
 
 export default function GroupRail({ groups, currentSlug }: { groups: Group[]; currentSlug: string }) {
+  const [prefs, setPrefs] = useState<CommunityPrefs>({});
+
+  /* eslint-disable react-hooks/set-state-in-effect */
+  useEffect(() => {
+    setPrefs(readCommunityPrefs());
+    const sync = () => setPrefs(readCommunityPrefs());
+    window.addEventListener(COMMUNITY_PREFS_EVENT, sync);
+    return () => window.removeEventListener(COMMUNITY_PREFS_EVENT, sync);
+  }, []);
+  /* eslint-enable react-hooks/set-state-in-effect */
+
   if (!groups.length) return null;
 
-  const ordered = [...groups].sort((a, b) => {
-    const left = a.created_at ? +new Date(a.created_at) : 0;
-    const right = b.created_at ? +new Date(b.created_at) : 0;
-    return left - right;
-  });
+  const ordered = groups
+    .filter((group) => !prefs[group.slug]?.hidden)
+    .sort((a, b) => {
+      const pinned = Number(Boolean(prefs[b.slug]?.pinned)) - Number(Boolean(prefs[a.slug]?.pinned));
+      if (pinned !== 0) return pinned;
+      const left = a.created_at ? +new Date(a.created_at) : 0;
+      const right = b.created_at ? +new Date(b.created_at) : 0;
+      return left - right;
+    });
+
+  if (!ordered.length) return null;
 
   return (
     <nav aria-label="Your communities" className="fixed left-0 top-[145px] z-[1000] hidden w-[56px] flex-col gap-4 min-[1230px]:flex">
