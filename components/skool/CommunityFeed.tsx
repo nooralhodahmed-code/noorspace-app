@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, SlidersHorizontal } from "lucide-react";
 import ComposerGate from "./ComposerGate";
 import PostCard from "./PostCard";
+import SetupChecklist from "./SetupChecklist";
 import { createClient } from "@/utils/supabase/client";
 import type { CommunityCategory, CommunitySummary, PostRow } from "@/lib/format";
 
@@ -26,6 +27,7 @@ export default function CommunityFeed({
   canModerate,
   level,
   pointsToNext,
+  setup,
 }: {
   community: CommunitySummary;
   posts: PostRow[];
@@ -35,6 +37,12 @@ export default function CommunityFeed({
   canModerate: boolean;
   level: number;
   pointsToNext: number;
+  setup: {
+    coverDone: boolean;
+    aboutDone: boolean;
+    invitesDone: number;
+    postDone: boolean;
+  } | null;
 }) {
   const [active, setActive] = useState<string>("all");
   const [expanded, setExpanded] = useState(false);
@@ -161,6 +169,12 @@ export default function CommunityFeed({
         </div>
       </div>
 
+      {setup && (
+        <div className="mt-3">
+          <SetupChecklist slug={community.slug} {...setup} />
+        </div>
+      )}
+
       <div className="mt-4 space-y-4">
         {fresh > 0 && (
           <button
@@ -174,18 +188,7 @@ export default function CommunityFeed({
             Load {fresh} new post{fresh === 1 ? "" : "s"}
           </button>
         )}
-        {list.length === 0 ? (
-          <div className="sk-card px-6 py-16 text-center">
-            <p className="text-[20px] font-semibold text-white">
-              {active === "all" ? "No posts yet" : "Nothing in this category yet"}
-            </p>
-            <p className="mx-auto mt-2 max-w-sm text-[14px] leading-6 text-mut">
-              {active === "all"
-                ? `Be the first to start a discussion in ${community.name}.`
-                : "Post something and pick this category to fill it up."}
-            </p>
-          </div>
-        ) : (
+        {list.length === 0 ? null : (
           list.map((post) => (
             <PostCard
               key={post.id}

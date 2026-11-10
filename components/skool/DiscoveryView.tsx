@@ -101,7 +101,7 @@ export default async function DiscoveryView({ searchParams }: { searchParams: Pr
             </h1>
             <p className="mt-2 text-[17px] text-mut">
               or{" "}
-              <Link href="/signup" className="text-link hover:underline">
+              <Link href="/signup/create" className="text-link hover:underline">
                 create your own
               </Link>
             </p>

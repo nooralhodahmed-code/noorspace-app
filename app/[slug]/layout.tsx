@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import GroupHeader from "@/components/skool/GroupHeader";
+import GroupRail from "@/components/skool/GroupRail";
 import TopBar from "@/components/skool/TopBar";
 import { getCommunityBySlug, getMembershipStatus, getPublicProfile, getViewer, getViewerCommunities } from "@/lib/communities";
 

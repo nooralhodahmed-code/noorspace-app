@@ -32,10 +32,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang={locale} dir={dirFor(locale)} className={roboto.variable} suppressHydrationWarning>
       <body className="min-h-screen bg-ink text-fg">
         <script
-          // Applies the saved theme before first paint so there is no flash.
+          // Applies the saved theme before first paint so there is no flash. Light is the default;
+          // dark is opt-in from the user menu.
           dangerouslySetInnerHTML={{
             __html:
-              "try{if(localStorage.getItem('noorspace.theme')==='light'){document.documentElement.dataset.theme='light'}}catch(e){}",
+              "try{if(localStorage.getItem('noorspace.theme')!=='dark'){document.documentElement.dataset.theme='light'}}catch(e){document.documentElement.dataset.theme='light'}",
           }}
         />
         <LocaleProvider initialLocale={locale}>

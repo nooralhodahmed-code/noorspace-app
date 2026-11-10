@@ -5,10 +5,11 @@ export const metadata = {
   description: "Discover communities or create your own.",
 };
 
-export default function HomePage({
+export default async function HomePage({
   searchParams,
 }: {
   searchParams: Promise<{ q?: string; category?: string }>;
 }) {
+  // Home is the discovery page for everyone, signed in or not.
   return <DiscoveryView searchParams={searchParams} />;
 }

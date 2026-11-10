@@ -32,7 +32,13 @@ export async function GET(request: Request) {
         community_slug?: string;
         community_plan?: string;
         community_tags?: string[];
+        flow?: string;
       };
+
+      // Confirmed an email that came from "Create community": send them back to the group step.
+      if (metadata.flow === "community") {
+        return NextResponse.redirect(`${baseUrl}/signup/create`);
+      }
 
       const slug = metadata.community_slug;
       if (user && slug) {
@@ -93,7 +99,7 @@ export async function GET(request: Request) {
         }
       }
 
-      return NextResponse.redirect(`${baseUrl}/discovery`);
+      return NextResponse.redirect(`${baseUrl}/`);
     }
   }
 

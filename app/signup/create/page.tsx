@@ -1,4 +1,5 @@
 import SignupCreateForm from "./SignupCreateForm";
+import DiscoveryView from "@/components/skool/DiscoveryView";
 import { getViewer } from "@/lib/communities";
 
 export const metadata = {
@@ -16,5 +17,11 @@ export default async function CreateCommunityPage({
 
   const { user } = await getViewer();
 
-  return <SignupCreateForm next={next} signedIn={Boolean(user)} userId={user?.id ?? null} />;
+  // The dialog opens over the landing page, exactly like Skool keeps its page visible behind it.
+  return (
+    <>
+      <DiscoveryView searchParams={Promise.resolve({})} />
+      <SignupCreateForm next={next} signedIn={Boolean(user)} userId={user?.id ?? null} />
+    </>
+  );
 }

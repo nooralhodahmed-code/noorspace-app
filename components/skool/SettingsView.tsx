@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import Logo from "./Logo";
 import PasswordInput from "./PasswordInput";
+import PhoneField, { countryName, guessCountry, type Country } from "./PhoneField";
+import { parsePhoneNumberFromString } from "libphonenumber-js";
 import { createClient } from "@/utils/supabase/client";
 import { COUNTRIES } from "@/lib/countries";
 import NotificationPrefsForm from "./NotificationPrefsForm";
@@ -104,6 +106,72 @@ export default function SettingsView({
   // "Members can message me" is a real account setting (profiles.allow_dms), not a local toggle.
   const [allowDms, setAllowDms] = useState(true);
   const [allowDmsSaving, setAllowDmsSaving] = useState(false);
+
+  // WhatsApp contact + marketing consent live on the auth user's metadata (set at signup).
+  const [whatsapp, setWhatsapp] = useState("");
+  const [whatsappCountry, setWhatsappCountry] = useState<Country>(() => guessCountry("en"));
+  const [whatsappMarketing, setWhatsappMarketing] = useState(false);
+  const [whatsappNotifications, setWhatsappNotifications] = useState(true);
+  const [whatsappSaving, setWhatsappSaving] = useState(false);
+  const [whatsappMessage, setWhatsappMessage] = useState("");
+  const [whatsappError, setWhatsappError] = useState("");
+
+  useEffect(() => {
+    void (async () => {
+      const { data } = await supabase.auth.getUser();
+      const metadata = (data.user?.user_metadata ?? {}) as {
+        whatsapp?: string;
+        whatsapp_marketing?: boolean;
+        whatsapp_notifications?: boolean;
+      };
+      setWhatsappMarketing(metadata.whatsapp_marketing === true);
+      setWhatsappNotifications(metadata.whatsapp_notifications !== false);
+
+      const stored = metadata.whatsapp;
+      if (!stored) return;
+      const parsed = parsePhoneNumberFromString(stored);
+      if (parsed?.country) {
+        setWhatsappCountry({
+          iso: parsed.country,
+          name: countryName(parsed.country, "en"),
+          dial: `+${parsed.countryCallingCode}`,
+        });
+        setWhatsapp(parsed.nationalNumber);
+      } else {
+        setWhatsapp(stored);
+      }
+    })();
+  }, [supabase]);
+
+  const saveWhatsapp = async () => {
+    setWhatsappError("");
+    setWhatsappMessage("");
+    const digits = whatsapp.replace(/\D/g, "");
+
+    if (digits.length < 7) {
+      setWhatsappError("Enter a valid WhatsApp number.");
+      return;
+    }
+
+    setWhatsappSaving(true);
+    const { error } = await supabase.auth.updateUser({
+      data: { whatsapp: `${whatsappCountry.dial}${digits}`, whatsapp_marketing: whatsappMarketing },
+    });
+    setWhatsappSaving(false);
+
+    if (error) {
+      setWhatsappError(error.message);
+      return;
+    }
+
+    setWhatsappMessage("WhatsApp preferences saved.");
+  };
+
+  const saveWhatsappNotifications = async (value: boolean) => {
+    setWhatsappNotifications(value);
+    const { error } = await supabase.auth.updateUser({ data: { whatsapp_notifications: value } });
+    if (error) setWhatsappNotifications(!value);
+  };
 
   useEffect(() => {
     if (!userId) return;
@@ -364,6 +432,48 @@ export default function SettingsView({
                   <p className="mt-1 text-[15px] text-white">{email}</p>
                 </div>
 
+                <div className="border-t border-white/[0.07] pt-5">
+                  <p className="text-[13px] font-semibold text-mut">WhatsApp</p>
+                  <p className="mt-1 text-[12px] text-dim">
+                    Used to contact you about your account. See our{" "}
+                    <Link href="/legal?t=terms" className="text-link hover:underline">
+                      terms
+                    </Link>{" "}
+                    and{" "}
+                    <Link href="/legal?t=privacy" className="text-link hover:underline">
+                      privacy policy
+                    </Link>
+                    .
+                  </p>
+                  <div className="mt-3">
+                    <PhoneField
+                      value={whatsapp}
+                      onChange={setWhatsapp}
+                      country={whatsappCountry}
+                      onCountryChange={setWhatsappCountry}
+                    />
+                  </div>
+                  <label className="mt-3 flex cursor-pointer items-start gap-2 text-[12px] leading-[18px] text-mut">
+                    <input
+                      type="checkbox"
+                      checked={whatsappMarketing}
+                      onChange={(event) => setWhatsappMarketing(event.target.checked)}
+                      className="mt-0.5 h-4 w-4 shrink-0 rounded-[3px] border border-line bg-surface accent-[#f5d97b]"
+                    />
+                    Send me community news, product updates and event announcements on WhatsApp.
+                  </label>
+                  {whatsappError && <p className="mt-2 text-[13px] text-red-300">{whatsappError}</p>}
+                  {whatsappMessage && <p className="mt-2 text-[13px] text-ok">{whatsappMessage}</p>}
+                  <button
+                    type="button"
+                    onClick={() => void saveWhatsapp()}
+                    disabled={whatsappSaving}
+                    className="sk-btn mt-3 h-9 px-3 text-[12px]"
+                  >
+                    {whatsappSaving ? "Saving…" : "Save WhatsApp"}
+                  </button>
+                </div>
+
                 <form onSubmit={changePassword} className="space-y-3 border-t border-white/[0.07] pt-5">
                   <p className="text-[13px] font-semibold text-mut">Change password</p>
                   <PasswordInput
@@ -399,6 +509,19 @@ export default function SettingsView({
                 {tab === "Notifications" ? (
                   <>
                     <NotificationPrefsForm />
+                    <div className="rounded-lg border border-white/10 p-4">
+                      <div className="flex items-start justify-between gap-4">
+                        <div>
+                          <p className="text-[14px] font-semibold text-white">WhatsApp notifications</p>
+                          <p className="mt-1 text-[12px] text-dim">
+                            {whatsapp
+                              ? "Send account notifications on WhatsApp."
+                              : "Add a WhatsApp number in Account to turn this on."}
+                          </p>
+                        </div>
+                        <Switch on={whatsappNotifications} onChange={(value) => void saveWhatsappNotifications(value)} />
+                      </div>
+                    </div>
                     <div className="rounded-lg border border-white/10 p-4">
                       <p className="text-[14px] font-semibold text-white">Email delivery</p>
                       <p className="mt-1 text-[12px] text-dim">

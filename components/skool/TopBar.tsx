@@ -434,7 +434,7 @@ export default function TopBar({
                               {t("menu.help")}
                             </Link>
                             <Link
-                              href="/signup"
+                              href="/signup/create"
                               onClick={() => setUserMenuOpen(false)}
                               className="flex h-[45px] items-center px-[15px] text-[16px] text-[#909090] hover:bg-[#3a3a3a]"
                             >
@@ -465,7 +465,7 @@ export default function TopBar({
                     <Link href="/login" className="px-2 text-[15px] font-medium text-fg/80 hover:text-fg">
                       {t("auth.login")}
                     </Link>
-                    <Link href="/signup" className="sk-btn sk-btn-accent h-9 px-4 text-[13px]">
+                    <Link href="/signup" className="sk-btn sk-btn-accent h-9 whitespace-nowrap px-4 text-[13px]">
                       {t("auth.signup")}
                     </Link>
                   </div>
@@ -476,7 +476,7 @@ export default function TopBar({
                 <Link href="/login" className="px-2 text-[15px] font-medium text-fg/80 hover:text-fg">
                   {t("auth.login")}
                 </Link>
-                <Link href="/signup" className="sk-btn sk-btn-accent h-9 px-4 text-[13px]">
+                <Link href="/signup" className="sk-btn sk-btn-accent h-9 whitespace-nowrap px-4 text-[13px]">
                   {t("auth.signup")}
                 </Link>
               </div>

@@ -58,6 +58,13 @@ export default function ComposerGate({
     return () => window.cancelAnimationFrame(id);
   }, [open]);
 
+  // The "Write your first post" row in Skool's setup card opens the composer on the page.
+  useEffect(() => {
+    const openComposer = () => setOpen(true);
+    window.addEventListener("noorspace:compose", openComposer);
+    return () => window.removeEventListener("noorspace:compose", openComposer);
+  }, []);
+
   const uploadImages = async (files: File[]) => {
     setError("");
     setUploading(true);

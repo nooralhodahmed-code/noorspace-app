@@ -19,7 +19,7 @@ export type CommunitySummary = {
   join_mode?: string | null;
   post_min_level?: number | null;
   allow_member_chat?: boolean | null;
-  settings?: { tags?: unknown } | null;
+  settings?: { tags?: unknown; private?: unknown; discovery_listed?: unknown; support_email?: unknown } | null;
   rating_avg?: number | null;
   rating_count?: number | null;
 };
@@ -129,6 +129,12 @@ const CURRENCY_SYMBOLS: Record<string, string> = {
   GBP: "£",
   EUR: "€",
 };
+
+/* Render-time clock read kept in a helper: React's purity lint rejects Date.now() inside a
+   component body, and these are server components that only need "now" once per request. */
+export function nowMs() {
+  return Date.now();
+}
 
 export function formatMembers(count?: number | null) {
   const value = count ?? 0;

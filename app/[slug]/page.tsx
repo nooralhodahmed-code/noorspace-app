@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import AboutView from "@/components/skool/AboutView";
 import FeedView from "@/components/skool/FeedView";
 import ProfileView from "@/components/skool/ProfileView";
+import type { AdminTab } from "@/components/skool/AdminView";
 import {
   getCommunityBySlug,
   getCommunityReviews,
@@ -22,7 +23,7 @@ export default async function CommunityPage({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ invite?: string; join?: string }>;
+  searchParams: Promise<{ invite?: string; join?: string; sm?: string }>;
 }) {
   const { slug } = await params;
   if (slug.startsWith("@")) return <ProfileView handle={slug.slice(1)} />;
@@ -70,5 +71,25 @@ export default async function CommunityPage({
     );
   }
 
-  return <FeedView community={community} creator={creator} />;
+  return <FeedView community={community} creator={creator} adminTab={adminTabFrom(query.sm)} />;
+}
+
+/* Skool opens its group admin from the same community URL with ?sm=admin<Screen>. */
+function adminTabFrom(value?: string): AdminTab | null {
+  switch (value) {
+    case "adminGeneral":
+      return "General";
+    case "adminInvite":
+      return "Invite";
+    case "adminDiscovery":
+      return "Discovery";
+    case "adminCommunity":
+      return "Community";
+    case "adminNotifications":
+      return "Notifications";
+    case "adminDashboard":
+      return "Dashboard";
+    default:
+      return null;
+  }
 }

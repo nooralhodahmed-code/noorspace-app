@@ -67,8 +67,10 @@ export async function getPublishedCommunities(options?: { category?: string; q?:
   }
 
   const { data, error } = await query;
+  const rows = (data ?? []) as unknown as CommunitySummary[];
   return {
-    communities: (data ?? []) as unknown as CommunitySummary[],
+    // Discovery → "Show in Discovery" lives in communities.settings.discovery_listed.
+    communities: rows.filter((community) => community.settings?.discovery_listed !== false),
     error: error?.message ?? null,
   };
 }
@@ -207,6 +209,21 @@ export async function getViewerCommunities(userId: string) {
   return rows
     .flatMap((row) => (Array.isArray(row.communities) ? row.communities : row.communities ? [row.communities] : []))
     .filter(Boolean);
+}
+
+/* Where a signed-in visitor lands: their last created community, else the newest community
+   they belong to, else nothing (Discovery). */
+export async function getDefaultCommunitySlug(userId: string) {
+  const communities = await getViewerCommunities(userId);
+  if (communities.length === 0) return null;
+
+  const owned = communities.filter((community) => community.creator_id === userId);
+  const pool = owned.length > 0 ? owned : communities;
+  const newest = [...pool].sort(
+    (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+  )[0];
+
+  return newest?.slug ?? null;
 }
 
 export async function getCommunityCategories(communityId: string) {
