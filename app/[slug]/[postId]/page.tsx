@@ -4,7 +4,6 @@ import PostCard from "@/components/skool/PostCard";
 import CommentSection, { type CommentItem } from "@/components/skool/CommentSection";
 import { createClient } from "@/utils/supabase/server";
 import {
-  getCommunityBySlug,
   getJoinedCommunity,
   getPublicProfile,
   getViewer,

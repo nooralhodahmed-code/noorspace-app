@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Download, Paperclip, Pin } from "lucide-react";
+import { Download, Paperclip } from "lucide-react";
 import PostActions from "./PostActions";
 import PollBlock from "./PollBlock";
 import RichText from "./RichText";

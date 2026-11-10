@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
 
 type Option = { id: string; label: string };
@@ -20,6 +21,7 @@ export default function PollBlock({
   const [tally, setTally] = useState<Record<string, number>>(counts);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const router = useRouter();
 
   const total = Object.values(tally).reduce((sum, value) => sum + value, 0);
 
@@ -35,7 +37,7 @@ export default function PollBlock({
 
     if (!user) {
       setBusy(false);
-      window.location.href = "/login";
+      router.push("/login");
       return;
     }
 

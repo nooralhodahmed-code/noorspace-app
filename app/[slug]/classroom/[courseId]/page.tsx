@@ -3,7 +3,6 @@ import Link from "next/link";
 import { CheckCircle2, ChevronLeft } from "lucide-react";
 import LessonCompleteButton from "@/components/skool/LessonCompleteButton";
 import CourseManager from "@/components/skool/CourseManager";
-import { createClient } from "@/utils/supabase/server";
 import { getJoinedCommunity } from "@/lib/communities";
 
 type Lesson = {

@@ -6,7 +6,7 @@ import { ArrowDown, Loader2 } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
 import CommentRow from "./CommentRow";
 import { friendlyDbError } from "@/lib/errors";
-import { displayName, initialsFrom, relativeTime, type PublicProfile } from "@/lib/format";
+import { type PublicProfile } from "@/lib/format";
 
 export type CommentItem = {
   id: string;

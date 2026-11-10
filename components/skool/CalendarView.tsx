@@ -54,7 +54,7 @@ export default function CalendarView({
   const [view, setView] = useState(() => new Date());
   const [selected, setSelected] = useState<EventRow | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
-  const [rsvped, setRsvped] = useState(false);
+  const [rsvpState, setRsvpState] = useState<{ eventId: string; going: boolean } | null>(null);
   const [rsvpLoading, setRsvpLoading] = useState(false);
 
   const [editor, setEditor] = useState<EditorState>(null);
@@ -83,21 +83,22 @@ export default function CalendarView({
   }, []);
 
   useEffect(() => {
-    if (!selected || !userId) {
-      setRsvped(false);
-      return;
-    }
+    if (!selected || !userId) return;
+    const eventId = selected.id;
     const supabase = createClient();
     void (async () => {
       const { data } = await supabase
         .from("event_rsvps")
         .select("id")
-        .eq("event_id", selected.id)
+        .eq("event_id", eventId)
         .eq("member_id", userId)
         .limit(1);
-      setRsvped(Boolean(data && data.length > 0));
+      setRsvpState({ eventId, going: Boolean(data && data.length > 0) });
     })();
   }, [selected, userId]);
+
+  // Keyed to the open event, so switching events reads as "not going" until the fetch lands.
+  const rsvped = Boolean(selected && rsvpState?.eventId === selected.id && rsvpState.going);
 
   const toggleRsvp = async () => {
     if (!selected) return;
@@ -114,7 +115,7 @@ export default function CalendarView({
       : await supabase.from("event_rsvps").delete().eq("event_id", selected.id).eq("member_id", userId);
 
     setRsvpLoading(false);
-    if (!rsvpError || rsvpError.code === "23505") setRsvped(next);
+    if (!rsvpError || rsvpError.code === "23505") setRsvpState({ eventId: selected.id, going: next });
   };
 
   const openCreate = () => {

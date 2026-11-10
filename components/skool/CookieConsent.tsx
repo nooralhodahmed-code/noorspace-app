@@ -1,28 +1,51 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import Link from "next/link";
 
+const STORAGE_KEY = "ns_cookie_consent";
+
+/* "ask" until "Got it" is stored, "done" afterwards. Read through useSyncExternalStore so the
+   decision happens during render instead of in an effect; the server snapshot is "unknown", so
+   the banner never appears in server HTML and its appearance needs no extra render pass. */
+type Consent = "unknown" | "ask" | "done";
+
+const listeners = new Set<() => void>();
+
+function subscribe(onChange: () => void) {
+  listeners.add(onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    listeners.delete(onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
+
+function getSnapshot(): Consent {
+  try {
+    return window.localStorage.getItem(STORAGE_KEY) ? "done" : "ask";
+  } catch {
+    // Storage blocked: stay quiet rather than nag on every page.
+    return "done";
+  }
+}
+
+function getServerSnapshot(): Consent {
+  return "unknown";
+}
+
 export default function CookieConsent() {
-  const [visible, setVisible] = useState(false);
+  const consent = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
-  useEffect(() => {
-    try {
-      if (!window.localStorage.getItem("ns_cookie_consent")) setVisible(true);
-    } catch {
-      /* ignore storage errors */
-    }
-  }, []);
-
-  if (!visible) return null;
+  if (consent !== "ask") return null;
 
   const accept = () => {
     try {
-      window.localStorage.setItem("ns_cookie_consent", String(Date.now()));
+      window.localStorage.setItem(STORAGE_KEY, String(Date.now()));
     } catch {
-      /* ignore */
+      /* ignore storage errors */
     }
-    setVisible(false);
+    listeners.forEach((listener) => listener());
   };
 
   return (

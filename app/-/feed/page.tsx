@@ -1,9 +1,7 @@
 import { redirect } from "next/navigation";
 import TopBar from "@/components/skool/TopBar";
 import PostCard from "@/components/skool/PostCard";
-import { createClient } from "@/utils/supabase/server";
 import {
-  getCommunityBySlug,
   getPublicProfile,
   getPublicProfiles,
   getViewer,

@@ -189,7 +189,6 @@ export default function PostActions({
     setEditError("");
 
     for (const file of files) {
-      const extension = file.name.split(".").pop() ?? "bin";
       const bucket = kind === "video" ? "post-videos" : kind === "file" ? "post-files" : "post-images";
       const safeName = file.name.replace(/[^\w.\-]+/g, "_");
       const path = `edits/${postId}/${Date.now()}-${safeName}`;
