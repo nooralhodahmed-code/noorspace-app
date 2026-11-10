@@ -478,18 +478,29 @@ the page was full-bleed — that was measured in a 903-wide tab where 1085 could
   - **eye = the header group switcher.** Open + bold (`Eye`, `stroke-width 2.5`, ink) means the group is
     listed in the switcher; closed + grey (`EyeOff`, `#6f6f6f`) means it is not.
   - **pin = the left rail.** Filled (`fill: currentColor`, ink) means the group keeps a tile; outline +
-    grey means it has none. A newly pinned group lands **under** the communities you own, which are
-    pinned by default.
+    grey means it has none.
+  - **Rail order:** `noOrSpacors` (the founding community) always holds the **top** slot and is never
+    reordered; every other pinned tile follows **pin order, newest pin first** (`pinnedAt` in the pref).
+    A newly pinned community therefore sits above the older ones, right under the founding tile.
   - Defaults: every community you **joined** is in the switcher and not pinned; every community you
-    **created** (e.g. `noOrSpacors`) is pinned and left out of the switcher. State lives per browser in
-    `noorspace.community-prefs` (`lib/community-prefs.ts`, `resolveGroupPref`), the header switcher and
-    the rail both read it, and a pending join can't be pinned until it is approved.
+    **created** — and `noOrSpacors` — is pinned and left out of the switcher. State lives per browser in
+    `noorspace.community-prefs` (`lib/community-prefs.ts`, `resolveGroupPref`,
+    `MOTHER_COMMUNITY_SLUG`), the header switcher and the rail both read it, and a pending join can't be
+    pinned until it is approved.
 - The list is built from the viewer's memberships (`active` **and** `pending`, pending prints
   `• Pending` instead of the price) merged with every community they created, so a new join or a new
   community shows up on the next render. `getViewerCommunities` stays active-only for the rest of the
   app; `getSettingsCommunities` is the settings-only variant.
 - Empty states use Skool's own words: Payouts "Payouts for community and affiliate earnings.",
   Payment history "You have no payments.", Payment methods shows just its title.
+
+## Avatars: one picture everywhere
+
+A person is drawn from **`profiles.avatar_url`** and a community from **`communities.avatar_url`** — the
+same value on every surface (feed, comments, notifications, chat, members, leaderboards, reviews,
+settings, header, rail, discovery cards). The fallback is always the founding **red tile `#df1a1a`**
+with white initials (people) or the name's first letter (communities) — never a different grey,
+gradient or accent per page. When a photo is missing, every page must show that same red tile.
 
 ## Omitted on purpose (payments and beyond)
 

@@ -110,7 +110,7 @@ export default async function ProfileView({ handle }: { handle: string }) {
     <main className="mx-auto w-full max-w-[1000px] px-4 pb-24 pt-6 md:px-6">
       <section className="rounded-xl border border-white/[0.07] bg-surface-2 p-6">
         <div className="flex flex-wrap items-center gap-4">
-          <span className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full bg-surface-3 text-2xl font-bold text-white">
+          <span className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full bg-[#df1a1a] text-2xl font-bold text-white">
             {profile.avatar_url ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={profile.avatar_url} alt={name} className="h-full w-full object-cover" />
@@ -218,7 +218,7 @@ export default async function ProfileView({ handle }: { handle: string }) {
                 href={`/${community.slug}`}
                 className="flex items-center gap-3 rounded-xl border border-white/[0.07] bg-surface-2 p-4 hover:border-white/20"
               >
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-surface-3 text-sm font-bold text-white">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#df1a1a] text-sm font-bold text-white">
                   {community.avatar_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={community.avatar_url} alt="" className="h-full w-full object-cover" />

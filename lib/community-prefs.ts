@@ -1,4 +1,4 @@
-export type CommunityPref = { pinned?: boolean; inSwitcher?: boolean };
+export type CommunityPref = { pinned?: boolean; inSwitcher?: boolean; pinnedAt?: number };
 export type CommunityPrefs = Record<string, CommunityPref>;
 
 const KEY = "noorspace.community-prefs";
@@ -13,8 +13,13 @@ export function resolveGroupPref(pref: CommunityPref | undefined, owned: boolean
   return {
     inSwitcher: pref?.inSwitcher ?? !owned,
     pinned: pref?.pinned ?? owned,
+    pinnedAt: pref?.pinnedAt ?? 0,
   };
 }
+
+/* noOrSpacors is the founding community, so it always sits at the very top of the rail and never
+   takes part in the "last pinned goes first" ordering used by every other tile. */
+export const MOTHER_COMMUNITY_SLUG = "noorspacors";
 
 export function readCommunityPrefs(): CommunityPrefs {
   if (typeof window === "undefined") return {};

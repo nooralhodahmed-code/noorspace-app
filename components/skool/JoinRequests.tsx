@@ -65,7 +65,7 @@ export default function JoinRequests({
 
       {rows.map((row) => (
         <div key={row.id} className="flex items-center gap-3 border-b border-white/[0.06] px-5 py-3 last:border-b-0">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-3 text-[12px] font-medium text-white">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#df1a1a] text-[12px] font-medium text-white">
             {row.avatar_url ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={row.avatar_url} alt="" className="h-full w-full object-cover" />

@@ -43,7 +43,7 @@ export default function PostCard({ post, community, viewerId = null, canModerate
       <div className={detail ? "relative px-8 pb-2 pt-5" : "p-4 sm:p-5"}>
         <div className={detail ? "flex items-start gap-3 pr-40" : "flex items-start gap-3"}>
           <Link href={authorHref} className="relative shrink-0">
-            <span className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full bg-surface-3 text-sm font-medium text-white">
+            <span className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full bg-[#df1a1a] text-sm font-medium text-white">
               {post.author?.avatar_url ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={post.author.avatar_url} alt="" className="h-full w-full object-cover" />

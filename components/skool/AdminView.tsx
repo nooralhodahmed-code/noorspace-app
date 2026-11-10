@@ -347,7 +347,7 @@ export default function AdminView({
       <div className="relative flex h-[772px] max-h-[calc(100vh-32px)] w-[1074px] max-w-[calc(100vw-32px)] overflow-hidden rounded-[10px] border border-[#444] bg-surface-3">
         <div className="flex w-[240px] shrink-0 flex-col border-r border-[#444] py-[17px] pl-[17px] pr-4">
           <div className="mb-4 flex items-center gap-3 pl-1">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-accent text-[14px] font-bold text-ink">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-[#df1a1a] text-[14px] font-bold text-[#ffffff]">
               {avatarUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={avatarUrl} alt="" className="h-full w-full object-cover" />

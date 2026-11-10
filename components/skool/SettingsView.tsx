@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -13,7 +13,7 @@ import { createClient } from "@/utils/supabase/client";
 import { COUNTRIES } from "@/lib/countries";
 import NotificationPrefsForm from "./NotificationPrefsForm";
 import { useLocale } from "./LocaleProvider";
-import { COMMUNITY_PREFS_EVENT, readCommunityPrefs, resolveGroupPref, writeCommunityPref, type CommunityPrefs } from "@/lib/community-prefs";
+import { COMMUNITY_PREFS_EVENT, MOTHER_COMMUNITY_SLUG, readCommunityPrefs, resolveGroupPref, writeCommunityPref, type CommunityPrefs } from "@/lib/community-prefs";
 import { displayName, initialsFrom, priceLabel, type CommunitySummary, type PublicProfile } from "@/lib/format";
 
 const TABS = [
@@ -299,14 +299,17 @@ export default function SettingsView({
   };
 
   const prefOf = (group: CommunitySummary & { membership_status?: string }) =>
-    resolveGroupPref(prefs[group.slug], group.creator_id === userId);
+    resolveGroupPref(prefs[group.slug], group.creator_id === userId || group.slug === MOTHER_COMMUNITY_SLUG);
   const listedGroups = [...groups].sort((a, b) => Number(prefOf(b).pinned) - Number(prefOf(a).pinned));
   const switcherGroups = groups.filter((group) => prefOf(group).inSwitcher);
-  /* Skool keeps the communities you own at the top of the rail and drops a freshly pinned one
-     underneath them, so the order is: owned (pinned by default) then the ones you pinned. */
+  /* The founding community holds the top slot of the rail even when it was never pinned; every
+     other tile follows the pin order, where the community pinned last sits highest. */
+  const motherGroup = listedGroups.find((group) => group.slug === MOTHER_COMMUNITY_SLUG);
   const railGroups = [
-    ...listedGroups.filter((group) => group.creator_id === userId && prefOf(group).pinned),
-    ...listedGroups.filter((group) => group.creator_id !== userId && prefOf(group).pinned),
+    ...(motherGroup ? [motherGroup] : []),
+    ...listedGroups
+      .filter((group) => group.slug !== MOTHER_COMMUNITY_SLUG && prefOf(group).pinned)
+      .sort((a, b) => prefOf(b).pinnedAt - prefOf(a).pinnedAt),
   ];
 
   return (
@@ -362,11 +365,11 @@ export default function SettingsView({
                     listedGroups.map((group) => {
                       const owned = group.creator_id === userId;
                       const pending = group.membership_status === "pending";
-                      const state = resolveGroupPref(prefs[group.slug], owned);
+                      const state = resolveGroupPref(prefs[group.slug], owned || group.slug === MOTHER_COMMUNITY_SLUG);
                       return (
                         <div key={group.id} className="flex h-[41px] items-center gap-x-3">
                           <Link href={`/${group.slug}`} className="shrink-0">
-                            <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-[10px] bg-surface-3 text-[14px] font-bold text-fg">
+                            <span className="flex h-10 w-10 items-center justify-center overflow-hidden text-white rounded-[10px] bg-[#df1a1a] text-[14px] font-bold text-fg">
                               {group.avatar_url ? (
                                 // eslint-disable-next-line @next/next/no-img-element
                                 <img src={group.avatar_url} alt="" className="h-full w-full object-cover" />
@@ -417,7 +420,7 @@ export default function SettingsView({
                               }
                               aria-pressed={state.pinned}
                               disabled={pending}
-                              onClick={() => writeCommunityPref(group.slug, { pinned: !state.pinned })}
+                              onClick={() => writeCommunityPref(group.slug, { pinned: !state.pinned, pinnedAt: state.pinned ? 0 : Date.now() })}
                               className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-raise disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent ${
                                 state.pinned ? "text-fg" : "text-[#6f6f6f] hover:text-mut"
                               }`}
@@ -511,7 +514,7 @@ export default function SettingsView({
                     />
                   </label>
                   <p className="text-[13px] leading-[19px] text-mut sm:col-span-2">
-                    Your country is used to count members on the community map. Only totals are shown — never your exact location.
+                    Your country is used to count members on the community map. Only totals are shown â€” never your exact location.
                   </p>
                 </div>
 
@@ -604,7 +607,7 @@ export default function SettingsView({
                     disabled={whatsappSaving}
                     className={`${CARD_BUTTON} mt-3`}
                   >
-                    {whatsappSaving ? "Saving…" : "Save WhatsApp"}
+                    {whatsappSaving ? "Savingâ€¦" : "Save WhatsApp"}
                   </button>
                 </div>
 
@@ -615,8 +618,8 @@ export default function SettingsView({
                     onChange={(event) => setLocale(event.target.value as "en" | "ar")}
                     className={`${FIELD} mt-2`}
                   >
-                    <option value="en">🇺🇸 English</option>
-                    <option value="ar">🇪🇬 العربية</option>
+                    <option value="en">ðŸ‡ºðŸ‡¸ English</option>
+                    <option value="ar">ðŸ‡ªðŸ‡¬ Ø§Ù„Ø¹Ø±Ø¨ÙŠØ©</option>
                   </select>
                 </div>
 
@@ -651,7 +654,7 @@ export default function SettingsView({
                     <div>
                       <p className="text-[16px] font-bold leading-6 text-fg">Email delivery</p>
                       <p className="text-[14px] leading-[21px] text-mut">
-                        {emailReady ? `Connected · sending from ${emailFromAddress}` : "Not configured — add RESEND_API_KEY to .env.local."}
+                        {emailReady ? `Connected Â· sending from ${emailFromAddress}` : "Not configured â€” add RESEND_API_KEY to .env.local."}
                       </p>
                       <button
                         type="button"
@@ -659,7 +662,7 @@ export default function SettingsView({
                         disabled={!emailReady || testState === "sending"}
                         className={`${CARD_BUTTON} mt-3`}
                       >
-                        {testState === "sending" ? "Sending…" : "Send test email"}
+                        {testState === "sending" ? "Sendingâ€¦" : "Send test email"}
                       </button>
                       {testState === "sent" && (
                         <p className="mt-2 text-[13px] text-ok">Test email sent to {email}. Check your inbox.</p>

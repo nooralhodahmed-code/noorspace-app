@@ -85,7 +85,7 @@ function Avatar({
 }) {
   return (
     <span
-      className="flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-3 text-[12px] font-medium text-white"
+      className="flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#df1a1a] text-[12px] font-medium text-white"
       style={{ width: size, height: size }}
     >
       {profile?.avatar_url ? (
