@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ShieldAlert } from "lucide-react";
 import GroupSettingsDrawer from "./GroupSettingsDrawer";
 import JoinButton from "./JoinButton";
 import { createClient } from "@/utils/supabase/server";
@@ -42,7 +41,7 @@ export default async function GroupSidebar({ community, isMember, isLoggedIn = f
         {isOwner ? (
           <Link
             href={`/${community.slug}?sm=adminGeneral`}
-            className="relative flex h-[144px] w-full items-center justify-center overflow-hidden bg-gradient-to-br from-[#2f4f7d] via-[#3a5f52] to-[#8cab46]"
+            className="relative flex h-[144px] w-full items-center justify-center overflow-hidden bg-[#df1a1a]"
           >
             {community.cover_url ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -52,7 +51,7 @@ export default async function GroupSidebar({ community, isMember, isLoggedIn = f
             )}
           </Link>
         ) : (
-          <div className="relative h-[144px] w-full overflow-hidden bg-gradient-to-br from-[#2f4f7d] via-[#3a5f52] to-[#8cab46]">
+          <div className="relative h-[144px] w-full overflow-hidden bg-[#df1a1a]">
             {community.cover_url && (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={community.cover_url} alt="" className="h-full w-full object-cover" />
@@ -126,15 +125,6 @@ export default async function GroupSidebar({ community, isMember, isLoggedIn = f
               />
             )}
 
-            {isOwner && (
-              <Link
-                href={`/${community.slug}/-/reports`}
-                className="mt-2 flex h-9 w-full items-center justify-center gap-2 rounded-[6px] border border-[#444] text-[13px] font-bold text-[#909090] transition-colors hover:text-white"
-              >
-                <ShieldAlert size={14} />
-                Reports
-              </Link>
-            )}
           </div>
         </div>
       </div>
@@ -150,14 +140,14 @@ export default async function GroupSidebar({ community, isMember, isLoggedIn = f
                 className="flex items-center gap-2.5 hover:opacity-90"
               >
                 <span
-                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
+                  className={`flex h-[27px] w-[27px] shrink-0 items-center justify-center rounded-full text-[16px] font-bold ${
                     index === 0
-                      ? "bg-[#f0b429] text-ink"
+                      ? "bg-[#f8d481] text-[#ffffff]"
                       : index === 1
-                        ? "bg-[#c9ccd1] text-ink"
+                        ? "bg-[#909090] text-[#ffffff]"
                         : index === 2
-                          ? "bg-[#cd7f32] text-white"
-                          : "bg-surface-3 text-mut"
+                          ? "bg-[#a77b53] text-[#ffffff]"
+                          : "text-[#909090]"
                   }`}
                 >
                   {index + 1}
@@ -176,12 +166,14 @@ export default async function GroupSidebar({ community, isMember, isLoggedIn = f
             ))}
           </div>
 
-          <Link
-            href={`/${community.slug}/-/leaderboards`}
-            className="mt-3 block text-[13px] font-medium text-link hover:underline"
-          >
-            See all leaderboards
-          </Link>
+          {leaderboard.length > 5 && (
+            <Link
+              href={`/${community.slug}/-/leaderboards`}
+              className="mt-3 block text-[13px] font-medium text-link hover:underline"
+            >
+              See all leaderboards
+            </Link>
+          )}
         </div>
       )}
 

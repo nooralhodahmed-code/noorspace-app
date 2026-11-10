@@ -71,6 +71,15 @@ Sidebar group card (owner): 271 wide, `padding 16` → 239 content, white, radiu
 Our light theme maps `text-[#909090]` to `#64645f` for contrast, so those labels read one step darker
 than Skool; sizes and spacing match exactly.
 
+Skool's light palette (all matched in `app/theme-light.css`): page `#f8f7f5`, primary copy `#202124`,
+secondary copy `#909090`, hairline `#e4e4e4`, link `#2e6ef5`, cards `#ffffff`.
+No cover photo → the 144px cover slot is solid red `#df1a1a` with white `16px/400` "Upload cover photo";
+it is never a gradient.
+
+Leaderboard rank badge (skool.com/skoolers/-/leaderboards): 27px circle, `16px/700` white number —
+#1 `#f8d481`, #2 `#909090`, #3 `#a77b53`, 4th and below transparent with `#909090` text. The sidebar
+card lists five rows and only shows "See all leaderboards" when there are more than five.
+
 ## Measured: sidebar join CTA (241×48, radius 4, `16px/700`, ink on `#f5d97b`)
 The label always carries the real terms — never a generic word:
 - free group → `JOIN GROUP` on Skool's own free "Skoolers" community (we render `JOIN FOR FREE`
