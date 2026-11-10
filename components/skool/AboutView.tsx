@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Lock, Star, Tag, Users } from "lucide-react";
+import { videoEmbedUrl } from "@/lib/video";
 import AboutDescription from "./AboutDescription";
 import AboutMediaUploader from "./AboutMediaUploader";
 import GroupSidebar from "./GroupSidebar";
@@ -117,7 +118,11 @@ export default function AboutView({
                 </Link>
               </div>
 
-              <AboutMediaUploader communityId={community.id} initialMedia={media} />
+              <AboutMediaUploader
+                communityId={community.id}
+                initialMedia={media}
+                initialVideo={community.landing_video_url ?? null}
+              />
 
               <AboutDescription communityId={community.id} initial={community.description} />
 
@@ -168,6 +173,18 @@ export default function AboutView({
                   )}
                 </div>
               </div>
+
+              {community.landing_video_url && videoEmbedUrl(community.landing_video_url) && (
+                <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[10px] bg-black">
+                  <iframe
+                    src={videoEmbedUrl(community.landing_video_url) ?? ""}
+                    title="Community intro video"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                    className="absolute inset-0 h-full w-full"
+                  />
+                </div>
+              )}
 
               {media.length > 0 && (
                 <div className="flex gap-2 overflow-x-auto">

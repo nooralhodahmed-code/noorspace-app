@@ -18,6 +18,7 @@ const COMMUNITY_COLUMNS = [
   "avatar_url",
   "cover_url",
   "media_urls",
+  "landing_video_url",
   "category",
   "language",
   "member_count",

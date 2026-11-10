@@ -6,6 +6,7 @@ export type CommunitySummary = {
   avatar_url: string | null;
   cover_url: string | null;
   media_urls?: string[] | null;
+  landing_video_url?: string | null;
   category: string | null;
   language: string | null;
   member_count: number | null;
