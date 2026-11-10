@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Loader2, Eye, EyeOff, Pin } from "lucide-react";
+import { Loader2, Eye, EyeOff, MapPin, Pin } from "lucide-react";
 import TopBar from "./TopBar";
 import GroupRail from "./GroupRail";
 import PasswordInput from "./PasswordInput";
@@ -46,6 +46,12 @@ const CARD_BUTTON =
   "flex h-10 shrink-0 items-center justify-center rounded-[4px] border-[0.8px] border-line px-8 text-[14px] font-bold text-fg transition-colors hover:bg-raise disabled:cursor-not-allowed disabled:opacity-50";
 const FIELD =
   "h-[52px] w-full rounded-[4px] border-[0.8px] border-line bg-surface px-3.5 text-[16px] text-fg outline-none focus:border-accent";
+/* Skool's outlined field: a 52-tall box with the label sitting on the top border (13px, surface
+   background behind it) — first/last name, URL, location and country all use it. */
+const OUTLINED = "relative block h-[52px] w-full rounded-[4px] border-[0.8px] border-line";
+const OUTLINED_LABEL =
+  "pointer-events-none absolute -top-[9px] left-3 bg-surface px-[5px] text-[13px] leading-[19.5px] text-mut";
+const OUTLINED_INPUT = "h-full w-full bg-transparent px-3.5 text-[16px] leading-6 text-fg outline-none";
 
 function Switch({ on, onChange }: { on: boolean; onChange: (value: boolean) => void }) {
   return (
@@ -85,7 +91,10 @@ export default function SettingsView({
   const [tab, setTab] = useState<Tab>(initial);
 
   const [fullName, setFullName] = useState(profile?.full_name ?? "");
-  const [displayNameValue, setDisplayNameValue] = useState(profile?.display_name ?? "");
+  const [displayNameValue] = useState(profile?.display_name ?? "");
+  const [firstName, ...lastNameParts] = (fullName ?? "").split(/\s+/);
+  const lastName = lastNameParts.join(" ");
+  const [locationOpen, setLocationOpen] = useState(false);
   const [username, setUsername] = useState(profile?.username ?? "");
   const [bio, setBio] = useState(profile?.bio ?? "");
   const [avatarUrl, setAvatarUrl] = useState(profile?.avatar_url ?? "");
@@ -434,9 +443,9 @@ export default function SettingsView({
             )}
 
             {tab === "Profile" && (
-              <div className="mt-8 flex flex-col gap-6">
-                <div className="flex items-center gap-4">
-                  <span className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-full bg-surface-3 text-lg font-bold text-fg">
+              <div className="mt-8 flex flex-col gap-8">
+                <div className="flex items-center gap-6">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#df1a1a] text-[15px] font-bold text-white">
                     {avatarUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={avatarUrl} alt="" className="h-full w-full object-cover" />
@@ -444,7 +453,7 @@ export default function SettingsView({
                       initialsFrom(displayName(profile))
                     )}
                   </span>
-                  <label className={`${CARD_BUTTON} cursor-pointer`}>
+                  <label className="cursor-pointer text-[14px] leading-[21px] text-fg hover:underline">
                     Change profile photo
                     <input
                       type="file"
@@ -458,67 +467,114 @@ export default function SettingsView({
                   </label>
                 </div>
 
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <label className="block">
-                    <span className="mb-1.5 block text-[16px] font-bold leading-6 text-fg">Full name</span>
-                    <input value={fullName} onChange={(event) => setFullName(event.target.value)} className={FIELD} />
-                  </label>
-                  <label className="block">
-                    <span className="mb-1.5 block text-[16px] font-bold leading-6 text-fg">Display name</span>
-                    <input
-                      value={displayNameValue}
-                      onChange={(event) => setDisplayNameValue(event.target.value)}
-                      className={FIELD}
-                    />
-                  </label>
-                  <label className="block sm:col-span-2">
-                    <span className="mb-1.5 block text-[16px] font-bold leading-6 text-fg">Username</span>
-                    <input value={username} onChange={(event) => setUsername(event.target.value)} className={FIELD} />
-                  </label>
-                  <label className="block sm:col-span-2">
-                    <span className="mb-1.5 block text-[16px] font-bold leading-6 text-fg">Bio</span>
-                    <textarea
-                      value={bio}
-                      onChange={(event) => setBio(event.target.value.slice(0, 160))}
-                      rows={3}
-                      className="w-full resize-none rounded-[4px] border-[0.8px] border-line bg-surface p-3 text-[16px] leading-6 text-fg outline-none focus:border-accent"
-                    />
-                    <span className="mt-1 block text-[13px] text-mut">{bio.length} / 160</span>
+                <div className="flex flex-col gap-4">
+                  <div className="flex gap-4">
+                    <label className={OUTLINED}>
+                      <span className={OUTLINED_LABEL}>First Name</span>
+                      <input
+                        value={firstName}
+                        onChange={(event) => setFullName(`${event.target.value} ${lastName}`.trim())}
+                        className={OUTLINED_INPUT}
+                      />
+                    </label>
+                    <label className={OUTLINED}>
+                      <span className={OUTLINED_LABEL}>Last Name</span>
+                      <input
+                        value={lastName}
+                        onChange={(event) => setFullName(`${firstName} ${event.target.value}`.trim())}
+                        className={OUTLINED_INPUT}
+                      />
+                    </label>
+                  </div>
+
+                  <label className={OUTLINED}>
+                    <span className={OUTLINED_LABEL}>URL</span>
+                    <span className="flex h-full items-center px-3.5 text-[16px] leading-6 text-mut">
+                      noorspace.com/@
+                      <input
+                        value={username}
+                        onChange={(event) => setUsername(event.target.value.replace(/\s+/g, "-"))}
+                        className="min-w-0 flex-1 bg-transparent text-fg outline-none"
+                      />
+                    </span>
                   </label>
 
-                  <label className="block">
-                    <span className="mb-1.5 block text-[16px] font-bold leading-6 text-fg">Country</span>
-                    <select
-                      value={country}
-                      onChange={(event) => setCountry(event.target.value)}
-                      className={FIELD}
-                    >
-                      <option value="">Not set</option>
-                      {COUNTRIES.map((item) => (
-                        <option key={item.code} value={item.code}>
-                          {item.name}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="block">
-                    <span className="mb-1.5 block text-[16px] font-bold leading-6 text-fg">City</span>
+                  <div>
+                    <label className={`${OUTLINED} h-auto min-h-[66px]`}>
+                      <span className={OUTLINED_LABEL}>Bio</span>
+                      <textarea
+                        value={bio}
+                        onChange={(event) => setBio(event.target.value.slice(0, 150))}
+                        rows={2}
+                        className="block w-full resize-none bg-transparent px-3.5 pb-3 pt-[22px] text-[16px] leading-6 text-fg outline-none"
+                      />
+                    </label>
+                    <p className="mt-1 text-right text-[13px] leading-[19.5px] text-mut">{bio.length} / 150</p>
+                  </div>
+
+                  <label className={OUTLINED}>
+                    <span className={OUTLINED_LABEL}>Location</span>
                     <input
                       value={city}
                       onChange={(event) => setCity(event.target.value)}
-                      placeholder="e.g. Cairo"
-                      className={FIELD}
+                      className={OUTLINED_INPUT}
                     />
                   </label>
-                  <p className="text-[13px] leading-[19px] text-mut sm:col-span-2">
-                    Your country is used to count members on the community map. Only totals are shown â€” never your exact location.
+
+                  <div className="flex items-center justify-between gap-4">
+                    <button
+                      type="button"
+                      onClick={() => setLocationOpen(!locationOpen)}
+                      className="flex items-center gap-2 text-[14px] leading-[21px] text-fg hover:underline"
+                    >
+                      <MapPin size={18} />
+                      Change my map location
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCity("");
+                        setCountry("");
+                      }}
+                      className="text-[13px] leading-[19.5px] text-mut hover:text-fg"
+                    >
+                      Remove my map location
+                    </button>
+                  </div>
+
+                  {locationOpen && (
+                    <label className={OUTLINED}>
+                      <span className={OUTLINED_LABEL}>Country</span>
+                      <select
+                        value={country}
+                        onChange={(event) => setCountry(event.target.value)}
+                        className={OUTLINED_INPUT}
+                      >
+                        <option value="">Not set</option>
+                        {COUNTRIES.map((item) => (
+                          <option key={item.code} value={item.code}>
+                            {item.name}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
+
+                  <p className="text-[13px] leading-[19.5px] text-mut">
+                    Your country is used to count members on the community map. Only totals are shown, never your exact
+                    location.
                   </p>
                 </div>
 
                 {profileError && <p className="text-[13px] text-danger">{profileError}</p>}
                 {profileMessage && <p className="text-[13px] text-ok">{profileMessage}</p>}
 
-                <button type="button" onClick={saveProfile} disabled={savingProfile} className={`${CARD_BUTTON} self-start`}>
+                <button
+                  type="button"
+                  onClick={saveProfile}
+                  disabled={savingProfile}
+                  className="flex h-12 w-[190px] items-center justify-center gap-2 rounded-[4px] bg-accent text-[16px] font-bold uppercase text-[#202124] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+                >
                   {savingProfile && <Loader2 size={14} className="animate-spin" />}
                   Update profile
                 </button>

@@ -494,6 +494,24 @@ the page was full-bleed — that was measured in a 903-wide tab where 1085 could
 - Empty states use Skool's own words: Payouts "Payouts for community and affiliate earnings.",
   Payment history "You have no payments.", Payment methods shows just its title.
 
+## Measured: Settings Profile tab (skool.com/settings?t=profile)
+
+Inside the same 780-wide panel (padding 32 → 714 content):
+- Title `20px/700`, then **48px** below it a **48×48 round** photo with `Change profile photo` at `14px`
+  (24 gap).
+- `First Name` + `Last Name` side by side (`gap 16`), then `URL` (shows `skool.com/@handle`), then `Bio`,
+  then `Location`, each an **outlined field 52 tall** (radius 4, hairline) whose **13px label sits on the
+  top border** (5px horizontal padding, surface behind it); text `16px/400`, `padding 0 14`.
+- Bio is a 2-row box (`66` tall, `padding 6px 14px 12px`) with `n / 150` at `13px #909090` bottom-right.
+- Under Location: a pin glyph + `Change my map location` (`14px`, ink) on the left and
+  `Remove my map location` (`13px #909090`) on the right.
+- Collapsible rows (`Social links`, `Membership visibility`, `Myers Briggs`, `Advanced`) are `16px/700`
+  lh 24, 56 apart; `UPDATE PROFILE` is **190×48**, radius 4, `16px/700` uppercase (`padding 0 32`).
+- Ours keeps photo, names, URL (`noorspace.com/@` prefix), bio + 150 counter, location + the two map
+  actions (the map action reveals our country select) and `UPDATE PROFILE`. **Myers Briggs and Advanced
+  are deliberately not cloned** (product owner), and `Social links`/`Membership visibility` wait for
+  backing columns — no fake collapses.
+
 ## Avatars: one picture everywhere
 
 A person is drawn from **`profiles.avatar_url`** and a community from **`communities.avatar_url`** — the
