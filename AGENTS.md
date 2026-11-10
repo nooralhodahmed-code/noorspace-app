@@ -436,9 +436,9 @@ input carries the query (`value="news"`), and the results page has no second inp
   tabs): `Community <n>`, `Classroom <n>`, `Members <n>`. The counts are the **totals** of each scope,
   not the match counts, and the active scope is inert (`pointer-events: none`).
 - Then one results line: `0 results for "news" in Community` (that count *is* the match count).
-- Ours follows that: the header form posts `q` to `/{slug}/-/search` and keeps the query in the box
-  (`defaultValue` from `?q`), the page renders only the scope row at `y 144` (`16px`, active bold) and
-  the results line, then the results for the active scope.
+- Ours follows that geometry but **search itself is switched off until launch** (product-owner call,
+  it ships with payments): the header keeps Skool's box as an inert 48-tall `#444444` placeholder
+  (no `<input>`, nothing submits), `/‑/search` is deleted, and `AGENTS.md` records it as pending.
 
 ## Course page row menu (owner, hover a page row)
 

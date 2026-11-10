@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import {
   Bell,
   ChevronRight,
@@ -39,7 +39,6 @@ type Props = {
   showTabs?: boolean;
   viewer?: { name: string; avatar_url: string | null; username?: string | null; email?: string | null } | null;
   variant?: "app" | "marketing";
-  searchPlaceholder?: string;
 };
 
 function GroupMark({ group, size = 40, radius = 10 }: { group?: NavGroup | null; size?: number; radius?: number }) {
@@ -66,11 +65,8 @@ export default function TopBar({
   showTabs = true,
   viewer,
   variant = "app",
-  searchPlaceholder,
 }: Props) {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const searchQuery = searchParams.get("q") ?? "";
   const { locale, setLocale, t } = useLocale();
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuQuery, setMenuQuery] = useState("");
@@ -174,8 +170,6 @@ export default function TopBar({
     };
   }, [isLoggedIn]);
 
-  const searchAction = group ? `/${group.slug}/-/search` : "/discovery";
-  const placeholder = searchPlaceholder ?? (group ? t("header.search") : t("header.searchAnything"));
   const filteredGroups = groups.filter((item) => item.name.toLowerCase().includes(menuQuery.trim().toLowerCase()));
 
   return (
@@ -282,18 +276,18 @@ export default function TopBar({
           </div>
 
           {variant === "app" && group && (
-            <form action={searchAction} className="mx-auto hidden min-w-0 flex-1 justify-center px-2 md:flex">
-              <div className="relative flex h-12 w-full max-w-[625px] items-center">
+            <div
+              aria-disabled="true"
+              title="Search is coming later"
+              className="relative mx-auto hidden h-12 w-full max-w-[625px] cursor-default items-center px-2 md:flex"
+            >
+              <div className="relative flex h-12 w-full items-center">
                 <Search size={18} className="pointer-events-none absolute start-4 text-mut" />
-                <input
-                  key={searchQuery}
-                  name="q"
-                  defaultValue={searchQuery}
-                  placeholder={placeholder}
-                  className="h-12 w-full rounded-[10px] bg-[#444444] ps-10 pe-3 text-[16px] text-fg outline-none placeholder:text-mut"
-                />
+                <span className="flex h-12 w-full items-center rounded-[10px] bg-[#444444] ps-10 pe-3 text-[16px] text-mut">
+                  {t("header.search")}
+                </span>
               </div>
-            </form>
+            </div>
           )}
 
           <div className="ml-auto flex items-center">
