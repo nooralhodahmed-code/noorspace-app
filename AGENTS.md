@@ -472,14 +472,18 @@ the page was full-bleed — that was measured in a 903-wide tab where 1085 could
   with name `14px/700` lh 21 and `N members • <price|Pending>` at `13px #909090` lh 19.5, then a
   right cluster `gap 8`: `Settings` **132×40**, radius 4, `0.8px` hairline, `padding 0 32px`,
   `14px/700` **#909090**, `margin-right 8`, followed by two **40×40 round** icon buttons (20px glyphs,
-  #909090, 40% when disabled) — **eye = hide/show from sidebar** (disabled for a community you own)
-  and **pin = pin/unpin to sidebar**. List starts `margin-top 32` with `gap 24`; the panel itself is
+  #909090, 40% when disabled). List starts `margin-top 32` with `gap 24`; the panel is
   `height: fit-content` (it does **not** stretch to the viewport).
-- Icon state is the truth of the preference: **active = accent** (`EyeOff` + filled `Pin`), inactive =
-  muted; `aria-pressed` mirrors it, and the row order puts pinned communities first. Pin is disabled
-  for a `pending` membership (Skool's ACQ row), eye is disabled when you created the community.
-  The preference is stored per browser under `noorspace.community-prefs` (`lib/community-prefs.ts`)
-  and the left rail reads it, so hiding really removes the tile and pinning really moves it up.
+- The two icons are two independent switches, not one "hide":
+  - **eye = the header group switcher.** Open + bold (`Eye`, `stroke-width 2.5`, ink) means the group is
+    listed in the switcher; closed + grey (`EyeOff`, `#6f6f6f`) means it is not.
+  - **pin = the left rail.** Filled (`fill: currentColor`, ink) means the group keeps a tile; outline +
+    grey means it has none. A newly pinned group lands **under** the communities you own, which are
+    pinned by default.
+  - Defaults: every community you **joined** is in the switcher and not pinned; every community you
+    **created** (e.g. `noOrSpacors`) is pinned and left out of the switcher. State lives per browser in
+    `noorspace.community-prefs` (`lib/community-prefs.ts`, `resolveGroupPref`), the header switcher and
+    the rail both read it, and a pending join can't be pinned until it is approved.
 - The list is built from the viewer's memberships (`active` **and** `pending`, pending prints
   `• Pending` instead of the price) merged with every community they created, so a new join or a new
   community shows up on the next render. `getViewerCommunities` stays active-only for the rest of the

@@ -1,8 +1,20 @@
-export type CommunityPref = { pinned?: boolean; hidden?: boolean };
+export type CommunityPref = { pinned?: boolean; inSwitcher?: boolean };
 export type CommunityPrefs = Record<string, CommunityPref>;
 
 const KEY = "noorspace.community-prefs";
 export const COMMUNITY_PREFS_EVENT = "noorspace:community-prefs";
+
+/* Two independent switches, like Skool's settings rows:
+   - `inSwitcher` = the group is listed in the header group switcher,
+   - `pinned` = the group keeps a tile in the left rail.
+   Defaults follow ownership: a community you created lives in the rail and is left out of the
+   switcher; a community you joined is in the switcher and not pinned. */
+export function resolveGroupPref(pref: CommunityPref | undefined, owned: boolean) {
+  return {
+    inSwitcher: pref?.inSwitcher ?? !owned,
+    pinned: pref?.pinned ?? owned,
+  };
+}
 
 export function readCommunityPrefs(): CommunityPrefs {
   if (typeof window === "undefined") return {};
@@ -21,7 +33,7 @@ export function writeCommunityPref(slug: string, patch: CommunityPref) {
   try {
     window.localStorage.setItem(KEY, JSON.stringify(all));
   } catch {
-    // storage can be unavailable; the sidebar still renders the default order
+    // storage can be unavailable; the switcher and the rail then keep their defaults
   }
   window.dispatchEvent(new Event(COMMUNITY_PREFS_EVENT));
 }

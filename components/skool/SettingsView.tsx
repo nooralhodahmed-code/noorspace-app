@@ -13,7 +13,7 @@ import { createClient } from "@/utils/supabase/client";
 import { COUNTRIES } from "@/lib/countries";
 import NotificationPrefsForm from "./NotificationPrefsForm";
 import { useLocale } from "./LocaleProvider";
-import { COMMUNITY_PREFS_EVENT, readCommunityPrefs, writeCommunityPref, type CommunityPrefs } from "@/lib/community-prefs";
+import { COMMUNITY_PREFS_EVENT, readCommunityPrefs, resolveGroupPref, writeCommunityPref, type CommunityPrefs } from "@/lib/community-prefs";
 import { displayName, initialsFrom, priceLabel, type CommunitySummary, type PublicProfile } from "@/lib/format";
 
 const TABS = [
@@ -298,17 +298,23 @@ export default function SettingsView({
     }
   };
 
-  const visibleGroups = groups.filter((group) => (group.membership_status ?? "active") !== "pending");
-  const listedGroups = [...groups].sort(
-    (a, b) => Number(Boolean(prefs[b.slug]?.pinned)) - Number(Boolean(prefs[a.slug]?.pinned))
-  );
+  const prefOf = (group: CommunitySummary & { membership_status?: string }) =>
+    resolveGroupPref(prefs[group.slug], group.creator_id === userId);
+  const listedGroups = [...groups].sort((a, b) => Number(prefOf(b).pinned) - Number(prefOf(a).pinned));
+  const switcherGroups = groups.filter((group) => prefOf(group).inSwitcher);
+  /* Skool keeps the communities you own at the top of the rail and drops a freshly pinned one
+     underneath them, so the order is: owned (pinned by default) then the ones you pinned. */
+  const railGroups = [
+    ...listedGroups.filter((group) => group.creator_id === userId && prefOf(group).pinned),
+    ...listedGroups.filter((group) => group.creator_id !== userId && prefOf(group).pinned),
+  ];
 
   return (
     <div className="min-h-screen bg-ink">
       <TopBar
         isLoggedIn
         showTabs={false}
-        groups={visibleGroups.map(({ slug, name, avatar_url }) => ({ slug, name, avatar_url }))}
+        groups={switcherGroups.filter((group) => group.membership_status !== "pending").map(({ slug, name, avatar_url }) => ({ slug, name, avatar_url }))}
         viewer={{
           name: displayName(profile),
           avatar_url: profile?.avatar_url ?? null,
@@ -316,7 +322,10 @@ export default function SettingsView({
           email,
         }}
       />
-      <GroupRail groups={visibleGroups} currentSlug="" />
+      <GroupRail
+        groups={railGroups.filter((group) => group.membership_status !== "pending")}
+        currentSlug=""
+      />
 
       <main className="mx-auto w-full max-w-[1085px] px-3 pb-24 pt-8 md:px-0">
         <div className="flex flex-col gap-8 md:flex-row">
@@ -351,9 +360,9 @@ export default function SettingsView({
                     </p>
                   ) : (
                     listedGroups.map((group) => {
-                      const pref = prefs[group.slug] ?? {};
                       const owned = group.creator_id === userId;
                       const pending = group.membership_status === "pending";
+                      const state = resolveGroupPref(prefs[group.slug], owned);
                       return (
                         <div key={group.id} className="flex h-[41px] items-center gap-x-3">
                           <Link href={`/${group.slug}`} className="shrink-0">
@@ -384,33 +393,36 @@ export default function SettingsView({
                             </Link>
                             <button
                               type="button"
-                              title={owned ? "You can't hide a community you own" : pref.hidden ? "Show in sidebar" : "Hide from sidebar"}
-                              aria-pressed={Boolean(pref.hidden)}
-                              disabled={owned}
-                              onClick={() => writeCommunityPref(group.slug, { hidden: !pref.hidden })}
-                              className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-raise disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent ${
-                                pref.hidden ? "text-accent hover:text-accent" : "text-mut hover:text-fg"
+                              title={state.inSwitcher ? "Hide from group switcher" : "Show in group switcher"}
+                              aria-pressed={state.inSwitcher}
+                              onClick={() => writeCommunityPref(group.slug, { inSwitcher: !state.inSwitcher })}
+                              className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-raise ${
+                                state.inSwitcher ? "text-fg" : "text-[#6f6f6f] hover:text-mut"
                               }`}
                             >
-                              {pref.hidden ? <EyeOff size={20} /> : <Eye size={20} />}
+                              {state.inSwitcher ? (
+                                <Eye size={20} strokeWidth={2.5} />
+                              ) : (
+                                <EyeOff size={20} strokeWidth={1.75} />
+                              )}
                             </button>
                             <button
                               type="button"
                               title={
                                 pending
                                   ? "You can pin this once you're approved"
-                                  : pref.pinned
+                                  : state.pinned
                                     ? "Unpin from sidebar"
                                     : "Pin to sidebar"
                               }
-                              aria-pressed={Boolean(pref.pinned)}
+                              aria-pressed={state.pinned}
                               disabled={pending}
-                              onClick={() => writeCommunityPref(group.slug, { pinned: !pref.pinned })}
+                              onClick={() => writeCommunityPref(group.slug, { pinned: !state.pinned })}
                               className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-raise disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent ${
-                                pref.pinned ? "text-accent hover:text-accent" : "text-mut hover:text-fg"
+                                state.pinned ? "text-fg" : "text-[#6f6f6f] hover:text-mut"
                               }`}
                             >
-                              <Pin size={20} fill={pref.pinned ? "currentColor" : "none"} />
+                              <Pin size={20} fill={state.pinned ? "currentColor" : "none"} />
                             </button>
                           </div>
                         </div>

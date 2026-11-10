@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { COMMUNITY_PREFS_EVENT, readCommunityPrefs, type CommunityPrefs } from "@/lib/community-prefs";
 import {
   Bell,
   ChevronRight,
@@ -76,6 +77,13 @@ export default function TopBar({
   const [langOpen, setLangOpen] = useState(false);
   const [unread, setUnread] = useState(0);
   const [unreadChats, setUnreadChats] = useState(0);
+  const [groupPrefs, setGroupPrefs] = useState<CommunityPrefs>({});
+  useEffect(() => {
+    const sync = () => setGroupPrefs(readCommunityPrefs());
+    sync();
+    window.addEventListener(COMMUNITY_PREFS_EVENT, sync);
+    return () => window.removeEventListener(COMMUNITY_PREFS_EVENT, sync);
+  }, []);
   const menuRef = useRef<HTMLDivElement>(null);
   const bellRef = useRef<HTMLDivElement>(null);
   const userMenuRef = useRef<HTMLDivElement>(null);
@@ -170,7 +178,9 @@ export default function TopBar({
     };
   }, [isLoggedIn]);
 
-  const filteredGroups = groups.filter((item) => item.name.toLowerCase().includes(menuQuery.trim().toLowerCase()));
+  const filteredGroups = groups
+    .filter((item) => groupPrefs[item.slug]?.inSwitcher !== false)
+    .filter((item) => item.name.toLowerCase().includes(menuQuery.trim().toLowerCase()));
 
   return (
     <>
