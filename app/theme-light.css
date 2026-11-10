@@ -101,6 +101,13 @@
 [data-theme="light"] .hover\:bg-white\/\[0\.08\]:hover {
   background-color: rgba(0, 0, 0, 0.05);
 }
+/* The hard-coded text remaps above match a plain class, so they beat Tailwind's
+   `hover:text-fg` (same specificity, later in the sheet). Re-assert the hover colour
+   after them — otherwise grey text never darkens on hover in light mode. */
+[data-theme="light"] .hover\:text-fg:hover,
+[data-theme="light"] .group:hover .group-hover\:text-fg {
+  color: #202124;
+}
 
 /* ---------- shared primitives ---------- */
 [data-theme="light"] .sk-card,

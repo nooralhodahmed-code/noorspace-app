@@ -54,6 +54,7 @@ export default function ReviewsSection({
   myReview: { rating: number; body: string | null } | null;
 }) {
   const [sort, setSort] = useState<"Top" | "Recent">("Top");
+  const [writeOpen, setWriteOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [visible, setVisible] = useState(PAGE);
   const [viewerId, setViewerId] = useState<string | null>(null);
@@ -100,55 +101,65 @@ export default function ReviewsSection({
   }, [reviews, sort, removedIds]);
 
   return (
-    <section className="mt-8">
-      <div className="flex h-[35px] items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <Star size={22} className="fill-[#ffbd25] text-[#ffbd25]" />
-          <span className="text-[23px] font-bold leading-[34px] text-[#e4e4e4]">
-            {ratingCount > 0
-              ? `${(ratingAvg ?? 0).toFixed(1)} · ${ratingCount} review${ratingCount === 1 ? "" : "s"}`
-              : "No reviews yet"}
-          </span>
-        </div>
-
-        {reviews.length > 1 && (
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => setMenuOpen((open) => !open)}
-              aria-label="Sort reviews"
-              className="flex h-10 w-10 items-center justify-center rounded-md text-white/70 hover:bg-white/10 hover:text-white"
-            >
-              <ArrowUpDown size={16} />
-            </button>
-            {menuOpen && (
-              <>
-                <div className="fixed inset-0 z-[60]" onClick={() => setMenuOpen(false)} />
-                <div className="absolute right-0 top-11 z-[61] w-[132px] rounded-[10px] bg-[#333] py-2 shadow-[0_4px_8.4px_rgba(0,0,0,0.75)]">
-                  {(["Top", "Recent"] as const).map((option) => (
-                    <button
-                      key={option}
-                      type="button"
-                      onClick={() => {
-                        setSort(option);
-                        setMenuOpen(false);
-                        setVisible(PAGE);
-                      }}
-                      className={`block w-full px-4 py-2 text-left text-[16px] font-bold ${
-                        sort === option ? "bg-accent text-ink" : "text-[#e4e4e4] hover:text-white"
-                      }`}
-                    >
-                      {option}
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
+    <section className={ratingCount > 0 ? "mt-8" : "mt-6"}>
+      {ratingCount > 0 && (
+        <div className="flex h-[35px] items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <Star size={22} className="fill-[#ffbd25] text-[#ffbd25]" />
+            <span className="text-[23px] font-bold leading-[34px] text-[#e4e4e4]">
+              {(ratingAvg ?? 0).toFixed(1)} · {ratingCount} review{ratingCount === 1 ? "" : "s"}
+            </span>
           </div>
-        )}
-      </div>
 
-      {canReview && (editing || !myReview) && (
+          {reviews.length > 1 && (
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setMenuOpen((open) => !open)}
+                aria-label="Sort reviews"
+                className="flex h-10 w-10 items-center justify-center rounded-md text-white/70 hover:bg-white/10 hover:text-white"
+              >
+                <ArrowUpDown size={16} />
+              </button>
+              {menuOpen && (
+                <>
+                  <div className="fixed inset-0 z-[60]" onClick={() => setMenuOpen(false)} />
+                  <div className="absolute right-0 top-11 z-[61] w-[132px] rounded-[10px] bg-[#333] py-2 shadow-[0_4px_8.4px_rgba(0,0,0,0.75)]">
+                    {(["Top", "Recent"] as const).map((option) => (
+                      <button
+                        key={option}
+                        type="button"
+                        onClick={() => {
+                          setSort(option);
+                          setMenuOpen(false);
+                          setVisible(PAGE);
+                        }}
+                        className={`block w-full px-4 py-2 text-left text-[16px] font-bold ${
+                          sort === option ? "bg-accent text-ink" : "text-[#e4e4e4] hover:text-white"
+                        }`}
+                      >
+                        {option}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {canReview && !myReview && !editing && !writeOpen && (
+        <button
+          type="button"
+          onClick={() => setWriteOpen(true)}
+          className="mt-4 h-6 cursor-pointer text-[16px] font-bold text-[#909090] transition-colors hover:text-fg"
+        >
+          Write a review
+        </button>
+      )}
+
+      {canReview && (editing || (writeOpen && !myReview)) && (
         <div className="mt-4">
           <ReviewForm
             key={editing ? `edit-${myReview?.rating ?? 0}-${myReview?.body ?? ""}` : "new"}
@@ -157,8 +168,12 @@ export default function ReviewsSection({
             onSaved={(saved) => {
               setMyReview(saved);
               setEditing(false);
+              setWriteOpen(false);
             }}
-            onCancel={editing ? () => setEditing(false) : undefined}
+            onCancel={() => {
+              if (editing) setEditing(false);
+              else setWriteOpen(false);
+            }}
           />
         </div>
       )}

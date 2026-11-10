@@ -64,6 +64,7 @@ export default function AboutView({
 }: Props) {
   const members = community.member_count ?? 0;
   const media = (community.media_urls ?? []).filter(Boolean);
+  const hasLandingMedia = Boolean(community.cover_url) || Boolean(community.landing_video_url) || media.length > 0;
   const ratingCount = community.rating_count || reviews.length;
   const ratingAvg =
     community.rating_avg ??
@@ -106,14 +107,14 @@ export default function AboutView({
             {/* Skool's owner About page is the landing-page editor, measured on
                 skool.com/first-try-5070/about: card 770 wide (24/32/20 padding), title row 35px,
                 preview panel 704x397 on the page grey, gold tint strip 79px, then the meta row. */}
-            <article className="rounded-[10px] border border-line bg-[#333] px-8 pb-5 pt-6">
+            <article className="rounded-[10px] border-[0.8px] border-line bg-[#333] px-8 pb-5 pt-6">
               <div className="flex h-[35px] items-center justify-between">
-                <h1 className="min-w-0 truncate text-[23px] font-bold leading-[34px] text-[#e4e4e4]">
+                <h1 className="min-w-0 truncate text-[23px] font-bold leading-[34.5px] text-[#e4e4e4]">
                   {community.name}
                 </h1>
                 <Link
                   href={`/${community.slug}/about?view=member`}
-                  className="shrink-0 text-[14px] text-[#909090] hover:underline"
+                  className="shrink-0 text-[16px] font-bold text-[#909090] transition-colors hover:text-fg"
                 >
                   View as member
                 </Link>
@@ -151,77 +152,73 @@ export default function AboutView({
     <main className="mx-auto w-full max-w-[1085px] px-3 pb-24 pt-[39px]">
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-[770px_271px] lg:gap-[44px]">
         <div>
-          <article className="rounded-[10px] bg-[#333] px-8 pb-5 pt-6">
+          <article className="rounded-[10px] border-[0.8px] border-line bg-[#333] px-8 pb-5 pt-6">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h1 className="text-[23px] font-bold leading-[34px] text-[#e4e4e4]">{community.name}</h1>
+                <h1 className="text-[23px] font-bold leading-[34.5px] text-[#e4e4e4]">{community.name}</h1>
                 {ratingCount > 0 && <RatingLine avg={ratingAvg} count={ratingCount} />}
               </div>
               {canEdit && (
                 <Link
                   href={`/${community.slug}/about`}
-                  className="mt-1 shrink-0 text-[14px] text-[#909090] hover:underline"
+                  className="mt-1 shrink-0 text-[16px] font-bold text-[#909090] transition-colors hover:text-fg"
                 >
                   View as owner
                 </Link>
               )}
             </div>
 
-            <div className="mt-6 flex flex-col gap-2">
-              <div className="overflow-hidden rounded-[10px] bg-gradient-to-br from-[#2f4f7d] via-[#3a5f52] to-[#8cab46]">
-                <div className="relative aspect-[16/9] w-full">
-                  {community.cover_url && (
-                    // eslint-disable-next-line @next/next/no-img-element
+            {hasLandingMedia && (
+              <div className="mt-6 flex flex-col gap-2">
+                {community.cover_url && (
+                  <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[10px] border-[0.8px] border-line bg-[#e4e4e4]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={community.cover_url} alt="" className="h-full w-full object-cover" />
-                  )}
-                </div>
+                  </div>
+                )}
+
+                {community.landing_video_url && videoEmbedUrl(community.landing_video_url) && (
+                  <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[10px] bg-black">
+                    <iframe
+                      src={videoEmbedUrl(community.landing_video_url) ?? ""}
+                      title="Community intro video"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                      className="absolute inset-0 h-full w-full"
+                    />
+                  </div>
+                )}
+
+                {media.length > 0 && (
+                  <div className="flex gap-2 overflow-x-auto">
+                    {media.map((url) => (
+                      <div key={url} className="h-[90px] w-[90px] shrink-0 overflow-hidden rounded-[10px] bg-surface-3">
+                        {/\.(mp4|webm|mov|m4v)(\?|$)/i.test(url) ? (
+                          <video src={url} className="h-full w-full object-cover" muted playsInline />
+                        ) : (
+                          <div className="h-full w-full bg-center bg-cover" style={{ backgroundImage: `url("${url}")` }} />
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
-
-              {community.landing_video_url && videoEmbedUrl(community.landing_video_url) && (
-                <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[10px] bg-black">
-                  <iframe
-                    src={videoEmbedUrl(community.landing_video_url) ?? ""}
-                    title="Community intro video"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                    className="absolute inset-0 h-full w-full"
-                  />
-                </div>
-              )}
-
-              {media.length > 0 && (
-                <div className="flex gap-2 overflow-x-auto">
-                  {media.map((url) => (
-                    <div key={url} className="h-[90px] w-[90px] shrink-0 overflow-hidden rounded-[10px] bg-surface-3">
-                      {/\.(mp4|webm|mov|m4v)(\?|$)/i.test(url) ? (
-                        <video src={url} className="h-full w-full object-cover" muted playsInline />
-                      ) : (
-                        <div className="h-full w-full bg-center bg-cover" style={{ backgroundImage: `url("${url}")` }} />
-                      )}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
+            )}
 
             {metaRow}
 
-            {community.description?.trim() ? (
-              <DescriptionBody description={community.description} className="mt-10" />
-            ) : (
-              <p className="mt-10 whitespace-pre-wrap text-[16px] leading-6 text-[#e4e4e4]">
-                This community hasn&apos;t added a description yet.
-              </p>
-            )}
+            {community.description?.trim() && <DescriptionBody description={community.description} className="mt-10" />}
 
-            <ReviewsSection
-              communityId={community.id}
-              ratingAvg={ratingCount > 0 ? ratingAvg : null}
-              ratingCount={ratingCount}
-              reviews={reviews}
-              canReview={isMember}
-              myReview={myReview}
-            />
+            {(reviews.length > 0 || isMember) && (
+              <ReviewsSection
+                communityId={community.id}
+                ratingAvg={ratingCount > 0 ? ratingAvg : null}
+                ratingCount={ratingCount}
+                reviews={reviews}
+                canReview={isMember}
+                myReview={myReview}
+              />
+            )}
           </article>
 
           <div className="mt-12 border-t border-white/[0.07] pt-5 text-[13px] text-dim">Privacy and terms</div>

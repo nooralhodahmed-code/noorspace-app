@@ -136,6 +136,26 @@ toolbar when there isn't room below it**, clamped inside the viewport, and dismi
 The video panel is 288×241 with two equal, obvious choices — `Paste a video link` + `ADD LINK`, then an
 `or` rule, then `UPLOAD A VIDEO` (`accept="video/*"`) — never a modal with one ambiguous field.
 
+## Measured: group tab bar + member About (skool.com/<group>/about)
+
+**Tabs** — each tab is an `a` with an inner element at `16px/500`, `padding: 0 16px`, height 40, and a
+`4px` bottom border that is transparent when inactive and `#202124` when active. Idle copy is `#909090`;
+**hover turns the copy `#202124` and nothing else changes** (no underline, no transition, no background).
+`cursor: pointer`. Tab widths for a 7-tab group: 98 / 109 / 96 / 100 / 64 / 131 / 75.
+
+**Member / non-member About card** — 770 wide, `padding: 24px 32px 20px`, radius 10, white,
+**0.8px `#e4e4e4` border** → 704 content. Title `23px/700`, line-height 34.5 (35 tall). The meta row is
+**40px** below the title (or below the cover block) — never 23.
+- No cover, no landing video, no gallery media → **no media block at all** (Skool renders nothing; an
+  empty group's card is just title + meta, 770×168). Never a gradient placeholder.
+- No description → **nothing**. Skool has no "hasn't added a description yet" copy.
+- Reviews block only when the group has reviews: 22px star + `"4.9 · 138 reviews"` at `23px/700` with a
+  40×40 sort button (Top / Recent); each review = 40px avatar + `#222` card (radius 15, padding 12/13);
+  five shown, then `16px/700` `#909090` **See more**. With zero reviews there is no "No reviews yet"
+  header — a member just gets a `16px/700` `#909090` **Write a review** control that opens the form.
+- `View as member` / `View as owner` is `16px/700` `#909090`, `cursor: pointer`, and hovers to `#202124`
+  (no underline).
+
 ## Measured: sidebar join CTA (241×48, radius 4, `16px/700`, ink on `#f5d97b`)
 The label always carries the real terms — never a generic word:
 - free group → `JOIN GROUP` on Skool's own free "Skoolers" community (we render `JOIN FOR FREE`
