@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Lock, Star, Tag, Users } from "lucide-react";
+import AboutMediaUploader from "./AboutMediaUploader";
 import GroupSidebar from "./GroupSidebar";
 import ReviewsSection, { type ReviewItem } from "./ReviewsSection";
 import {
@@ -115,22 +116,7 @@ export default function AboutView({
                 </Link>
               </div>
 
-              {/* Skool's landing-page dropzone: 704x397, page-grey fill, 2.8px dotted #e4e4e4,
-                  centred 20px/700 title, 16px subtitle, and a 258x48 gold button. */}
-              <Link
-                href={`/${community.slug}?sm=adminMedia`}
-                className="mt-6 flex min-h-[397px] flex-col items-center justify-center gap-4 rounded-[10px] border-[2.8px] border-dotted border-line bg-ink px-4 py-6 text-center"
-              >
-                <span className="block text-[20px] font-bold leading-[30px] text-[#909090]">
-                  This is your landing page
-                </span>
-                <span className="block max-w-[365px] text-[16px] leading-6 text-[#909090]">
-                  Show people what&apos;s inside and why they should join
-                </span>
-                <span className="mt-2 flex h-12 w-[258px] max-w-full items-center justify-center rounded-[4px] bg-[#f8d481] text-[16px] font-bold uppercase text-[#202124] transition-opacity hover:opacity-90">
-                  Upload images / videos
-                </span>
-              </Link>
+              <AboutMediaUploader communityId={community.id} initialMedia={media} />
 
               {metaRow}
             </article>

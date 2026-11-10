@@ -7,8 +7,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 <!-- BEGIN:noor-space-rules -->
 # noOrSpace — product rules (non-negotiable)
 
-## RULE 1 — Skool is the source of truth, in every detail
-noOrSpace is a Skool clone. Mirror skool.com exactly: UI, layout, spacing, sizes, wording,
+## RULE 1 — Skool is the source of truth, in every detailnoOrSpace is a Skool clone. Mirror skool.com exactly: UI, layout, spacing, sizes, wording,
 flows, step order, naming, plans, prices, empty states, error texts, menu contents.
 
 - **Never invent** features, plans, prices, fields, buttons, copy, or steps.
@@ -16,6 +15,14 @@ flows, step order, naming, plans, prices, empty states, error texts, menu conten
   metrics: width, height, font-size, colors, order of items) and then build to those numbers.
 - When Skool does something in an odd way, keep the odd way. Do not "improve" it.
 - Anything we cannot support yet (e.g. plans/payments) must be **omitted**, never faked.
+
+## RULE 1a — Colours and style are part of the clone
+Layout alone is not a clone. Every screen must use Skool's exact colours, typography and shape:
+hex values (`#f8f7f5` page, `#ffffff` cards, `#202124` copy, `#909090` secondary, `#e4e4e4` hairlines,
+`#2e6ef5` links, `#fae3ac` selected nav, `#f8d481` accent button, `#df1a1a` cover fallback), font
+sizes/weights, radii, border widths/styles, padding and gaps. Read them from the live DOM before
+writing markup, and never substitute an approximate token or a "close enough" grey.
+Anything the platform cannot do for real is omitted, not greyed out.
 
 ## RULE 2 — No mock data, no dead UI
 Every control must do something real. No placeholder lists, no disabled "coming soon" rows.
