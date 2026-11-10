@@ -448,6 +448,13 @@ input carries the query (`value="news"`), and the results page has no second inp
   it ships with payments): the header keeps Skool's box as an inert 48-tall `#444444` placeholder
   (no `<input>`, nothing submits), `/‑/search` is deleted, and `AGENTS.md` records it as pending.
 
+## Omitted on purpose (payments and beyond)
+
+Payments are not built yet, so their UI is **absent rather than faked**: Settings has six tabs
+(`Communities`, `Profile`, `Affiliates`, `Account`, `Notifications`, `Chat`) and no `Payouts`,
+`Payment methods`, `Payment history` or `Theme` tab (the theme lives in the user menu and is real).
+Do not add a "coming soon" row for any of them — the rule is omit, never fake.
+
 ## Course page row menu (owner, hover a page row)
 
 Skool lists seven rows here. Ours keeps five and drops the two we cannot honour:

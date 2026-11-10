@@ -17,13 +17,9 @@ const TABS = [
   "Communities",
   "Profile",
   "Affiliates",
-  "Payouts",
   "Account",
   "Notifications",
   "Chat",
-  "Payment methods",
-  "Payment history",
-  "Theme",
 ] as const;
 
 type Tab = (typeof TABS)[number];
@@ -561,19 +557,6 @@ export default function SettingsView({
               </div>
             )}
 
-            {tab === "Theme" && (
-              <div className="mt-5">
-                <div className="flex items-center justify-between rounded-lg border border-white/[0.07] p-4">
-                  <div>
-                    <p className="text-[14px] font-semibold text-white">Dark theme</p>
-                    <p className="text-[12px] text-dim">Skool-style dark theme is active.</p>
-                  </div>
-                  <span className="rounded-full bg-accent px-3 py-1 text-[11px] font-bold text-ink">Active</span>
-                </div>
-                <p className="mt-3 text-[12px] text-dim">Light theme is not implemented yet.</p>
-              </div>
-            )}
-
             {tab === "Affiliates" && (
               <div className="mt-5">
                 <p className="text-[14px] leading-6 text-mut">
@@ -582,22 +565,7 @@ export default function SettingsView({
                 <Link href="/affiliates" className="sk-btn mt-4">
                   View affiliate programme
                 </Link>
-                <p className="mt-3 text-[12px] text-dim">Referral tracking and payouts are not enabled yet.</p>
               </div>
-            )}
-
-            {tab === "Payouts" && (
-              <p className="mt-5 text-[14px] text-mut">
-                Payouts are not enabled yet. Once payments are connected, your earnings and payout methods will appear
-                here.
-              </p>
-            )}
-
-            {(tab === "Payment methods" || tab === "Payment history") && (
-              <p className="mt-5 text-[14px] text-mut">
-                No payment {tab === "Payment history" ? "history" : "methods"} yet. Checkout will be connected at the
-                payments stage.
-              </p>
             )}
           </section>
         </div>
