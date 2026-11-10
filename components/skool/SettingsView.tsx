@@ -11,15 +11,20 @@ import { parsePhoneNumberFromString } from "libphonenumber-js";
 import { createClient } from "@/utils/supabase/client";
 import { COUNTRIES } from "@/lib/countries";
 import NotificationPrefsForm from "./NotificationPrefsForm";
+import { useLocale } from "./LocaleProvider";
 import { displayName, initialsFrom, priceLabel, type CommunitySummary, type PublicProfile } from "@/lib/format";
 
 const TABS = [
   "Communities",
   "Profile",
   "Affiliates",
+  "Payouts",
   "Account",
   "Notifications",
   "Chat",
+  "Payment methods",
+  "Payment history",
+  "Theme",
 ] as const;
 
 type Tab = (typeof TABS)[number];
@@ -35,15 +40,20 @@ type Props = {
   emailFromAddress?: string;
 };
 
+const CARD_BUTTON =
+  "flex h-10 shrink-0 items-center justify-center rounded-[4px] border-[0.8px] border-line px-8 text-[14px] font-bold text-fg transition-colors hover:bg-raise disabled:cursor-not-allowed disabled:opacity-50";
+const FIELD =
+  "h-[52px] w-full rounded-[4px] border-[0.8px] border-line bg-surface px-3.5 text-[16px] text-fg outline-none focus:border-accent";
+
 function Switch({ on, onChange }: { on: boolean; onChange: (value: boolean) => void }) {
   return (
     <button
       type="button"
       onClick={() => onChange(!on)}
       aria-pressed={on}
-      className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${on ? "bg-accent" : "bg-white/15"}`}
+      className={`relative h-[26px] w-[52px] shrink-0 rounded-full transition-colors ${on ? "bg-accent" : "bg-white/15"}`}
     >
-      <span className={`absolute top-0.5 h-5 w-5 rounded-full transition-transform ${on ? "left-[22px] bg-ink" : "left-0.5 bg-white/70"}`} />
+      <span className={`absolute top-[3px] h-5 w-5 rounded-full transition-transform ${on ? "left-[28px] bg-ink" : "left-[3px] bg-white/70"}`} />
     </button>
   );
 }
@@ -60,7 +70,9 @@ export default function SettingsView({
 }: Props) {
   const router = useRouter();
   const supabase = createClient();
-  const initial = (TABS.find((tab) => tab.toLowerCase() === (initialTab ?? "").toLowerCase()) ?? "Account") as Tab;
+  const { locale, setLocale } = useLocale();
+  const [passwordOpen, setPasswordOpen] = useState(false);
+  const initial = (TABS.find((tab) => tab.toLowerCase() === (initialTab ?? "").toLowerCase()) ?? "Communities") as Tab;
   const [tab, setTab] = useState<Tab>(initial);
 
   const [fullName, setFullName] = useState(profile?.full_name ?? "");
@@ -260,79 +272,100 @@ export default function SettingsView({
     window.location.href = "/login";
   };
 
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  /* eslint-disable react-hooks/set-state-in-effect */
+  useEffect(() => {
+    setTheme(document.documentElement.dataset.theme === "light" ? "light" : "dark");
+  }, []);
+  /* eslint-enable react-hooks/set-state-in-effect */
+
+  const saveTheme = () => {
+    if (theme === "light") document.documentElement.dataset.theme = "light";
+    else delete document.documentElement.dataset.theme;
+    try {
+      localStorage.setItem("noorspace.theme", theme);
+    } catch {
+      // storage can be unavailable; the theme still applies for this session
+    }
+  };
+
   return (
     <div className="min-h-screen bg-ink">
-      <header className="flex h-14 items-center justify-between px-5 md:px-8">
+      <header className="flex h-16 items-center justify-between px-5 md:px-8">
         <Logo />
         <Link href="/discovery" className="text-sm font-semibold text-white/75 hover:text-white">
           Back to communities
         </Link>
       </header>
 
-      <main className="mx-auto w-full max-w-[1100px] px-4 pb-24 pt-8 md:px-6">
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-[340px_1fr]">
-          <nav className="space-y-1">
-            {TABS.map((item) => (
-              <button
-                key={item}
-                type="button"
-                onClick={() => setTab(item)}
-                className={`block w-full rounded-lg px-4 py-3 text-left text-[19px] font-semibold transition-colors ${
-                  tab === item ? "bg-accent text-ink" : "text-white/75 hover:bg-white/5 hover:text-white"
-                }`}
-              >
-                {item}
-              </button>
-            ))}
-          </nav>
+      <main className="mx-auto flex w-full max-w-[1100px] flex-col gap-8 pb-24 pt-8 md:flex-row">
+        <nav className="w-full shrink-0 md:w-[273px]">
+          {TABS.map((item) => (
+            <button
+              key={item}
+              type="button"
+              onClick={() => setTab(item)}
+              className={`flex h-12 w-full items-center rounded-[10px] px-4 text-left text-[16px] font-bold leading-6 transition-colors ${
+                tab === item ? "bg-[#fae3ac] text-[#202124]" : "text-fg hover:bg-raise"
+              }`}
+            >
+              {item}
+            </button>
+          ))}
+        </nav>
 
-          <section className="rounded-xl border border-white/[0.07] bg-surface-2 p-6">
-            <h1 className="text-[24px] font-bold text-white">{tab}</h1>
+        <section className="min-w-0 flex-1 md:max-w-[598px] rounded-[10px] border-[0.8px] border-line bg-surface p-8">
+          <h1 className="text-[20px] font-bold leading-[30px] text-fg">{tab}</h1>
 
             {tab === "Communities" && (
-              <div className="mt-5 space-y-3">
-                {groups.length === 0 ? (
-                  <p className="text-[14px] text-mut">
-                    You haven&apos;t joined any communities yet.{" "}
-                    <Link href="/discovery" className="text-link hover:underline">
-                      Discover communities
-                    </Link>
-                  </p>
-                ) : (
-                  groups.map((group) => (
-                    <div
-                      key={group.id}
-                      className="flex items-center gap-3 rounded-lg border border-white/[0.07] p-3"
-                    >
-                      <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-lg bg-surface-3 text-[13px] font-bold text-white">
-                        {group.avatar_url ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src={group.avatar_url} alt="" className="h-full w-full object-cover" />
-                        ) : (
-                          group.name.charAt(0)
-                        )}
-                      </span>
-                      <div className="min-w-0">
-                        <Link href={`/${group.slug}`} className="block truncate text-[15px] font-semibold text-white hover:underline">
-                          {group.name}
-                        </Link>
-                        <p className="text-[12px] text-dim">
-                          {group.member_count ?? 0} members · {priceLabel(group)}
-                        </p>
-                      </div>
-                      <Link href={`/${group.slug}`} className="sk-btn ml-auto h-9 px-3 text-[11px]">
-                        Open
+              <div>
+                <p className="mt-1 text-[16px] leading-6 text-mut">Drag and drop to reorder, pin to sidebar, or hide.</p>
+                <div className="mt-8 space-y-6">
+                  {groups.length === 0 ? (
+                    <p className="text-[14px] text-mut">
+                      You haven&apos;t joined any communities yet.{" "}
+                      <Link href="/discovery" className="text-link hover:underline">
+                        Discover communities
                       </Link>
-                    </div>
-                  ))
-                )}
+                    </p>
+                  ) : (
+                    groups.map((group) => (
+                      <div key={group.id} className="flex items-center gap-3">
+                        <Link href={`/${group.slug}`} className="shrink-0">
+                          <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-[10px] bg-surface-3 text-[14px] font-bold text-fg">
+                            {group.avatar_url ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img src={group.avatar_url} alt="" className="h-full w-full object-cover" />
+                            ) : (
+                              group.name.charAt(0)
+                            )}
+                          </span>
+                        </Link>
+                        <div className="min-w-0 flex-1">
+                          <Link href={`/${group.slug}`} className="block truncate text-[14px] font-bold leading-[21px] text-fg">
+                            {group.name}
+                          </Link>
+                          <p className="truncate text-[13px] leading-[19.5px] text-mut">
+                            {group.member_count ?? 0} member{(group.member_count ?? 0) === 1 ? "" : "s"} &bull; {priceLabel(group)}
+                          </p>
+                        </div>
+                        <Link
+                          href={`/${group.slug}`}
+                          className="flex h-10 w-[132px] shrink-0 items-center justify-center rounded-[4px] border-[0.8px] border-line text-[14px] font-bold text-mut transition-colors hover:bg-raise hover:text-fg"
+                        >
+                          Settings
+                        </Link>
+                      </div>
+                    ))
+                  )}
+                </div>
               </div>
             )}
 
             {tab === "Profile" && (
-              <div className="mt-5 space-y-4">
+              <div className="mt-8 flex flex-col gap-6">
                 <div className="flex items-center gap-4">
-                  <span className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full bg-surface-3 text-xl font-bold text-white">
+                  <span className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-full bg-surface-3 text-lg font-bold text-fg">
                     {avatarUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={avatarUrl} alt="" className="h-full w-full object-cover" />
@@ -340,8 +373,8 @@ export default function SettingsView({
                       initialsFrom(displayName(profile))
                     )}
                   </span>
-                  <label className="sk-btn h-9 cursor-pointer px-3 text-[11px]">
-                    Change photo
+                  <label className={`${CARD_BUTTON} cursor-pointer`}>
+                    Change profile photo
                     <input
                       type="file"
                       accept="image/*"
@@ -356,38 +389,38 @@ export default function SettingsView({
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <label className="block">
-                    <span className="mb-1.5 block text-[13px] font-semibold text-mut">Full name</span>
-                    <input value={fullName} onChange={(event) => setFullName(event.target.value)} className="sk-input h-11 text-sm" />
+                    <span className="mb-1.5 block text-[16px] font-bold leading-6 text-fg">Full name</span>
+                    <input value={fullName} onChange={(event) => setFullName(event.target.value)} className={FIELD} />
                   </label>
                   <label className="block">
-                    <span className="mb-1.5 block text-[13px] font-semibold text-mut">Display name</span>
+                    <span className="mb-1.5 block text-[16px] font-bold leading-6 text-fg">Display name</span>
                     <input
                       value={displayNameValue}
                       onChange={(event) => setDisplayNameValue(event.target.value)}
-                      className="sk-input h-11 text-sm"
+                      className={FIELD}
                     />
                   </label>
                   <label className="block sm:col-span-2">
-                    <span className="mb-1.5 block text-[13px] font-semibold text-mut">Username</span>
-                    <input value={username} onChange={(event) => setUsername(event.target.value)} className="sk-input h-11 text-sm" />
+                    <span className="mb-1.5 block text-[16px] font-bold leading-6 text-fg">Username</span>
+                    <input value={username} onChange={(event) => setUsername(event.target.value)} className={FIELD} />
                   </label>
                   <label className="block sm:col-span-2">
-                    <span className="mb-1.5 block text-[13px] font-semibold text-mut">Bio</span>
+                    <span className="mb-1.5 block text-[16px] font-bold leading-6 text-fg">Bio</span>
                     <textarea
                       value={bio}
                       onChange={(event) => setBio(event.target.value.slice(0, 160))}
                       rows={3}
-                      className="w-full resize-none rounded-lg border border-white/10 bg-surface p-3 text-sm text-white outline-none focus:border-white/25"
+                      className="w-full resize-none rounded-[4px] border-[0.8px] border-line bg-surface p-3 text-[16px] leading-6 text-fg outline-none focus:border-accent"
                     />
-                    <span className="text-[11px] text-dim">{bio.length}/160</span>
+                    <span className="mt-1 block text-[13px] text-mut">{bio.length} / 160</span>
                   </label>
 
                   <label className="block">
-                    <span className="mb-1.5 block text-[13px] font-semibold text-mut">Country</span>
+                    <span className="mb-1.5 block text-[16px] font-bold leading-6 text-fg">Country</span>
                     <select
                       value={country}
                       onChange={(event) => setCountry(event.target.value)}
-                      className="sk-input h-11 text-sm"
+                      className={FIELD}
                     >
                       <option value="">Not set</option>
                       {COUNTRIES.map((item) => (
@@ -398,23 +431,23 @@ export default function SettingsView({
                     </select>
                   </label>
                   <label className="block">
-                    <span className="mb-1.5 block text-[13px] font-semibold text-mut">City</span>
+                    <span className="mb-1.5 block text-[16px] font-bold leading-6 text-fg">City</span>
                     <input
                       value={city}
                       onChange={(event) => setCity(event.target.value)}
                       placeholder="e.g. Cairo"
-                      className="sk-input h-11 text-sm"
+                      className={FIELD}
                     />
                   </label>
-                  <p className="text-[11px] text-dim sm:col-span-2">
+                  <p className="text-[13px] leading-[19px] text-mut sm:col-span-2">
                     Your country is used to count members on the community map. Only totals are shown — never your exact location.
                   </p>
                 </div>
 
-                {profileError && <p className="text-[13px] text-red-300">{profileError}</p>}
+                {profileError && <p className="text-[13px] text-danger">{profileError}</p>}
                 {profileMessage && <p className="text-[13px] text-ok">{profileMessage}</p>}
 
-                <button type="button" onClick={saveProfile} disabled={savingProfile} className="sk-btn sk-btn-accent">
+                <button type="button" onClick={saveProfile} disabled={savingProfile} className={`${CARD_BUTTON} self-start`}>
                   {savingProfile && <Loader2 size={14} className="animate-spin" />}
                   Update profile
                 </button>
@@ -422,15 +455,49 @@ export default function SettingsView({
             )}
 
             {tab === "Account" && (
-              <div className="mt-5 space-y-6">
-                <div>
-                  <p className="text-[13px] font-semibold text-mut">Email</p>
-                  <p className="mt-1 text-[15px] text-white">{email}</p>
+              <div className="mt-8 flex flex-col gap-8">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="min-w-0">
+                    <h3 className="text-[16px] font-bold leading-6 text-fg">Email</h3>
+                    <p className="text-[14px] leading-[21px] text-fg">{email}</p>
+                  </div>
                 </div>
 
-                <div className="border-t border-white/[0.07] pt-5">
-                  <p className="text-[13px] font-semibold text-mut">WhatsApp</p>
-                  <p className="mt-1 text-[12px] text-dim">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="min-w-0">
+                    <h3 className="text-[16px] font-bold leading-6 text-fg">Password</h3>
+                    <p className="text-[14px] leading-[21px] text-fg">Change your password</p>
+                  </div>
+                  <button type="button" onClick={() => setPasswordOpen(!passwordOpen)} className={CARD_BUTTON}>
+                    Change password
+                  </button>
+                </div>
+
+                {passwordOpen && (
+                  <form onSubmit={changePassword} className="flex flex-col gap-3">
+                    <PasswordInput
+                      value={newPassword}
+                      onChange={(event) => setNewPassword(event.target.value)}
+                      placeholder="New password"
+                      className={FIELD}
+                    />
+                    <PasswordInput
+                      value={confirmPassword}
+                      onChange={(event) => setConfirmPassword(event.target.value)}
+                      placeholder="Confirm new password"
+                      className={FIELD}
+                    />
+                    {accountError && <p className="text-[13px] text-danger">{accountError}</p>}
+                    {accountMessage && <p className="text-[13px] text-ok">{accountMessage}</p>}
+                    <button type="submit" className={`${CARD_BUTTON} self-start`}>
+                      Save password
+                    </button>
+                  </form>
+                )}
+
+                <div>
+                  <h3 className="text-[16px] font-bold leading-6 text-fg">WhatsApp</h3>
+                  <p className="text-[14px] leading-[21px] text-mut">
                     Used to contact you about your account. See our{" "}
                     <Link href="/legal?t=terms" className="text-link hover:underline">
                       terms
@@ -449,7 +516,7 @@ export default function SettingsView({
                       onCountryChange={setWhatsappCountry}
                     />
                   </div>
-                  <label className="mt-3 flex cursor-pointer items-start gap-2 text-[12px] leading-[18px] text-mut">
+                  <label className="mt-3 flex cursor-pointer items-start gap-2 text-[13px] leading-[19px] text-mut">
                     <input
                       type="checkbox"
                       checked={whatsappMarketing}
@@ -458,94 +525,86 @@ export default function SettingsView({
                     />
                     Send me community news, product updates and event announcements on WhatsApp.
                   </label>
-                  {whatsappError && <p className="mt-2 text-[13px] text-red-300">{whatsappError}</p>}
+                  {whatsappError && <p className="mt-2 text-[13px] text-danger">{whatsappError}</p>}
                   {whatsappMessage && <p className="mt-2 text-[13px] text-ok">{whatsappMessage}</p>}
                   <button
                     type="button"
                     onClick={() => void saveWhatsapp()}
                     disabled={whatsappSaving}
-                    className="sk-btn mt-3 h-9 px-3 text-[12px]"
+                    className={`${CARD_BUTTON} mt-3`}
                   >
                     {whatsappSaving ? "Saving…" : "Save WhatsApp"}
                   </button>
                 </div>
 
-                <form onSubmit={changePassword} className="space-y-3 border-t border-white/[0.07] pt-5">
-                  <p className="text-[13px] font-semibold text-mut">Change password</p>
-                  <PasswordInput
-                    value={newPassword}
-                    onChange={(event) => setNewPassword(event.target.value)}
-                    placeholder="New password"
-                    className="sk-input h-11 text-sm"
-                  />
-                  <PasswordInput
-                    value={confirmPassword}
-                    onChange={(event) => setConfirmPassword(event.target.value)}
-                    placeholder="Confirm new password"
-                    className="sk-input h-11 text-sm"
-                  />
-                  {accountError && <p className="text-[13px] text-red-300">{accountError}</p>}
-                  {accountMessage && <p className="text-[13px] text-ok">{accountMessage}</p>}
-                  <button type="submit" className="sk-btn">
-                    Change password
-                  </button>
-                </form>
+                <div>
+                  <p className="text-[16px] font-bold leading-6 text-fg">Language</p>
+                  <select
+                    value={locale}
+                    onChange={(event) => setLocale(event.target.value as "en" | "ar")}
+                    className={`${FIELD} mt-2`}
+                  >
+                    <option value="en">🇺🇸 English</option>
+                    <option value="ar">🇪🇬 العربية</option>
+                  </select>
+                </div>
 
-                <div className="border-t border-white/[0.07] pt-5">
-                  <p className="text-[13px] font-semibold text-mut">Log out</p>
-                  <button type="button" onClick={signOut} className="sk-btn mt-2 border-danger/50 text-danger">
-                    Log out of this device
+                <div className="flex items-start justify-between gap-4">
+                  <div className="min-w-0">
+                    <h3 className="text-[16px] font-bold leading-6 text-fg">Log out of this device</h3>
+                    <p className="text-[14px] leading-[21px] text-fg">Log out of all active sessions on all devices.</p>
+                  </div>
+                  <button type="button" onClick={signOut} className={CARD_BUTTON}>
+                    Log out everywhere
                   </button>
                 </div>
               </div>
             )}
 
             {(tab === "Notifications" || tab === "Chat") && (
-              <div className="mt-5 space-y-4">
+              <div className="mt-8 flex flex-col gap-8">
                 {tab === "Notifications" ? (
                   <>
                     <NotificationPrefsForm />
-                    <div className="rounded-lg border border-white/10 p-4">
-                      <div className="flex items-start justify-between gap-4">
-                        <div>
-                          <p className="text-[14px] font-semibold text-white">WhatsApp notifications</p>
-                          <p className="mt-1 text-[12px] text-dim">
-                            {whatsapp
-                              ? "Send account notifications on WhatsApp."
-                              : "Add a WhatsApp number in Account to turn this on."}
-                          </p>
-                        </div>
-                        <Switch on={whatsappNotifications} onChange={(value) => void saveWhatsappNotifications(value)} />
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="min-w-0">
+                        <p className="text-[16px] font-bold leading-6 text-fg">WhatsApp notifications</p>
+                        <p className="text-[14px] leading-[21px] text-mut">
+                          {whatsapp
+                            ? "Send account notifications on WhatsApp."
+                            : "Add a WhatsApp number in Account to turn this on."}
+                        </p>
                       </div>
+                      <Switch on={whatsappNotifications} onChange={(value) => void saveWhatsappNotifications(value)} />
                     </div>
-                    <div className="rounded-lg border border-white/10 p-4">
-                      <p className="text-[14px] font-semibold text-white">Email delivery</p>
-                      <p className="mt-1 text-[12px] text-dim">
+                    <div>
+                      <p className="text-[16px] font-bold leading-6 text-fg">Email delivery</p>
+                      <p className="text-[14px] leading-[21px] text-mut">
                         {emailReady ? `Connected · sending from ${emailFromAddress}` : "Not configured — add RESEND_API_KEY to .env.local."}
                       </p>
                       <button
                         type="button"
                         onClick={() => void sendTestEmail()}
                         disabled={!emailReady || testState === "sending"}
-                        className="sk-btn mt-3 h-9 px-3 text-[12px]"
+                        className={`${CARD_BUTTON} mt-3`}
                       >
                         {testState === "sending" ? "Sending…" : "Send test email"}
                       </button>
                       {testState === "sent" && (
-                        <p className="mt-2 text-[12px] text-ok">Test email sent to {email}. Check your inbox.</p>
+                        <p className="mt-2 text-[13px] text-ok">Test email sent to {email}. Check your inbox.</p>
                       )}
-                      {testState === "error" && <p className="mt-2 text-[12px] text-danger">{testError}</p>}
+                      {testState === "error" && <p className="mt-2 text-[13px] text-danger">{testError}</p>}
                     </div>
-                    <p className="text-[11px] text-dim">
+                    <p className="text-[13px] leading-[19px] text-mut">
                       Preferences are saved to your account. Emails are delivered through Resend when email is connected.
                     </p>
                   </>
                 ) : (
                   <>
-                    <div className="flex items-center justify-between gap-4">
-                      <div>
-                        <p className="text-[14px] font-semibold text-white">Members can message me</p>
-                        <p className="text-[12px] text-dim">Allow direct messages from members of your communities.</p>
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="min-w-0">
+                        <p className="text-[16px] font-bold leading-6 text-fg">Members can message me</p>
+                        <p className="text-[14px] leading-[21px] text-mut">Allow direct messages from members of your communities.</p>
                       </div>
                       <Switch on={allowDms} onChange={(value) => void toggleAllowDms(value)} />
                     </div>
@@ -567,8 +626,40 @@ export default function SettingsView({
                 </Link>
               </div>
             )}
+
+            {tab === "Payouts" && (
+              <p className="mt-5 text-[16px] leading-6 text-mut">Payouts for community and affiliate earnings.</p>
+            )}
+
+            {tab === "Payment methods" && <div className="mt-5" />}
+
+            {tab === "Payment history" && (
+              <p className="mt-5 text-[16px] leading-6 text-mut">You have no payments.</p>
+            )}
+
+            {tab === "Theme" && (
+              <div className="mt-5">
+                <label className="block">
+                  <span className="mb-1.5 block text-[13px] font-bold text-mut">Theme</span>
+                  <select
+                    value={theme}
+                    onChange={(event) => setTheme(event.target.value as "dark" | "light")}
+                    className="h-[52px] w-full rounded-[10px] border-[0.8px] border-line bg-surface px-4 text-[16px] text-fg outline-none focus:border-accent"
+                  >
+                    <option value="dark">Dark (default)</option>
+                    <option value="light">Light</option>
+                  </select>
+                </label>
+                <button
+                  type="button"
+                  onClick={saveTheme}
+                  className="mt-6 h-12 w-full rounded-[4px] bg-accent text-[16px] font-bold text-[#202124] transition-opacity hover:opacity-90"
+                >
+                  SAVE
+                </button>
+              </div>
+            )}
           </section>
-        </div>
       </main>
     </div>
   );

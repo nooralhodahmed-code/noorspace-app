@@ -448,12 +448,36 @@ input carries the query (`value="news"`), and the results page has no second inp
   it ships with payments): the header keeps Skool's box as an inert 48-tall `#444444` placeholder
   (no `<input>`, nothing submits), `/‑/search` is deleted, and `AGENTS.md` records it as pending.
 
+## Measured: Settings (skool.com/settings, 903 viewport)
+
+The page is **full-bleed, not the 1085 group column**: the tab column touches the left edge and the
+panel touches the right one.
+- **Tab column 273 wide**, rows **48** tall stacked with **no gap**, `16px/700` lh 24, radius 10,
+  `padding 0 16px`; active row = `#fae3ac` background with ink `#202124`.
+- Tab order (all ten): `Communities`, `Profile`, `Affiliates`, `Payouts`, `Account`, `Notifications`,
+  `Chat`, `Payment methods`, `Payment history`, `Theme`. Default tab is **Communities**.
+- **Panel** starts **32px** right of the column (x 305), **598** wide, `padding 32`, radius 10,
+  `0.8px #e4e4e4` border, white card. Title `20px/700` lh 30; the Communities subtitle is
+  `16px/400 #909090` ("Drag and drop to reorder, pin to sidebar, or hide.").
+- Blocks in a panel are **32px** apart. A block is `<h3>` at `16px/700` lh 24 + `<p>` at
+  `14px/400` lh 21, with the action button right-aligned: **40 tall, radius 4, `0.8px #e4e4e4`,
+  `padding 0 32px`, `14px/700`**. Selects/inputs are **52** tall, radius 4, same hairline,
+  `padding 0 14`, `16px/400 #909090`. Toggles are **52×26**.
+- Account rows: `Email` (+ value, `Change email`), `Password` (`Change your password`,
+  `Change password`), then `Language` and `Timezone` selects, then `Log out of all devices`
+  (`Log out of every session`, `Log out everywhere`).
+- Communities rows: 40px logo (radius 10), name `14px/700`, `N members • Free` at `13px #909090`,
+  and a **132×40** radius-4 borderless `Settings` button on the right; rows 24px apart.
+- Empty states are Skool's own words: Payouts "Payouts for community and affiliate earnings.",
+  Payment history "You have no payments.", Payment methods shows just its title.
+
 ## Omitted on purpose (payments and beyond)
 
-Payments are not built yet, so their UI is **absent rather than faked**: Settings has six tabs
-(`Communities`, `Profile`, `Affiliates`, `Account`, `Notifications`, `Chat`) and no `Payouts`,
-`Payment methods`, `Payment history` or `Theme` tab (the theme lives in the user menu and is real).
-Do not add a "coming soon" row for any of them — the rule is omit, never fake.
+Payments are not built yet, so nothing pretends to work: the ten Skool tabs are all present (Skool's
+own empty copy), and the actions we cannot honour are **left out** rather than shown broken —
+`Change email`, payout methods and card entry. Everything else on the page is live: profile save,
+password change, language, theme (dark/light + SAVE), WhatsApp contact, notification and chat
+preferences, and the affiliate programme link.
 
 ## Course page row menu (owner, hover a page row)
 
