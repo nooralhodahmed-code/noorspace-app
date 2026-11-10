@@ -110,9 +110,18 @@ of its own; only the gold button darkens to `#f1d07c` on hover. Clicking opens t
 white card 454 wide, radius 10, padding 32, 0.8px `#e4e4e4` — "Add media", "Upload an image
 (1400 x 790 recommended)", `Upload Image`, then Cancel / Add.
 
-**Description prompt**: `704×58`, `#f8f7f5`, 0.8px `#e4e4e4`, radius 10, padding `16/32/16/16`,
-copy `16px/400` `#202124` with `EDIT` `16px/700` `#909090`; the whole row is a pointer. Clicking swaps it
-for the inline editor: "Add a description..." placeholder, `0 / 1000` counter, Cancel / Save.
+**Description prompt**: order on Skool is title → dropzone → meta row → description. The row is
+`704×58`, `#f8f7f5`, 0.8px `#e4e4e4`, radius 10, padding `16/32/16/16`, copy `16px/400` `#202124`,
+`EDIT` `16px/700` `#909090` with `padding-left: 16`; the whole row is a pointer. With no description yet
+the copy reads `Tell people what's inside and why they should join...` (three dots).
+
+Clicking swaps it for the inline editor — `732` wide (14px wider than the row on each side):
+wrapper 0.8px `#e4e4e4`, radius 10, padding 13, transparent; editable `705×24` at `16px/400` `#202124`,
+no placeholder text; then a `732×28` right-aligned row (`padding: 8px 0`) with `0 / 1000` at
+`13px/400` `#909090` (an error goes left of it at `13px` `#e74c3c`, `padding: 0 12px`); then a `228×48`
+row of `CANCEL` `125×48` (`16px/700` `#909090`, transparent) and `SAVE` `103×48` (`16px/700` `#202124`
+on `#f8d481`) — both radius 4, `padding: 0 32px`, `text-transform: uppercase`. `CANCEL` on an empty
+description returns to the prompt row above.
 
 ## Measured: sidebar join CTA (241×48, radius 4, `16px/700`, ink on `#f5d97b`)
 The label always carries the real terms — never a generic word:

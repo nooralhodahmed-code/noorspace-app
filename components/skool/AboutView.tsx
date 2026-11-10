@@ -124,9 +124,9 @@ export default function AboutView({
                 initialVideo={community.landing_video_url ?? null}
               />
 
-              <AboutDescription communityId={community.id} initial={community.description} />
-
               {metaRow}
+
+              <AboutDescription communityId={community.id} initial={community.description} />
             </article>
 
             <div className="mt-12 border-t border-white/[0.07] pt-5 text-[13px] text-dim">Privacy and terms</div>
