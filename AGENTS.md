@@ -402,14 +402,21 @@ The label always carries the real terms â€” never a generic word:
 
 ## Measured: Calendar / Members / Map (skool.com/<group>)
 
-**Calendar** — no card, just a bordered grid inside the 1085 column.
-- Toolbar 48 tall, `padding 0 16px`: `Today` pill 67×40 at the left (radius 25, white, `0.8px #e4e4e4`,
-  `14px #909090`, `0 14px`), the month `16px/700` centred between two 40×40 arrows, and on the right the
-  `Create event` button (owner) plus a list/grid toggle.
-- Weekday strip **37** tall, seven equal cells, `13px/700` uppercase, hairline `0.8px #e4e4e4` borders.
-- Week rows **122** tall; every cell carries the hairline; the day number is a **24×24 circle**
-  (`border-radius 33px`, `13px`) 6px in from the cell's corner; **today is white on `#e74c3c`**.
-  Six rows (42 days), leading/trailing days dimmed.
+**Calendar** — no card, just the grid inside the 1085 column.
+- Toolbar 48 tall: `Today` pill at the left (67×40, radius 25, white, `0.8px #e4e4e4`, `14px #909090`,
+  `0 14px`), then a centred stack — the month `16px/700` (line-height 24) above `13px #909090`
+  `11:41pm Cairo time`, which is a **link to the account settings**. Skool has **no arrows and no
+  "Create event" button**: the month is the picker and the day numbers are the create buttons.
+- 40px under the toolbar the weekday strip: **37** tall, seven cells, `13px/700` uppercase, hairline
+  `0.8px #e4e4e4` borders. Then six **122**-tall week rows, every cell hairline-bordered.
+- Day numbers are **24×24** buttons (`border-radius 33px`, `13px`), **centred** at the top of the cell;
+  today is white on `#e74c3c`. On skool.com each day number is a `<button>`, so clicking a day is how you
+  create an event on that date.
+- **First-event card** (owner, zero events): centred modal, **454** wide, `padding 32`, radius 10, white,
+  `0.8px #e4e4e4`, Material shadow → 388 content. h1 `23px/700` lh 34.5, then 16px after it the body
+  `16px/24`, then 16px later `Try one of these fun formats:` at `16px/700`; the formats are **inline blue
+  links** (`16px/400`, `#2e6ef5`, 24 tall, no gap): `☕ Coffee hour`, `💬 Q&A`, `💻 Co-working session`,
+  `🍺 Happy hour`, then `Or, create my own event`. Picking one opens the event form with that title.
 
 **Members** — a plain list on the 1085 column, no cards and no filter pills.
 Rows are **63** tall with 8px vertical padding and a hairline separator, a **48×48** round avatar, the name

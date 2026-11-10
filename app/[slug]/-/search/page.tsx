@@ -66,28 +66,42 @@ export default async function SearchPage({
 
   return (
     <main className="mx-auto w-full max-w-[1109px] px-3 pb-24 pt-8">
-      <div className="flex gap-6 border-b-[0.8px] border-line">
-        {tabs.map((tab) => (
-          <Link
-            key={tab.key}
-            href={`/${community.slug}/-/search?type=${tab.key}${query ? `&q=${encodeURIComponent(query)}` : ""}`}
-            className="relative -mb-px py-3 text-[16px] font-medium"
-            style={{ color: type === tab.key ? "var(--color-fg)" : "var(--color-mut)" }}
-          >
-            <span
-              className={`relative ${type === tab.key ? "after:absolute after:-bottom-[13px] after:left-0 after:h-[3px] after:w-full after:rounded-full after:bg-accent" : ""}`}
+      <form action={`/${community.slug}/-/search`} method="get" className="max-w-[640px]">
+        <input
+          name="q"
+          defaultValue={query}
+          placeholder="Search"
+          aria-label="Search"
+          className="h-11 w-full rounded-[10px] border-[0.8px] border-line bg-surface px-4 text-[16px] text-fg outline-none placeholder:text-mut focus:border-mut"
+        />
+        <input type="hidden" name="type" value={type} />
+      </form>
+
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        {tabs.map((tab) => {
+          const active = tab.key === type;
+          return (
+            <Link
+              key={tab.key}
+              href={`/${community.slug}/-/search?type=${tab.key}${query ? `&q=${encodeURIComponent(query)}` : ""}`}
+              className={`flex h-9 items-center gap-1 rounded-[25px] border-[0.8px] px-4 text-[14px] transition-colors ${
+                active
+                  ? "border-accent bg-accent text-[#202124]"
+                  : "border-line text-mut hover:border-mut hover:text-fg"
+              }`}
             >
-              {tab.label} <span className="ml-1 text-[13px] text-mut">{tab.count}</span>
-            </span>
-          </Link>
-        ))}
+              {tab.label}
+              <span className={active ? "text-[#202124]/70" : "text-mut"}>{tab.count}</span>
+            </Link>
+          );
+        })}
       </div>
 
       {!query ? (
         <p className="py-16 text-center text-[15px] text-mut">Search posts, courses, and members.</p>
       ) : (
         <>
-          <p className="mt-4 text-[14px] text-mut">
+          <p className="mt-6 text-[14px] text-mut">
             {tabs.find((tab) => tab.key === type)?.count ?? 0} results for &ldquo;{query}&rdquo; in{" "}
             {tabs.find((tab) => tab.key === type)?.label}
           </p>

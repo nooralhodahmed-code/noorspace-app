@@ -2,11 +2,16 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronLeft, ChevronRight, Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
+import Link from "next/link";
+import { Loader2, Pencil, Trash2, X } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
 import type { EventRow } from "@/lib/format";
+import { MENU_SHADOW } from "./SkoolMenu";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const MONTHS = Array.from({ length: 12 }, (_, index) =>
+  new Date(2024, index, 1).toLocaleDateString("en-US", { month: "long" })
+);
 const EVENT_TYPES = ["Zoom", "Meet", "Offline"] as const;
 
 function monthLabel(date: Date) {
@@ -58,6 +63,7 @@ export default function CalendarView({
   const [rsvpLoading, setRsvpLoading] = useState(false);
 
   const [editor, setEditor] = useState<EditorState>(null);
+  const [monthMenu, setMonthMenu] = useState(false);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [startsAt, setStartsAt] = useState("");
@@ -71,6 +77,9 @@ export default function CalendarView({
   const today = new Date();
   const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const nowLabel = new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  /* Skool prints the clock like `11:41pm Cairo time`. */
+  const clockLabel = nowLabel.replace(/\s?(AM|PM)/i, (match) => match.trim().toLowerCase());
+  const cityLabel = (timezone.split("/").pop() ?? timezone).replace(/_/g, " ");
 
   useEffect(() => {
     const supabase = createClient();
@@ -118,13 +127,20 @@ export default function CalendarView({
     if (!rsvpError || rsvpError.code === "23505") setRsvpState({ eventId: selected.id, going: next });
   };
 
-  const openCreate = () => {
+  /* Skool's calendar has no "Create event" button: you either answer the first-event card or click a
+     day number (each day number is a button on skool.com). */
+  const startWith = (preset: string, day?: Date) => {
     setEditor({});
-    setTitle("");
+    setTitle(preset);
     setDescription("");
-    const start = new Date();
-    start.setMinutes(0, 0, 0);
-    start.setHours(start.getHours() + 1);
+    const start = day
+      ? new Date(day.getFullYear(), day.getMonth(), day.getDate(), 10, 0, 0, 0)
+      : (() => {
+          const now = new Date();
+          now.setMinutes(0, 0, 0);
+          now.setHours(now.getHours() + 1);
+          return now;
+        })();
     const end = new Date(start.getTime() + 60 * 60 * 1000);
     setStartsAt(toLocalInput(start.toISOString()));
     setEndsAt(toLocalInput(end.toISOString()));
@@ -202,50 +218,59 @@ export default function CalendarView({
 
   return (
     <main className="mx-auto w-full max-w-[1109px] px-3 pb-24 pt-8">
-      <div className="border-[0.8px] border-line bg-ink">
-        <div className="flex h-12 items-center justify-between gap-4 px-4">
+      <div className="flex h-12 items-center">
+        <button
+          type="button"
+          onClick={() => setView(new Date())}
+          className="flex h-10 items-center rounded-[25px] border-[0.8px] border-line bg-surface px-[14px] text-[14px] text-mut hover:text-fg"
+        >
+          Today
+        </button>
+
+        <div className="mx-auto flex flex-col items-center px-4">
           <button
             type="button"
-            onClick={() => setView(new Date())}
-            className="flex h-10 items-center rounded-[25px] border-[0.8px] border-line bg-surface px-[14px] text-[14px] text-mut hover:text-fg"
+            onClick={() => setMonthMenu(!monthMenu)}
+            className="text-[16px] font-bold leading-6 text-fg"
           >
-            Today
+            {monthLabel(view)}
           </button>
-
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() => setView(new Date(view.getFullYear(), view.getMonth() - 1, 1))}
-              aria-label="Previous month"
-              className="flex h-10 w-10 items-center justify-center rounded-full text-mut hover:bg-raise hover:text-fg"
-            >
-              <ChevronLeft size={18} />
-            </button>
-            <span className="min-w-[130px] text-center text-[16px] font-bold leading-6 text-fg">{monthLabel(view)}</span>
-            <button
-              type="button"
-              onClick={() => setView(new Date(view.getFullYear(), view.getMonth() + 1, 1))}
-              aria-label="Next month"
-              className="flex h-10 w-10 items-center justify-center rounded-full text-mut hover:bg-raise hover:text-fg"
-            >
-              <ChevronRight size={18} />
-            </button>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <span className="hidden text-[13px] text-dim sm:block">
-              {nowLabel} {timezone}
-            </span>
-            {isOwner && (
-              <button type="button" onClick={openCreate} className="sk-btn h-9 px-3 text-[13px]">
-                <Plus size={14} />
-                Create event
-              </button>
-            )}
-          </div>
+          <Link href="/settings?t=Account" className="text-[13px] leading-5 text-mut hover:text-fg">
+            {clockLabel} {cityLabel} time
+          </Link>
         </div>
 
-        <div className="flex border-t-[0.8px] border-line">
+        <span aria-hidden="true" className="w-[67px]" />
+      </div>
+
+      {monthMenu && (
+        <>
+          <div className="fixed inset-0 z-20" onClick={() => setMonthMenu(false)} />
+          <div
+            className="sk-menu-in absolute left-1/2 top-[132px] z-30 flex w-[186px] -translate-x-1/2 flex-col rounded-[10px] bg-surface py-3"
+            style={{ boxShadow: MENU_SHADOW, transformOrigin: "top center" }}
+          >
+            {MONTHS.map((name, index) => (
+              <button
+                key={name}
+                type="button"
+                onClick={() => {
+                  setView(new Date(view.getFullYear(), index, 1));
+                  setMonthMenu(false);
+                }}
+                className={`flex h-11 shrink-0 items-center px-[15px] text-left text-[15px] font-bold transition-colors hover:bg-raise ${
+                  index === view.getMonth() ? "text-fg" : "text-mut"
+                }`}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+
+      <div className="mt-10 border-[0.8px] border-line">
+        <div className="flex">
           {WEEKDAYS.map((day) => (
             <div
               key={day}
@@ -267,7 +292,7 @@ export default function CalendarView({
             return (
               <div
                 key={`${date.toISOString()}-${index}`}
-                className={`h-[122px] overflow-hidden border-r-[0.8px] border-t-[0.8px] border-line p-[6px] [&:nth-child(7n)]:border-r-0 ${
+                className={`flex h-[122px] flex-col items-center overflow-hidden border-t-[0.8px] border-r-[0.8px] border-line pt-[6px] [&:nth-child(7n)]:border-r-0 ${
                   inMonth ? "" : "opacity-40"
                 }`}
               >
@@ -276,10 +301,21 @@ export default function CalendarView({
                     isToday ? "bg-[#e74c3c] text-white" : "text-fg"
                   }`}
                 >
-                  {date.getDate()}
+                  {isOwner ? (
+                    <button
+                      type="button"
+                      onClick={() => startWith("", date)}
+                      aria-label={`Create an event on ${date.toDateString()}`}
+                      className="flex h-6 w-6 items-center justify-center rounded-[33px] hover:bg-raise"
+                    >
+                      {date.getDate()}
+                    </button>
+                  ) : (
+                    date.getDate()
+                  )}
                 </span>
 
-                <div className="mt-1 space-y-1">
+                <div className="mt-1 w-full space-y-1 px-1">
                   {dayEvents.map((event) => (
                     <button
                       key={event.id}
@@ -300,6 +336,41 @@ export default function CalendarView({
           })}
         </div>
       </div>
+
+      {isOwner && events.length === 0 && (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/60" />
+          <div
+            className="relative w-full max-w-[454px] rounded-[10px] border-[0.8px] border-line bg-surface p-8"
+            style={{ boxShadow: MENU_SHADOW }}
+          >
+            <h1 className="text-[23px] font-bold leading-[34.5px] text-fg">Create your first event</h1>
+            <p className="mt-4 text-[16px] leading-6 text-fg">
+              One of the fastest ways to build community is to get members together to hangout on a Skool call, Zoom,
+              Google Meet, or in-person.
+            </p>
+            <h4 className="mt-4 text-[16px] font-bold leading-6 text-fg">Try one of these fun formats:</h4>
+            <div className="mt-2">
+              {["☕ Coffee hour", "💬 Q&A", "💻 Co-working session", "🍺 Happy hour"].map((format) => (
+                <button
+                  key={format}
+                  type="button"
+                  onClick={() => startWith(format.replace(/^\S+\s/, ""))}
+                  className="block text-left text-[16px] leading-6 text-[#2e6ef5] hover:underline"
+                >
+                  {format}
+                </button>
+              ))}
+            </div>
+            <div className="mt-1 text-[16px] leading-6 text-fg">
+              Or,{" "}
+              <button type="button" onClick={() => startWith("")} className="text-[#2e6ef5] hover:underline">
+                create my own event
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {selected && (
         <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
