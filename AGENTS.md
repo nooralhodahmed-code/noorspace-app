@@ -197,10 +197,13 @@ header) and hidden below `xl` so it never collides with the centred content:
 - **Discovery** tile 40×40, radius **8**, background `#e4e4e4` (light) with a 20px compass in `#909090`.
 - **Group marks** 40×40, radius **10**, `0.8px #e4e4e4` border, 18px/500 white lettering (or the group
   image) on the group colour; 16px gap between marks, 16px from the left edge.
-- Order: **the group you are in is pinned first** (that is the "fixed" one) with a 3px × 24px bar at the
-  rail edge and the ink border, then the groups you **created**, then the ones you **joined** (the
-  `noOrSpacors` default group lands here). `title` gives the name tooltip, `aria-current="page"` marks
-  the open one.
+- Order: **creation order, oldest first** — it never re-orders when you switch groups (a newly created
+  community lands under the older ones). Skool keeps the list in its own draggable order and only moves
+  the marker.
+- **Active marker**: a `6px × 40px` (full tile height) bar of the ink colour (`#202124` light / `#e4e4e4`
+  dark) flush with the rail's left edge, square corners — Skool draws it as the item wrapper's `::after`.
+  The tile keeps the same hairline as the others; only the bar (and `aria-current="page"`) says which one
+  is open.
 
 ## Measured: sidebar join CTA (241×48, radius 4, `16px/700`, ink on `#f5d97b`)
 The label always carries the real terms — never a generic word:
