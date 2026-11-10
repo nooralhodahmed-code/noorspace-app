@@ -165,12 +165,30 @@ Material shadow (`0 1px 2px rgba(60,64,67,.32), 0 2px 6px rgba(60,64,67,.15), 0 
 rows are 52 tall with `14px 15px` padding at `16px/700`, and the current page is tinted `#fae3ac`.
 The list is Community · Classroom · Calendar · Members · About (Skool also lists **Plans**, which we omit
 because payments are not supported). Nothing in the bar changes on hover except the cursor.
+The bar is rendered **once from `app/[slug]/layout.tsx`** (`PreviewBar` reads `?view=member` itself), so it
+stays on every group page like Skool's; the page name comes from the pathname and the X returns to the
+current page without the param.
 
 **Reviews are for members only; the creator never reviews their own community.** The page passes
 `canReview = isMember && !isCreator`, so a creator gets no Write-a-review control even in preview, and
 migration `31_block_creator_review.sql` enforces it in the database with a `before insert or update`
 trigger on `community_reviews` (`ERROR 42501: A community creator cannot review their own community`)
 plus a cleanup delete of any historical self-review.
+
+**Media viewer** — Skool plays gallery media in a full-screen overlay, so the member About cover and every
+90×90 strip tile are buttons that open one: backdrop `rgba(0,0,0,.9)` at `z-[120]`, 40px round close X
+top-right, images `object-contain` capped at `85vh`, uploaded videos with real controls, linked videos as
+their embed; Esc, the backdrop and the X close it and body scroll is locked while open.
+
+## Working notes (dev + verification)
+
+- `npm run dev:fresh` deletes `.next` before starting. Use it after heavy edits / a `next build` ran
+  against a live dev server, otherwise the dev server can serve stale modules.
+- **Chromium skips layout in a hidden tab**: `document.visibilityState === "hidden"` makes
+  `getBoundingClientRect()` return `0×0` for every element, `document.body.innerText` return `""`, and
+  Playwright clicks fail with "element is not visible". It is *not* a broken page — force a layout pass
+  first (take a screenshot or `void document.body.offsetHeight` in `page.evaluate`) and read
+  `textContent` instead of `innerText`.
 
 ## Measured: sidebar join CTA (241×48, radius 4, `16px/700`, ink on `#f5d97b`)
 The label always carries the real terms — never a generic word:

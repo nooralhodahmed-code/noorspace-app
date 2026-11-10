@@ -1,10 +1,9 @@
 import Link from "next/link";
 import { Lock, Star, Tag, Users } from "lucide-react";
-import { videoEmbedUrl } from "@/lib/video";
 import AboutDescription from "./AboutDescription";
+import AboutMediaStrip from "./AboutMediaStrip";
 import AboutMediaUploader from "./AboutMediaUploader";
 import DescriptionBody from "./DescriptionBody";
-import PreviewBar from "./PreviewBar";
 import GroupSidebar from "./GroupSidebar";
 import ReviewsSection, { type ReviewItem } from "./ReviewsSection";
 import {
@@ -174,40 +173,11 @@ export default function AboutView({
             </div>
 
             {hasLandingMedia && (
-              <div className="mt-6 flex flex-col gap-2">
-                {community.cover_url && (
-                  <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[10px] border-[0.8px] border-line bg-[#e4e4e4]">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={community.cover_url} alt="" className="h-full w-full object-cover" />
-                  </div>
-                )}
-
-                {community.landing_video_url && videoEmbedUrl(community.landing_video_url) && (
-                  <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[10px] bg-black">
-                    <iframe
-                      src={videoEmbedUrl(community.landing_video_url) ?? ""}
-                      title="Community intro video"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      allowFullScreen
-                      className="absolute inset-0 h-full w-full"
-                    />
-                  </div>
-                )}
-
-                {media.length > 0 && (
-                  <div className="flex gap-2 overflow-x-auto">
-                    {media.map((url) => (
-                      <div key={url} className="h-[90px] w-[90px] shrink-0 overflow-hidden rounded-[10px] bg-surface-3">
-                        {/\.(mp4|webm|mov|m4v)(\?|$)/i.test(url) ? (
-                          <video src={url} className="h-full w-full object-cover" muted playsInline />
-                        ) : (
-                          <div className="h-full w-full bg-center bg-cover" style={{ backgroundImage: `url("${url}")` }} />
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
+              <AboutMediaStrip
+                coverUrl={community.cover_url ?? null}
+                videoUrl={community.landing_video_url ?? null}
+                media={media}
+              />
             )}
 
             {metaRow}
@@ -226,7 +196,6 @@ export default function AboutView({
             )}
           </article>
 
-          {showPreviewBar && <PreviewBar slug={community.slug} current="About" />}
 
           <div className="mt-12 border-t border-white/[0.07] pt-5 text-[13px] text-dim">Privacy and terms</div>
         </div>
