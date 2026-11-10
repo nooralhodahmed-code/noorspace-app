@@ -4,6 +4,7 @@ import { videoEmbedUrl } from "@/lib/video";
 import AboutDescription from "./AboutDescription";
 import AboutMediaUploader from "./AboutMediaUploader";
 import DescriptionBody from "./DescriptionBody";
+import PreviewBar from "./PreviewBar";
 import GroupSidebar from "./GroupSidebar";
 import ReviewsSection, { type ReviewItem } from "./ReviewsSection";
 import {
@@ -65,6 +66,10 @@ export default function AboutView({
   const members = community.member_count ?? 0;
   const media = (community.media_urls ?? []).filter(Boolean);
   const hasLandingMedia = Boolean(community.cover_url) || Boolean(community.landing_video_url) || media.length > 0;
+  // Skool lets a creator check the member experience; the preview bar then replaces the card link.
+  const showPreviewBar = canEdit && !ownerView;
+  // Nobody reviews their own community — the creator is a member, but reviews are for members only.
+  const canReview = isMember && !canEdit;
   const ratingCount = community.rating_count || reviews.length;
   const ratingAvg =
     community.rating_avg ??
@@ -158,7 +163,7 @@ export default function AboutView({
                 <h1 className="text-[23px] font-bold leading-[34.5px] text-[#e4e4e4]">{community.name}</h1>
                 {ratingCount > 0 && <RatingLine avg={ratingAvg} count={ratingCount} />}
               </div>
-              {canEdit && (
+              {canEdit && !showPreviewBar && (
                 <Link
                   href={`/${community.slug}/about`}
                   className="mt-1 shrink-0 text-[16px] font-bold text-[#909090] transition-colors hover:text-fg"
@@ -209,17 +214,19 @@ export default function AboutView({
 
             {community.description?.trim() && <DescriptionBody description={community.description} className="mt-10" />}
 
-            {(reviews.length > 0 || isMember) && (
+            {(reviews.length > 0 || canReview) && (
               <ReviewsSection
                 communityId={community.id}
                 ratingAvg={ratingCount > 0 ? ratingAvg : null}
                 ratingCount={ratingCount}
                 reviews={reviews}
-                canReview={isMember}
+                canReview={canReview}
                 myReview={myReview}
               />
             )}
           </article>
+
+          {showPreviewBar && <PreviewBar slug={community.slug} current="About" />}
 
           <div className="mt-12 border-t border-white/[0.07] pt-5 text-[13px] text-dim">Privacy and terms</div>
         </div>

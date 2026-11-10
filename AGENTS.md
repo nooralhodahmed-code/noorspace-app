@@ -156,6 +156,22 @@ The video panel is 288×241 with two equal, obvious choices — `Paste a video l
 - `View as member` / `View as owner` is `16px/700` `#909090`, `cursor: pointer`, and hovers to `#202124`
   (no underline).
 
+**Preview bar (creator checking the member view)** — when the owner opens `?view=member` the card link is
+replaced by Skool's floating pill, fixed **16px above the bottom edge, centred**: 64 tall, radius 333,
+background `#202124`, padding `16px 29px`, 24px gaps, white `16px/500` copy — a 20px **eye**, the current
+page name as a button with a small chevron, the label `as member`, and a 14px **X** that closes the view
+(back to the owner About). The page button opens a panel **upward**: 186 wide, radius 10, `padding: 16px 0`,
+Material shadow (`0 1px 2px rgba(60,64,67,.32), 0 2px 6px rgba(60,64,67,.15), 0 1px 8px rgba(0,0,0,.1)`);
+rows are 52 tall with `14px 15px` padding at `16px/700`, and the current page is tinted `#fae3ac`.
+The list is Community · Classroom · Calendar · Members · About (Skool also lists **Plans**, which we omit
+because payments are not supported). Nothing in the bar changes on hover except the cursor.
+
+**Reviews are for members only; the creator never reviews their own community.** The page passes
+`canReview = isMember && !isCreator`, so a creator gets no Write-a-review control even in preview, and
+migration `31_block_creator_review.sql` enforces it in the database with a `before insert or update`
+trigger on `community_reviews` (`ERROR 42501: A community creator cannot review their own community`)
+plus a cleanup delete of any historical self-review.
+
 ## Measured: sidebar join CTA (241×48, radius 4, `16px/700`, ink on `#f5d97b`)
 The label always carries the real terms — never a generic word:
 - free group → `JOIN GROUP` on Skool's own free "Skoolers" community (we render `JOIN FOR FREE`
