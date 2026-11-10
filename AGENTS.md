@@ -353,9 +353,17 @@ the only title.
     **40Ã—40 circle** (`border-radius:50%`, `16px/700`, `#909090`) with a **24px circle-check** icon, plus a
     pencil **40Ã—40** with a **20px** icon (page editing = next step). The content area follows the row
     immediately: 16:9 video (radius 10) then body `16px/24` ink.
-  - The `â€¦` menu is Skool's standard dropdown (**186 wide**, `padding 16px 0`, rows **52**, 16px/700,
+  - The `…` menu is Skool's standard dropdown (**186 wide**, `padding 16px 0`, rows **52**, 16px/700,
     hover `#e4e4e4`) opened **4px under the trigger**, right-aligned to the sidebar. Skool lists
-    `Add page`, `Add folder`, `View as member`; only `View as member` is live until the page editor lands.
+    `Add page`, `Add folder`, `View as member` — all three are live: `Add page` creates a page and opens
+    the editor, `Add folder` inserts a `modules` row, `View as member` flips the preview.
+  - **Folders** (`modules`): the page list groups each page under its `module_id`, folders first (chevron
+    collapses, `Rename folder` / `Delete folder` in a per-folder `…`), then the pages with no folder.
+    Deleting a folder unfiles its pages instead of deleting them.
+  - **Drag to reorder** (owner only): every page row is draggable (`GripVertical` appears on hover), a
+    2px accent line marks the drop slot, dropping on another page inserts before it and dropping on a
+    folder header moves the page into that folder. A drop rewrites `lessons.module_id` +
+    `order_index` for the changed rows and refreshes the server list, so the list order is the source.
 - A course with **no pages** must still render (Skool opens the freshly created course); only a missing
   course 404s. **Do not invent a "Manage course" panel** â€” that was ours, not Skool's: adding pages happens
   through the sidebar `â€¦` menu, which is the next step.

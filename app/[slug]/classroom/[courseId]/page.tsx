@@ -1,10 +1,10 @@
-﻿import { notFound } from "next/navigation";
+import { notFound } from "next/navigation";
 import Link from "next/link";
-import { Check, Pencil } from "lucide-react";
+import { Pencil } from "lucide-react";
 import CourseAccessManager from "@/components/skool/CourseAccessManager";
 import CoursePageEditor from "@/components/skool/CoursePageEditor";
+import CoursePageList from "@/components/skool/CoursePageList";
 import CourseSidebarMenu from "@/components/skool/CourseSidebarMenu";
-import PageRowMenu from "@/components/skool/PageRowMenu";
 import LessonCompleteButton from "@/components/skool/LessonCompleteButton";
 import { getJoinedCommunity, getPublicProfiles } from "@/lib/communities";
 import { courseLockMessage, getCourseAccess } from "@/lib/courses";
@@ -84,6 +84,12 @@ export default async function LessonPage({
     .order("order_index");
 
   const lessonList = (lessons ?? []) as Lesson[];
+
+  const { data: modules } = await supabase
+    .from("modules")
+    .select("id, title")
+    .eq("course_id", courseId)
+    .order("order_index");
 
   /* `Trials: Can access` (`lessons.is_free_preview`) is what lets a member who has not unlocked the
      course *yet* still read that page. It only applies while the gate is about progress or time
@@ -170,17 +176,23 @@ export default async function LessonPage({
           </div>
 
           <nav className="mt-6">
-            {active && visibleLessons.map((lesson) => (
-              <LessonRow
-                key={lesson.id}
-                lesson={lesson}
+            {active && (
+              <CoursePageList
                 slug={community.slug}
                 courseId={courseId}
+                lessons={visibleLessons.map((lesson) => ({
+                  id: lesson.id,
+                  title: lesson.title,
+                  module_id: lesson.module_id,
+                  is_free_preview: lesson.is_free_preview,
+                }))}
+                folders={(modules ?? []) as Array<{ id: string; title: string }>}
                 activeId={active.id}
-                completed={completedIds.has(lesson.id)}
+                completedIds={Array.from(completedIds)}
                 managing={managing}
               />
-            ))}          </nav>
+            )}
+          </nav>
 
           {managing && (course as { access_mode?: string | null }).access_mode === "private" && (
             <CourseAccessManager courseId={courseId} members={memberOptions} granted={grantedMembers} />
@@ -258,54 +270,3 @@ export default async function LessonPage({
     </main>
   );
 }
-
-function LessonRow({
-  lesson,
-  slug,
-  courseId,
-  activeId,
-  completed,
-  managing,
-}: {
-  lesson: Lesson;
-  slug: string;
-  courseId: string;
-  activeId: string;
-  completed: boolean;
-  managing: boolean;
-}) {
-  const isActive = lesson.id === activeId;
-  return (
-    <div className="group/row relative">
-      <Link
-        href={`/${slug}/classroom/${courseId}?md=${lesson.id}`}
-        className={`flex h-12 items-center gap-2 rounded-[10px] py-3 pl-[10px] text-[16px] leading-6 transition-colors ${
-          isActive ? "bg-[#fae3ac] text-[#202124]" : "text-fg hover:bg-raise"
-        }`}
-      >
-        {completed && <Check size={14} className={isActive ? "text-[#202124]" : "text-ok"} />}
-        <span className="min-w-0 flex-1 truncate pr-2">{lesson.title}</span>
-      </Link>
-
-      {managing && (
-        <PageRowMenu
-          active={isActive}
-          slug={slug}
-          courseId={courseId}
-          lessonId={lesson.id}
-          title={lesson.title}
-          trials={lesson.is_free_preview}
-        />
-      )}
-    </div>
-  );
-}
-
-
-
-
-
-
-
-
-
