@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { ShieldAlert, Users } from "lucide-react";
+import { ShieldAlert } from "lucide-react";
 import GroupSettingsDrawer from "./GroupSettingsDrawer";
 import JoinButton from "./JoinButton";
 import { createClient } from "@/utils/supabase/server";
 import { getCommunityLeaderboard, getMembershipStatus, getViewer } from "@/lib/communities";
-import { displayName, formatMembers, initialsFrom, joinLabel, type CommunitySummary, type PublicProfile } from "@/lib/format";
+import { formatMembers, initialsFrom, displayName, joinLabel, type CommunitySummary, type PublicProfile } from "@/lib/format";
 
 type Props = {
   community: CommunitySummary;
@@ -14,7 +14,7 @@ type Props = {
   inviteToken?: string | null;
 };
 
-export default async function GroupSidebar({ community, creator, isMember, isLoggedIn = false, inviteToken = null }: Props) {
+export default async function GroupSidebar({ community, isMember, isLoggedIn = false, inviteToken = null }: Props) {
   const members = community.member_count ?? 0;
   const supabase = await createClient();
   const { data: onlineData } = await supabase.rpc("community_online_count", { p_community: community.id });
@@ -23,6 +23,18 @@ export default async function GroupSidebar({ community, creator, isMember, isLog
   const isOwner = user?.id === community.creator_id;
   const leaderboard = await getCommunityLeaderboard(community.id);
   const membershipStatus = user ? await getMembershipStatus(community.id, user.id) : null;
+
+  // Members can read co-membership rows; guests cannot, and the creator is always one admin.
+  let admins = 1;
+  if (membershipStatus === "active") {
+    const { count } = await supabase
+      .from("memberships")
+      .select("id", { count: "exact", head: true })
+      .eq("community_id", community.id)
+      .eq("status", "active")
+      .in("role", ["owner", "admin"]);
+    admins = count ?? 1;
+  }
 
   return (
     <aside className="w-full shrink-0 lg:w-[273px]">
@@ -56,7 +68,7 @@ export default async function GroupSidebar({ community, creator, isMember, isLog
             {community.description?.trim() || "Add your group description here by clicking the \u201cSettings\u201d button."}
           </p>
 
-          <div className="mt-[25px] grid grid-cols-3 divide-x divide-[#444] border-y border-[#444] py-7 text-center">
+          <div className="mt-[25px] flex items-start gap-12 py-2">
             <div>
               <p className="text-[18px] font-medium leading-[27px] text-fg">{formatMembers(members)}</p>
               <p className="text-[13px] leading-[20px] text-[#909090]">Member</p>
@@ -66,23 +78,9 @@ export default async function GroupSidebar({ community, creator, isMember, isLog
               <p className="text-[13px] leading-[20px] text-[#909090]">Online</p>
             </div>
             <div>
-              <p className="text-[18px] font-medium leading-[27px] text-fg">1</p>
+              <p className="text-[18px] font-medium leading-[27px] text-fg">{admins}</p>
               <p className="text-[13px] leading-[20px] text-[#909090]">Admin</p>
             </div>
-          </div>
-
-          <div className="mt-4 flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-surface text-[11px] font-bold text-white ring-2 ring-surface-3">
-              {creator?.avatar_url ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={creator.avatar_url} alt="" className="h-full w-full object-cover" />
-              ) : (
-                initialsFrom(displayName(creator, "Community admin"))
-              )}
-            </span>
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-surface text-[11px] font-semibold text-mut ring-2 ring-surface-3">
-              <Users size={13} />
-            </span>
           </div>
 
           <div className="mt-4">
@@ -90,7 +88,7 @@ export default async function GroupSidebar({ community, creator, isMember, isLog
               isOwner ? (
                 <Link
                   href={`/${community.slug}?sm=adminGeneral`}
-                  className="flex h-12 w-full items-center justify-center rounded-[4px] border border-[#444] text-[16px] font-bold uppercase text-[#909090] transition-colors hover:border-[#666] hover:text-fg"
+                  className="flex h-12 w-full items-center justify-center rounded-[4px] border border-line text-[16px] font-bold text-[#909090] transition-colors hover:border-[#666] hover:text-fg"
                 >
                   Settings
                 </Link>

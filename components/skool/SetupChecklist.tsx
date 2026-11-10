@@ -4,12 +4,13 @@ import { useState } from "react";
 import Link from "next/link";
 import { ChevronUp } from "lucide-react";
 
-/* Skool's "Set up your group" card (measured on skool.com/<group>):
-   card 770w, #333, radius 10, border 1px #444; header 56px with 16px/500 title,
-   24px progress ring (stroke 4) and a 12px chevron; rows column padding 16, gap 12,
-   each row 24px tall with a 24px circle (2px #909090) 12px before a 16px #93b3f3 label.
-   A finished row is a filled #009e5d circle with a white check.
-   Skool removes the card entirely once every item is done — there is no dismiss button. */
+/* Skool's "Set up your group" card, measured on skool.com/first-try-5070 (light theme):
+   card radius 10, 1px #e4e4e4 border, white; header 56px tall, padding 0 4px 0 16px with a
+   24px progress ring, 12px gap, 16px/500 title and a 40x40 chevron on the right. Body padding
+   16, column gap 12; each row is 24px tall, 16px/400 #2e6ef5, radius 4, no bullet icon.
+   Skool drops the card once every item is done. Its "Watch 2 min intro video" and
+   "Download app" rows are omitted here — we have no intro video and no app — rather than
+   shipping dead controls. */
 
 const INVITE_TARGET = 3;
 
@@ -27,7 +28,7 @@ function ProgressRing({ done, total }: { done: number; total: number }) {
   const ratio = total > 0 ? Math.min(1, done / total) : 0;
 
   return (
-    <svg width="24" height="24" viewBox="0 0 24 24" className="-rotate-90" aria-hidden="true">
+    <svg width="24" height="24" viewBox="0 0 24 24" className="shrink-0 -rotate-90" aria-hidden="true">
       <circle cx="12" cy="12" r={radius} fill="none" stroke="rgba(0,158,93,0.2)" strokeWidth="4" />
       {ratio > 0 && (
         <circle
@@ -41,23 +42,6 @@ function ProgressRing({ done, total }: { done: number; total: number }) {
         />
       )}
     </svg>
-  );
-}
-
-function CheckCircle({ done }: { done: boolean }) {
-  if (!done) {
-    return <span className="h-6 w-6 shrink-0 rounded-full border-2 border-[#909090]" aria-hidden="true" />;
-  }
-  return (
-    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#009e5d]" aria-hidden="true">
-      <svg viewBox="0 0 16 12" width="11" height="9" fill="currentColor" className="text-white">
-        <path
-          fillRule="evenodd"
-          clipRule="evenodd"
-          d="M5.71429 11.8857L0 6.17143L1.6 4.57143L5.71429 8.68571L14.4 0L16 1.6L5.71429 11.8857Z"
-        />
-      </svg>
-    </span>
   );
 }
 
@@ -75,42 +59,36 @@ export default function SetupChecklist({ slug, coverDone, aboutDone, invitesDone
   if (done === rows.length) return null;
 
   return (
-    <section className="mb-4 rounded-[10px] border border-[#444] bg-surface-3">
+    <section className="overflow-hidden rounded-[10px] border border-line bg-surface">
       <div className="flex h-14 items-center justify-between pl-4 pr-1">
-        <button
-          type="button"
-          onClick={() => setOpen((value) => !value)}
-          aria-expanded={open}
-          className="flex items-center gap-3 text-left"
-        >
+        <div className="flex items-center gap-3">
           <ProgressRing done={done} total={rows.length} />
-          <span className="text-[16px] font-medium text-fg">Set up your group</span>
-        </button>
+          <span className="text-[16px] font-medium leading-6 text-fg">Set up your group</span>
+        </div>
         <button
           type="button"
           onClick={() => setOpen((value) => !value)}
           aria-label={open ? "Collapse" : "Expand"}
           aria-expanded={open}
-          className="flex h-9 w-9 items-center justify-center rounded-md text-fg hover:bg-white/[0.06]"
+          className="flex h-10 w-10 items-center justify-center rounded text-dim transition-colors hover:bg-white/[0.06]"
         >
           <ChevronUp size={16} className={open ? "" : "rotate-180"} />
         </button>
       </div>
 
       {open && (
-        <div className="flex flex-col gap-3 p-4 pt-0">
+        <div className="flex flex-col gap-3 p-4">
           {rows.map((row) => (
-            <div key={row.label} className="flex h-6 items-center gap-3">
-              <CheckCircle done={row.done} />
+            <div key={row.label} className="flex h-6 items-center">
               {row.href ? (
-                <Link href={row.href} className="text-[16px] text-[#93b3f3] hover:underline">
+                <Link href={row.href} className="rounded text-[16px] leading-6 text-link hover:underline">
                   {row.label}
                 </Link>
               ) : (
                 <button
                   type="button"
                   onClick={() => window.dispatchEvent(new Event("noorspace:compose"))}
-                  className="text-[16px] text-[#93b3f3] hover:underline"
+                  className="rounded text-[16px] leading-6 text-link hover:underline"
                 >
                   {row.label}
                 </button>

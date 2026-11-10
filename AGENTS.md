@@ -54,6 +54,23 @@ Card `770px`, bg `#333`, radius 10, padding `24px 32px 20px` (content width 704)
   Each review = 40px avatar + `#222` card (radius 15, padding 12/13) with name + 16px stars +
   `16px/24` body. Five shown, then a `16px/700` `#909090` **See more** link.
 
+## Measured: owner's community view (skool.com/first-try-5070, light)
+"Set up your group" card sits at the top of the feed column (770 wide): white, radius 10, 1px `#e4e4e4`
+border. Header 56px, padding `0 4px 0 16px` — 24px progress ring, 12px gap, `16px/500` title, `40×40`
+chevron button on the right. Body `padding 16`, column `gap 12`; each row is 24px tall, `16px/400`,
+link blue `#2e6ef5`, radius 4, with **no bullet/check icon**. Skool's rows are Watch 2 min intro video ·
+Set cover image · Complete your about page · Invite 3 people · Write your first post · Download app; we
+render only the four that can do something real (no intro video, no app), and drop the card once all pass.
+
+Sidebar group card (owner): 271 wide, `padding 16` → 239 content, white, radius 10.
+- Name `18px/500` (27px line), URL `13px/700` `#909090`, description `16px/400` (24px line).
+- Stats row `padding 8px 0`: three left-aligned blocks 48px apart, number `18px/500` over label
+  `13px/400` `#909090` — `Member`, `Online`, `Admin`. No dividers, no borders.
+- `Settings` button `239×48`, radius 4, 1px `#e4e4e4` border, `16px/700` `#909090` — **not** uppercase.
+
+Our light theme maps `text-[#909090]` to `#64645f` for contrast, so those labels read one step darker
+than Skool; sizes and spacing match exactly.
+
 ## Measured: sidebar join CTA (241×48, radius 4, `16px/700`, ink on `#f5d97b`)
 The label always carries the real terms — never a generic word:
 - free group → `JOIN GROUP` on Skool's own free "Skoolers" community (we render `JOIN FOR FREE`
