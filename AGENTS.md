@@ -400,6 +400,23 @@ The label always carries the real terms â€” never a generic word:
 - monthly â†’ `JOIN $9/month`; one-time â†’ `JOIN $97`. The `/month` suffix stays lowercase, so the
   button must not use a CSS `uppercase` transform.
 
+## Course page row menu (owner, hover a page row)
+
+Skool lists seven rows here. Ours keeps five and drops the two we cannot honour:
+`Drip status` (no drip schedule in our model) and `Revert to draft` (a published page cannot go back).
+What is left, and what each one really does:
+- `Edit page` â€” opens the page editor (`?md=<id>&edit=<id>`).
+- `Change folder` â€” flyout of the course's folders (`modules`) plus `No folder`, writes `lessons.module_id`;
+  **disabled** while the course has no folders.
+- `Duplicate` â€” copies title/body/status/video into a new page right after the last one, named
+  `<title> copy`, then opens it.
+- `Trials: Can access` / `Trials: Can't access` â€” `lessons.is_free_preview`, the page a member who has not
+  unlocked the course *yet* may still read. It only applies while the gate is progress or time
+  (`level` / `time`); a paid (`buy`) or invite-only (`private`) course keeps its full paywall.
+  Default is off, so nothing leaks until the creator opts a page in.
+- `Delete` â€” soft-deletes the page (`lessons.is_deleted`) and returns to the course; no `window.confirm`
+  because the integrated browser blocks dialogs.
+
 ## Measured: what a non-member may see (Skool, verified)
 As a guest / non-member the group shows **no tab bar** â€” only the group name and the join CTA.
 `/classroom`, `/calendar` and `/-/members` all bounce back to the About page. Ours does the same:

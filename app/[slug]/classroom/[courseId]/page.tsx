@@ -74,8 +74,30 @@ export default async function LessonPage({
   if (!managing && (course as { status: string | null }).status !== "published") notFound();
 
   const access = await getCourseAccess(supabase, courseId, user.id);
+  const granted = access === "granted";
 
-  if (access !== "granted") {
+  const { data: lessons } = await supabase
+    .from("lessons")
+    .select("id, module_id, course_id, title, description, content, status, video_type, video_url, bunny_video_id, duration_seconds, order_index, is_free_preview")
+    .eq("course_id", courseId)
+    .eq("is_deleted", false)
+    .order("order_index");
+
+  const lessonList = (lessons ?? []) as Lesson[];
+
+  /* `Trials: Can access` (`lessons.is_free_preview`) is what lets a member who has not unlocked the
+     course *yet* still read that page. It only applies while the gate is about progress or time
+     (`level` / `time`); a paid (`buy`) or invite-only (`private`) course keeps its full paywall. */
+  const previewOpen = access === "level" || access === "time";
+  const visibleLessons = managing
+    ? lessonList
+    : lessonList.filter(
+        (lesson) =>
+          (lesson.status ?? "published") !== "draft" && (granted || (previewOpen && lesson.is_free_preview))
+      );
+  const active = visibleLessons.find((lesson) => lesson.id === md) ?? visibleLessons[0] ?? null;
+
+  if (!managing && !active) {
     return (
       <main className="mx-auto w-full max-w-[1109px] px-3 pb-48 pt-8">
         <h1 className="text-[23px] font-bold leading-[34.5px] text-fg">{course.title}</h1>
@@ -86,15 +108,6 @@ export default async function LessonPage({
       </main>
     );
   }
-
-  const { data: lessons } = await supabase
-    .from("lessons")
-    .select("id, module_id, course_id, title, description, content, status, video_type, video_url, bunny_video_id, duration_seconds, order_index, is_free_preview")
-    .eq("course_id", courseId)
-    .eq("is_deleted", false)
-    .order("order_index");
-
-  const lessonList = (lessons ?? []) as Lesson[];
 
   const memberOptions: Array<{ id: string; name: string }> = [];
   const grantedMembers: Array<{ id: string; name: string }> = [];
@@ -119,18 +132,18 @@ export default async function LessonPage({
     }
   }
 
-  const visibleLessons = managing ? lessonList : lessonList.filter((lesson) => (lesson.status ?? "published") !== "draft");
-  const active = visibleLessons.find((lesson) => lesson.id === md) ?? visibleLessons[0] ?? null;
   const editingLesson = managing && edit ? lessonList.find((lesson) => lesson.id === edit) ?? null : null;
 
   const completedIds = new Set<string>();
-  const { data: progress } = await supabase
-    .from("lesson_progress")
-    .select("lesson_id")
-    .eq("course_id", courseId)
-    .eq("member_id", user.id)
-    .eq("is_completed", true);
-  for (const row of (progress ?? []) as Array<{ lesson_id: string }>) completedIds.add(row.lesson_id);
+  if (granted) {
+    const { data: progress } = await supabase
+      .from("lesson_progress")
+      .select("lesson_id")
+      .eq("course_id", courseId)
+      .eq("member_id", user.id)
+      .eq("is_completed", true);
+    for (const row of (progress ?? []) as Array<{ lesson_id: string }>) completedIds.add(row.lesson_id);
+  }
 
   const percent = visibleLessons.length === 0 ? 0 : Math.round((completedIds.size / visibleLessons.length) * 100);
   const iframe = active ? embedUrl(active) : null;
@@ -167,8 +180,7 @@ export default async function LessonPage({
                 completed={completedIds.has(lesson.id)}
                 managing={managing}
               />
-            ))}
-          </nav>
+            ))}          </nav>
 
           {managing && (course as { access_mode?: string | null }).access_mode === "private" && (
             <CourseAccessManager courseId={courseId} members={memberOptions} granted={grantedMembers} />
@@ -190,12 +202,14 @@ export default async function LessonPage({
               </h2>
               {active && (
                 <div className="flex shrink-0 items-center gap-2">
-                  <LessonCompleteButton
-                    lessonId={active.id}
-                    courseId={courseId}
-                    memberId={user.id}
-                    completed={completedIds.has(active.id)}
-                  />
+                  {granted && (
+                    <LessonCompleteButton
+                      lessonId={active.id}
+                      courseId={courseId}
+                      memberId={user.id}
+                      completed={completedIds.has(active.id)}
+                    />
+                  )}
                   {managing && (
                     <Link
                       href={`?md=${active.id}&edit=${active.id}`}
@@ -273,7 +287,16 @@ function LessonRow({
         <span className="min-w-0 flex-1 truncate pr-2">{lesson.title}</span>
       </Link>
 
-      {managing && <PageRowMenu active={isActive} slug={slug} courseId={courseId} lessonId={lesson.id} />}
+      {managing && (
+        <PageRowMenu
+          active={isActive}
+          slug={slug}
+          courseId={courseId}
+          lessonId={lesson.id}
+          title={lesson.title}
+          trials={lesson.is_free_preview}
+        />
+      )}
     </div>
   );
 }
