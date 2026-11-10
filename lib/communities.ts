@@ -213,6 +213,37 @@ export async function getViewerCommunities(userId: string) {
     .filter(Boolean);
 }
 
+/* Settings lists pending requests too (Skool shows them as "… • Pending"), which is why this
+   one carries the membership status while `getViewerCommunities` stays active-only for the app. */
+export async function getSettingsCommunities(userId: string) {
+  const supabase = await createClient();
+  const [{ data }, { data: owned }] = await Promise.all([
+    supabase
+      .from("memberships")
+      .select(`status, community_id, communities (${COMMUNITY_COLUMNS})`)
+      .eq("member_id", userId)
+      .in("status", ["active", "pending"]),
+    supabase.from("communities").select(COMMUNITY_COLUMNS).eq("creator_id", userId),
+  ]);
+
+  const rows = (data ?? []) as unknown as Array<{
+    status: string;
+    communities: CommunitySummary | CommunitySummary[] | null;
+  }>;
+  const list = rows.flatMap((row) => {
+    const found = Array.isArray(row.communities) ? row.communities : row.communities ? [row.communities] : [];
+    return found.filter(Boolean).map((community) => ({ ...community, membership_status: row.status }));
+  });
+
+  /* A creator always sees their community here, even if the membership trigger never ran. */
+  const seen = new Set(list.map((community) => community.id));
+  for (const community of (owned ?? []) as unknown as CommunitySummary[]) {
+    if (!seen.has(community.id)) list.push({ ...community, membership_status: "active" });
+  }
+
+  return list;
+}
+
 /* Where a signed-in visitor lands: their last created community, else the newest community
    they belong to, else nothing (Discovery). */
 export async function getDefaultCommunitySlug(userId: string) {

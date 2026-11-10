@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Loader2, Eye, Pin } from "lucide-react";
+import { Loader2, Eye, EyeOff, Pin } from "lucide-react";
 import TopBar from "./TopBar";
 import GroupRail from "./GroupRail";
 import PasswordInput from "./PasswordInput";
@@ -35,7 +35,7 @@ type Props = {
   userId: string;
   email: string;
   profile: PublicProfile | null;
-  groups: CommunitySummary[];
+  groups: Array<CommunitySummary & { membership_status?: string }>;
   initialTab?: string;
   location?: { country: string | null; city: string | null } | null;
   emailReady?: boolean;
@@ -298,12 +298,17 @@ export default function SettingsView({
     }
   };
 
+  const visibleGroups = groups.filter((group) => (group.membership_status ?? "active") !== "pending");
+  const listedGroups = [...groups].sort(
+    (a, b) => Number(Boolean(prefs[b.slug]?.pinned)) - Number(Boolean(prefs[a.slug]?.pinned))
+  );
+
   return (
     <div className="min-h-screen bg-ink">
       <TopBar
         isLoggedIn
         showTabs={false}
-        groups={groups.map(({ slug, name, avatar_url }) => ({ slug, name, avatar_url }))}
+        groups={visibleGroups.map(({ slug, name, avatar_url }) => ({ slug, name, avatar_url }))}
         viewer={{
           name: displayName(profile),
           avatar_url: profile?.avatar_url ?? null,
@@ -311,7 +316,7 @@ export default function SettingsView({
           email,
         }}
       />
-      <GroupRail groups={groups} currentSlug="" />
+      <GroupRail groups={visibleGroups} currentSlug="" />
 
       <main className="mx-auto w-full max-w-[1085px] px-3 pb-24 pt-8 md:px-0">
         <div className="flex flex-col gap-8 md:flex-row">
@@ -345,9 +350,10 @@ export default function SettingsView({
                       </Link>
                     </p>
                   ) : (
-                    groups.map((group) => {
+                    listedGroups.map((group) => {
                       const pref = prefs[group.slug] ?? {};
                       const owned = group.creator_id === userId;
+                      const pending = group.membership_status === "pending";
                       return (
                         <div key={group.id} className="flex h-[41px] items-center gap-x-3">
                           <Link href={`/${group.slug}`} className="shrink-0">
@@ -366,7 +372,7 @@ export default function SettingsView({
                             </Link>
                             <p className="truncate text-[13px] leading-[19.5px] text-mut">
                               {group.member_count ?? 0} member{(group.member_count ?? 0) === 1 ? "" : "s"} &bull;{" "}
-                              {priceLabel(group)}
+                              {pending ? "Pending" : priceLabel(group)}
                             </p>
                           </div>
                           <div className="flex h-10 shrink-0 items-center gap-2">
@@ -378,20 +384,33 @@ export default function SettingsView({
                             </Link>
                             <button
                               type="button"
-                              title={owned ? "You own this community" : "Hide from sidebar"}
+                              title={owned ? "You can't hide a community you own" : pref.hidden ? "Show in sidebar" : "Hide from sidebar"}
+                              aria-pressed={Boolean(pref.hidden)}
                               disabled={owned}
                               onClick={() => writeCommunityPref(group.slug, { hidden: !pref.hidden })}
-                              className="flex h-10 w-10 items-center justify-center rounded-full text-mut transition-colors hover:bg-raise hover:text-fg disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
+                              className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-raise disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent ${
+                                pref.hidden ? "text-accent hover:text-accent" : "text-mut hover:text-fg"
+                              }`}
                             >
-                              <Eye size={20} />
+                              {pref.hidden ? <EyeOff size={20} /> : <Eye size={20} />}
                             </button>
                             <button
                               type="button"
-                              title={pref.pinned ? "Unpin from sidebar" : "Pin to sidebar"}
+                              title={
+                                pending
+                                  ? "You can pin this once you're approved"
+                                  : pref.pinned
+                                    ? "Unpin from sidebar"
+                                    : "Pin to sidebar"
+                              }
+                              aria-pressed={Boolean(pref.pinned)}
+                              disabled={pending}
                               onClick={() => writeCommunityPref(group.slug, { pinned: !pref.pinned })}
-                              className="flex h-10 w-10 items-center justify-center rounded-full text-mut transition-colors hover:bg-raise hover:text-fg"
+                              className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-raise disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent ${
+                                pref.pinned ? "text-accent hover:text-accent" : "text-mut hover:text-fg"
+                              }`}
                             >
-                              <Pin size={20} className={pref.pinned ? "text-fg" : undefined} />
+                              <Pin size={20} fill={pref.pinned ? "currentColor" : "none"} />
                             </button>
                           </div>
                         </div>

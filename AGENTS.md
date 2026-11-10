@@ -475,6 +475,15 @@ the page was full-bleed — that was measured in a 903-wide tab where 1085 could
   #909090, 40% when disabled) — **eye = hide/show from sidebar** (disabled for a community you own)
   and **pin = pin/unpin to sidebar**. List starts `margin-top 32` with `gap 24`; the panel itself is
   `height: fit-content` (it does **not** stretch to the viewport).
+- Icon state is the truth of the preference: **active = accent** (`EyeOff` + filled `Pin`), inactive =
+  muted; `aria-pressed` mirrors it, and the row order puts pinned communities first. Pin is disabled
+  for a `pending` membership (Skool's ACQ row), eye is disabled when you created the community.
+  The preference is stored per browser under `noorspace.community-prefs` (`lib/community-prefs.ts`)
+  and the left rail reads it, so hiding really removes the tile and pinning really moves it up.
+- The list is built from the viewer's memberships (`active` **and** `pending`, pending prints
+  `• Pending` instead of the price) merged with every community they created, so a new join or a new
+  community shows up on the next render. `getViewerCommunities` stays active-only for the rest of the
+  app; `getSettingsCommunities` is the settings-only variant.
 - Empty states use Skool's own words: Payouts "Payouts for community and affiliate earnings.",
   Payment history "You have no payments.", Payment methods shows just its title.
 

@@ -1,10 +1,10 @@
-import { redirect } from "next/navigation";
+﻿import { redirect } from "next/navigation";
 import SettingsView from "@/components/skool/SettingsView";
-import { getPublicProfile, getViewer, getViewerCommunities } from "@/lib/communities";
+import { getPublicProfile, getSettingsCommunities, getViewer } from "@/lib/communities";
 import { createClient } from "@/utils/supabase/server";
 import { emailConfigured, emailFrom } from "@/lib/email";
 
-export const metadata = { title: "Settings · noOrSpace" };
+export const metadata = { title: "Settings Â· noOrSpace" };
 
 export default async function SettingsPage({
   searchParams,
@@ -17,7 +17,7 @@ export default async function SettingsPage({
   const supabase = await createClient();
   const [profile, groups, params, locationRow] = await Promise.all([
     getPublicProfile(user.id),
-    getViewerCommunities(user.id),
+    getSettingsCommunities(user.id),
     searchParams,
     supabase.from("profiles").select("country, city").eq("id", user.id).maybeSingle(),
   ]);
