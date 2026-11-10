@@ -81,6 +81,8 @@ function adminTabFrom(value?: string): AdminTab | null {
       return "General";
     case "adminMedia":
       return "Media";
+    case "adminAffiliates":
+      return "Affiliates";
     case "adminInvite":
       return "Invite";
     case "adminDiscovery":

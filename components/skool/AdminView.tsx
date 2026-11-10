@@ -13,7 +13,7 @@ import NotificationPrefsForm from "./NotificationPrefsForm";
    with #222 text); content column 778px with 52px outlined fields, 13px floating labels and
    right-aligned /30 and /150 counters. */
 
-export type AdminTab = "Dashboard" | "Discovery" | "Invite" | "General" | "Media" | "Community" | "Notifications";
+export type AdminTab = "Dashboard" | "Discovery" | "Invite" | "General" | "Media" | "Affiliates" | "Community" | "Notifications";
 
 type AdminCommunity = {
   id: string;
@@ -42,6 +42,7 @@ const NAV: Array<{ key: AdminTab; label: string; badge?: string }> = [
   { key: "Invite", label: "Invite" },
   { key: "General", label: "General" },
   { key: "Media", label: "Media" },
+  { key: "Affiliates", label: "Affiliates" },
   { key: "Community", label: "Community" },
   { key: "Notifications", label: "Notifications" },
 ];
@@ -150,6 +151,7 @@ export default function AdminView({
   const [editingUrl, setEditingUrl] = useState(false);
   const [slug, setSlug] = useState(community.slug);
   const [media, setMedia] = useState<string[]>(community.media_urls ?? []);
+  const [affiliate, setAffiliate] = useState<{ code: string; clicks: number; referrals: number } | null>(null);
   const [busy, setBusy] = useState("");
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
@@ -170,8 +172,24 @@ export default function AdminView({
   });
 
   useEffect(() => {
-    if (tab !== "Community") return;
+    if (tab !== "Affiliates") return;
     void (async () => {
+      const { data: code } = await supabase.rpc("ensure_affiliate_code");
+      if (!code) return;
+      const [codeRow, referrals] = await Promise.all([
+        supabase.from("affiliate_codes").select("clicks").eq("user_id", community.creator_id).maybeSingle(),
+        supabase.from("affiliate_referrals").select("id", { count: "exact", head: true }).eq("referrer_id", community.creator_id),
+      ]);
+      setAffiliate({
+        code: String(code),
+        clicks: (codeRow.data as { clicks?: number } | null)?.clicks ?? 0,
+        referrals: referrals.count ?? 0,
+      });
+    })();
+  }, [tab, community.creator_id, supabase]);
+
+  useEffect(() => {
+    if (tab !== "Community") return;    void (async () => {
       const { data } = await supabase
         .from("community_categories")
         .select("id, name, emoji, position")
@@ -385,7 +403,7 @@ export default function AdminView({
                   type="button"
                   onClick={() => setTab(item.key)}
                   className={`flex h-12 items-center justify-between rounded-[10px] px-4 text-left text-[16px] font-bold ${
-                    active ? "bg-[#f8d481] text-ink" : "text-fg hover:bg-white/[0.05]"
+                    active ? "bg-[#fae3ac] text-[#202124]" : "text-fg hover:bg-white/[0.05]"
                   }`}
                 >
                   <span>{item.label}</span>
@@ -801,6 +819,48 @@ export default function AdminView({
                     </div>
                   ) : (
                     <p className="text-[16px] text-[#909090]">No media yet.</p>
+                  )}
+                </div>
+              )}
+
+              {tab === "Affiliates" && (
+                <div className="space-y-6">
+                  <div>
+                    <h2 className="text-[23px] font-bold text-fg">Affiliates</h2>
+                    <p className="mt-2 text-[16px] leading-6 text-[#909090]">
+                      Share your link. Anyone who joins through it is credited to you.
+                    </p>
+                  </div>
+
+                  {affiliate ? (
+                    <>
+                      <div className="flex items-center gap-2 rounded-[6px] border border-[#444] bg-surface-3 px-4 py-3">
+                        <span className="min-w-0 flex-1 truncate text-[16px] text-fg">{loginUrl}/r/{affiliate.code}</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            void navigator.clipboard.writeText(`${window.location.origin}/r/${affiliate.code}`);
+                            flash("Link copied");
+                          }}
+                          className="shrink-0 rounded-[4px] border border-[#444] px-3 py-1.5 text-[14px] font-bold text-fg hover:border-[#666]"
+                        >
+                          Copy
+                        </button>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="rounded-[10px] border border-[#444] p-5">
+                          <p className="text-[28px] font-bold text-fg">{affiliate.clicks}</p>
+                          <p className="mt-1 text-[14px] text-[#909090]">Clicks</p>
+                        </div>
+                        <div className="rounded-[10px] border border-[#444] p-5">
+                          <p className="text-[28px] font-bold text-fg">{affiliate.referrals}</p>
+                          <p className="mt-1 text-[14px] text-[#909090]">Signups</p>
+                        </div>
+                      </div>
+                    </>
+                  ) : (
+                    <p className="text-[16px] text-[#909090]">Loading…</p>
                   )}
                 </div>
               )}
