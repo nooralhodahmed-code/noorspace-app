@@ -125,12 +125,16 @@ description returns to the prompt row above.
 
 **Description media (our addition, requested by the product owner)**: the editor box carries a 36px
 icon row — emoji (`emoji-picker-react` 288×370, theme follows `data-theme`), image
-(`accept="image/*"` → `post-images`), video (dialog with a YouTube/Loom/Vimeo/Wistia link or an
-upload → `post-videos`), GIF (`GifPicker`). File attachments are **not** accepted. Media are stored as
-bare URLs on their own lines after the prose inside `communities.description`; `lib/description-media.ts`
-splits them out and `DescriptionBody` renders them as blocks (image/GIF capped at 260 tall, radius 10;
-video 16:9 capped at 560 wide) so a long URL never breaks the paragraph. Cards, sidebar, settings
-inputs, search and page metadata read `descriptionText()` — the prose only.
+(`accept="image/*"` → `post-images`), video, GIF (`GifPicker`). File attachments are **not** accepted.
+Media are stored as bare URLs on their own lines after the prose inside `communities.description`;
+`lib/description-media.ts` splits them out and `DescriptionBody` renders them as blocks (image/GIF
+capped at 260 tall, radius 10; video 16:9 capped at 560 wide) so a long URL never breaks the paragraph.
+Cards, sidebar, settings inputs, search and page metadata read `descriptionText()` — the prose only.
+
+The pickers are one 288-wide panel anchored to the toolbar: fixed position, **flipped above the
+toolbar when there isn't room below it**, clamped inside the viewport, and dismissed on scroll/resize.
+The video panel is 288×241 with two equal, obvious choices — `Paste a video link` + `ADD LINK`, then an
+`or` rule, then `UPLOAD A VIDEO` (`accept="video/*"`) — never a modal with one ambiguous field.
 
 ## Measured: sidebar join CTA (241×48, radius 4, `16px/700`, ink on `#f5d97b`)
 The label always carries the real terms — never a generic word:
