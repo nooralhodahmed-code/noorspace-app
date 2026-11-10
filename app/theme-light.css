@@ -28,7 +28,7 @@
 /* ---------- hard-coded surfaces ---------- */
 [data-theme="light"] .bg-\[\#333\],
 [data-theme="light"] .bg-\[\#333333\] {
-  background-color: #f8f7f5;
+  background-color: #ffffff;
 }
 [data-theme="light"] .bg-\[\#2b2b2b\] {
   background-color: #ffffff;
@@ -44,7 +44,7 @@
 }
 [data-theme="light"] .bg-\[\#222\],
 [data-theme="light"] .bg-\[\#222222\] {
-  background-color: #e4e4e0;
+  background-color: #f8f7f5;
 }
 
 /* ---------- hard-coded text ---------- */

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Lock, Star, Tag, Users } from "lucide-react";
 import GroupSidebar from "./GroupSidebar";
 import ReviewsSection, { type ReviewItem } from "./ReviewsSection";
@@ -63,7 +64,16 @@ export default function AboutView({
   return (
     <main className="mx-auto w-full max-w-[1085px] px-3 pb-24 pt-[39px]">
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-[770px_271px] lg:gap-[44px]">
-        <div>
+        <div className="relative">
+          {/* Skool's corner sash, measured on skool.com/<group>/about: 120x37, rotated 45°,
+              gold #f8d481, 11px copy, 2px gap, 4px top padding, three stacked drop shadows. */}
+          <Link
+            href="/"
+            className="absolute right-[-30px] top-[10px] z-[3] flex h-[37px] w-[120px] rotate-45 flex-col items-center justify-start gap-[2px] bg-[#f8d481] pt-1 text-center text-[11px] leading-none text-[#202124] [filter:drop-shadow(0_1px_8px_rgba(0,0,0,0.1))_drop-shadow(0_2px_6px_rgba(60,64,67,0.15))_drop-shadow(0_1px_2px_rgba(60,64,67,0.32))]"
+          >
+            <span>powered by</span>
+            <span className="text-[10px] font-extrabold tracking-tight">noOrSpace</span>
+          </Link>
           <article className="rounded-[10px] bg-[#333] px-8 pb-5 pt-6">
             <div>
               <h1 className="text-[23px] font-bold leading-[34px] text-[#e4e4e4]">{community.name}</h1>
@@ -108,7 +118,7 @@ export default function AboutView({
                 {priceLabel(community)}
               </span>
               <span className="flex items-center gap-2">
-                <span className="flex h-6 w-6 items-center justify-center overflow-hidden rounded-full bg-surface-3 text-[10px] font-bold text-white">
+                <span className="flex h-6 w-6 items-center justify-center overflow-hidden rounded-full bg-[#df1a1a] text-[10px] font-bold text-[#ffffff]">
                   {creator?.avatar_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={creator.avatar_url} alt="" className="h-full w-full object-cover" />

@@ -152,7 +152,7 @@ export default async function GroupSidebar({ community, isMember, isLoggedIn = f
                 >
                   {index + 1}
                 </span>
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-3 text-[10px] font-medium text-white">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#df1a1a] text-[10px] font-medium text-[#ffffff]">
                   {row.member.avatar_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={row.member.avatar_url} alt="" className="h-full w-full object-cover" />
@@ -177,11 +177,13 @@ export default async function GroupSidebar({ community, isMember, isLoggedIn = f
         </div>
       )}
 
-      <p className="mt-4 flex items-center justify-center gap-1 text-[12px] text-dim">
-        Powered by
-        <span className="font-bold text-white">
-          noOr<span className="text-accent">Space</span>
-        </span>
+      <p className="mt-4 flex items-center justify-center gap-[6px] text-[14px] text-[#909090]">
+        <Link href="/" className="flex items-center gap-[6px] hover:underline">
+          powered by
+          <span className="text-[14px] font-bold text-fg">
+            noOr<span className="text-accent">Space</span>
+          </span>
+        </Link>
       </p>
     </aside>
   );

@@ -80,6 +80,19 @@ Leaderboard rank badge (skool.com/skoolers/-/leaderboards): 27px circle, `16px/7
 #1 `#f8d481`, #2 `#909090`, #3 `#a77b53`, 4th and below transparent with `#909090` text. The sidebar
 card lists five rows and only shows "See all leaderboards" when there are more than five.
 
+Group tabs (skool.com/<group>): 40px tall, 16px side padding, label `16px/500`. Active tab is `#202124`
+text with a **4px** `#202124` bottom border; inactive is `#909090` with a transparent 4px border, and
+hovering turns the label `#202124`. Header icon buttons are 48x48 with `#909090` icons (chats 23px,
+bell 25px); the profile picture is 32x32, and a lettered fallback is a 32px `#df1a1a` circle with white
+`16px/500`. The group mark is 40x40, radius 10, `#df1a1a`, white `18px/500`.
+
+"Powered by" appears twice on Skool: a centred 14px link under the sidebar card, and — on the About
+page — a 120x37 gold `#f8d481` sash rotated 45° at `top 10px / right -30px`, 11px copy over a wordmark,
+with three stacked drop shadows.
+
+Posting and commenting are open to every active member; the only lock is the creator's own
+`communities.post_min_level` (default 0 = everyone). Nothing gates posting at level 2 platform-wide.
+
 ## Measured: sidebar join CTA (241×48, radius 4, `16px/700`, ink on `#f5d97b`)
 The label always carries the real terms — never a generic word:
 - free group → `JOIN GROUP` on Skool's own free "Skoolers" community (we render `JOIN FOR FREE`

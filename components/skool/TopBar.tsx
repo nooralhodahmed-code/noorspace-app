@@ -45,7 +45,7 @@ type Props = {
 function GroupMark({ group, size = 40, radius = 10 }: { group?: NavGroup | null; size?: number; radius?: number }) {
   return (
     <span
-      className="flex shrink-0 items-center justify-center overflow-hidden bg-surface-3 text-[15px] font-medium text-white"
+      className="flex shrink-0 items-center justify-center overflow-hidden bg-[#df1a1a] text-[18px] font-medium text-[#ffffff]"
       style={{ width: size, height: size, borderRadius: radius }}
     >
       {group?.avatar_url ? (
@@ -303,7 +303,7 @@ export default function TopBar({
                     setMenuOpen(false);
                   }}
                   aria-label={t("header.chats")}
-                  className="relative flex h-12 w-12 items-center justify-center rounded-full text-fg/85 transition-colors hover:bg-white/[0.06] hover:text-fg"
+                  className="relative flex h-12 w-12 items-center justify-center rounded-full text-[#909090] transition-colors hover:bg-white/[0.06] hover:text-fg"
                 >
                   <MessageSquare size={23} strokeWidth={1.7} />
                   {unreadChats > 0 && (
@@ -320,7 +320,7 @@ export default function TopBar({
                       setMenuOpen(false);
                     }}
                     aria-label={t("header.notifications")}
-                    className="relative flex h-12 w-12 items-center justify-center rounded-full text-fg/85 transition-colors hover:bg-white/[0.06] hover:text-fg"
+                    className="relative flex h-12 w-12 items-center justify-center rounded-full text-[#909090] transition-colors hover:bg-white/[0.06] hover:text-fg"
                   >
                     <Bell size={25} strokeWidth={1.6} />
                     {unread > 0 && (
@@ -343,7 +343,7 @@ export default function TopBar({
                       onClick={() => setUserMenuOpen((value) => !value)}
                       aria-label="User menu"
                       aria-expanded={userMenuOpen}
-                      className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-surface-3 text-[12px] font-medium text-white ring-2 ring-transparent hover:ring-white/20"
+                      className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-[#df1a1a] text-[16px] font-medium text-[#ffffff] ring-2 ring-transparent hover:ring-white/20"
                     >
                       {viewer?.avatar_url ? (
                         // eslint-disable-next-line @next/next/no-img-element
@@ -487,17 +487,17 @@ export default function TopBar({
         {group && showTabs && (
           <div className="border-b border-white/10">
             <div className="mx-auto w-full max-w-[1085px] px-3">
-              <nav className="flex h-10 items-stretch gap-6 overflow-x-auto">
+              <nav className="flex h-10 items-stretch overflow-x-auto">
                 {TABS.map((tab) => {
                   const active = tab.key === activeTab;
                   return (
                     <Link
                       key={tab.key}
                       href={`/${group.slug}${tab.href}`}
-                      className={`relative flex items-center whitespace-nowrap text-[15px] transition-colors ${
+                      className={`flex items-center whitespace-nowrap border-b-4 px-4 text-[16px] font-medium transition-colors ${
                         active
-                          ? "font-medium text-white after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-white"
-                          : "text-[#9b9b9b] hover:text-fg"
+                          ? "border-fg text-fg"
+                          : "border-transparent text-[#909090] hover:text-fg"
                       }`}
                     >
                       {t(`nav.${tab.key}`)}

@@ -95,6 +95,7 @@ export default function CommunityFeed({
         categories={categories}
         level={level}
         pointsToNext={pointsToNext || 5}
+        minLevel={community.post_min_level ?? 0}
         viewer={viewer}
       />
 

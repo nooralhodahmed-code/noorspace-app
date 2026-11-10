@@ -17,6 +17,7 @@ type Props = {
   categories?: CommunityCategory[];
   level: number;
   pointsToNext: number;
+  minLevel: number;
   viewer: { name: string; avatar_url: string | null };
 };
 
@@ -27,6 +28,7 @@ export default function ComposerGate({
   categories = [],
   level,
   pointsToNext,
+  minLevel,
   viewer,
 }: Props) {
   const router = useRouter();
@@ -95,7 +97,8 @@ export default function ComposerGate({
     setUploading(false);
   };
 
-  const locked = level < 2;
+  // Posting is open to every joined member; only the owner's own level rule can lock it.
+  const locked = minLevel > 0 && level < minLevel;
   const selectedCategory = categories.find((category) => category.id === categoryId) ?? null;
 
   const uploadAttachments = async (files: File[]) => {
@@ -238,7 +241,7 @@ export default function ComposerGate({
       {!open && (
         <div className="rounded-[10px] bg-surface-2 px-4 py-4">
           <button type="button" onClick={() => setOpen(true)} className="flex w-full items-center gap-3 text-left">
-            <span className="flex h-[25px] w-[25px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-3 text-[10px] font-bold text-white">
+            <span className="flex h-[25px] w-[25px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#df1a1a] text-[10px] font-bold text-[#ffffff]">
               {viewer.avatar_url ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={viewer.avatar_url} alt="" className="h-full w-full object-cover" />
@@ -255,7 +258,7 @@ export default function ComposerGate({
         <div className="rounded-[10px] bg-surface-2 px-4 pb-2 pt-4">
             {locked ? (
               <>
-                <h2 className="text-[22px] font-bold text-white">Posting unlocks at Level 2</h2>
+                <h2 className="text-[22px] font-bold text-white">Posting unlocks at Level {minLevel}</h2>
                 <p className="mt-3 text-[15px] leading-6 text-mut">
                   You need <strong className="text-white">{pointsToNext} points</strong> to post in this community. Help
                   people out in the comments. When they like your comment, you&apos;ll get a point.
@@ -276,7 +279,7 @@ export default function ComposerGate({
             ) : (
               <>
                 <div className="flex items-center gap-3">
-                  <span className="flex h-[25px] w-[25px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-3 text-[10px] font-bold text-white">
+                  <span className="flex h-[25px] w-[25px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#df1a1a] text-[10px] font-bold text-[#ffffff]">
                     {viewer.avatar_url ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={viewer.avatar_url} alt="" className="h-full w-full object-cover" />

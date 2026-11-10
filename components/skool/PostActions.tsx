@@ -313,7 +313,7 @@ export default function PostActions({
           {commenters.slice(0, 5).map((person, index) => (
             <span
               key={`${person.id}-${index}`}
-              className="-ml-1 flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-surface-3 text-[10px] font-medium text-white ring-2 ring-surface first:ml-0"
+              className="-ml-1 flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-[#df1a1a] text-[10px] font-medium text-[#ffffff] ring-2 ring-surface first:ml-0"
             >
               {person.avatar_url ? (
                 // eslint-disable-next-line @next/next/no-img-element

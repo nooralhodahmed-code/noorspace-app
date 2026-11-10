@@ -45,6 +45,23 @@ function ProgressRing({ done, total }: { done: number; total: number }) {
   );
 }
 
+function CheckCircle({ done }: { done: boolean }) {
+  if (!done) {
+    return <span className="h-6 w-6 shrink-0 rounded-full border-2 border-[#909090]" aria-hidden="true" />;
+  }
+  return (
+    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#009e5d]" aria-hidden="true">
+      <svg viewBox="0 0 16 12" width="11" height="9" fill="currentColor" className="text-[#ffffff]">
+        <path
+          fillRule="evenodd"
+          clipRule="evenodd"
+          d="M5.71429 11.8857L0 6.17143L1.6 4.57143L5.71429 8.68571L14.4 0L16 1.6L5.71429 11.8857Z"
+        />
+      </svg>
+    </span>
+  );
+}
+
 export default function SetupChecklist({ slug, coverDone, aboutDone, invitesDone, postDone }: Props) {
   const [open, setOpen] = useState(true);
 
@@ -79,7 +96,8 @@ export default function SetupChecklist({ slug, coverDone, aboutDone, invitesDone
       {open && (
         <div className="flex flex-col gap-3 p-4">
           {rows.map((row) => (
-            <div key={row.label} className="flex h-6 items-center">
+            <div key={row.label} className="flex h-6 items-center gap-3">
+              <CheckCircle done={row.done} />
               {row.href ? (
                 <Link href={row.href} className="rounded text-[16px] leading-6 text-link hover:underline">
                   {row.label}
