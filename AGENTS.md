@@ -448,27 +448,31 @@ input carries the query (`value="news"`), and the results page has no second inp
   it ships with payments): the header keeps Skool's box as an inert 48-tall `#444444` placeholder
   (no `<input>`, nothing submits), `/‑/search` is deleted, and `AGENTS.md` records it as pending.
 
-## Measured: Settings (skool.com/settings, 903 viewport)
+## Measured: Settings (skool.com/settings, 1268 viewport)
 
-The page is **full-bleed, not the 1085 group column**: the tab column touches the left edge and the
-panel touches the right one.
-- **Tab column 273 wide**, rows **48** tall stacked with **no gap**, `16px/700` lh 24, radius 10,
-  `padding 0 16px`; active row = `#fae3ac` background with ink `#202124`.
-- Tab order (all ten): `Communities`, `Profile`, `Affiliates`, `Payouts`, `Account`, `Notifications`,
-  `Chat`, `Payment methods`, `Payment history`, `Theme`. Default tab is **Communities**.
-- **Panel** starts **32px** right of the column (x 305), **598** wide, `padding 32`, radius 10,
-  `0.8px #e4e4e4` border, white card. Title `20px/700` lh 30; the Communities subtitle is
-  `16px/400 #909090` ("Drag and drop to reorder, pin to sidebar, or hide.").
-- Blocks in a panel are **32px** apart. A block is `<h3>` at `16px/700` lh 24 + `<p>` at
-  `14px/400` lh 21, with the action button right-aligned: **40 tall, radius 4, `0.8px #e4e4e4`,
-  `padding 0 32px`, `14px/700`**. Selects/inputs are **52** tall, radius 4, same hairline,
-  `padding 0 14`, `16px/400 #909090`. Toggles are **52×26**.
-- Account rows: `Email` (+ value, `Change email`), `Password` (`Change your password`,
-  `Change password`), then `Language` and `Timezone` selects, then `Log out of all devices`
-  (`Log out of every session`, `Log out everywhere`).
+The page keeps the **same three blocks as every other signed-in page**: the fixed app header
+(**64** tall, white/dark, `0.8px` bottom hairline, z 1100), the **fixed left group rail** (56 wide at
+`x 0 / y 145`, z 1000), and **one 1085-wide column at `x 92`** starting at `y 96` (64 header + 32),
+i.e. the standard `(1268 - 1085) / 2` centring with **no side gutter**. (An earlier note here claimed
+the page was full-bleed — that was measured in a 903-wide tab where 1085 could not fit.)
+- Inside the column: the tab column (**273**) and, 32 to its right, the panel (**780** wide at 1268,
+  `padding 32`, radius 10, `0.8px #e4e4e4`, → 716 content). At 903 the panel is 598.
+- Tab rows: **48** tall stacked with no gap, `16px/700` lh 24, radius 10, `padding 0 16px`; active row
+  `#fae3ac` with ink `#202124`. Tab order (all ten): `Communities`, `Profile`, `Affiliates`,
+  `Payouts`, `Account`, `Notifications`, `Chat`, `Payment methods`, `Payment history`, `Theme`;
+  default **Communities**.
+- Panel title `20px/700` lh 30; Communities subtitle `16px/400 #909090` ("Drag and drop to reorder,
+  pin to sidebar, or hide."). Blocks are **32** apart: `<h3>` `16px/700` lh 24 + `<p>` `14px/400`
+  lh 21, action button right-aligned **40 tall, radius 4, `0.8px` hairline, `padding 0 32px`,
+  `14px/700`**. Selects/inputs **52** tall, radius 4, `padding 0 14`, `16px/400 #909090`; toggles
+  **52×26**.
+- Account rows: `Email`, `Password` (+ `Change password`), `Language`, `Timezone`,
+  `Log out of all devices` (+ `Log out everywhere`).
 - Communities rows: 40px logo (radius 10), name `14px/700`, `N members • Free` at `13px #909090`,
-  and a **132×40** radius-4 borderless `Settings` button on the right; rows 24px apart.
-- Empty states are Skool's own words: Payouts "Payouts for community and affiliate earnings.",
+  `132×40` radius-4 `Settings` button, then Skool's two 20px icon buttons (`View`/`Pin`); rows 24 apart
+  and sortable by drag. Ours keeps the copy + `Settings` only — view/pin need per-user state we have
+  no table for.
+- Empty states use Skool's own words: Payouts "Payouts for community and affiliate earnings.",
   Payment history "You have no payments.", Payment methods shows just its title.
 
 ## Omitted on purpose (payments and beyond)
