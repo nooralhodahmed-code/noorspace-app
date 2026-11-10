@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Lock, Star, Tag, Users } from "lucide-react";
+import AboutDescription from "./AboutDescription";
 import AboutMediaUploader from "./AboutMediaUploader";
 import GroupSidebar from "./GroupSidebar";
 import ReviewsSection, { type ReviewItem } from "./ReviewsSection";
@@ -103,7 +104,7 @@ export default function AboutView({
             {/* Skool's owner About page is the landing-page editor, measured on
                 skool.com/first-try-5070/about: card 770 wide (24/32/20 padding), title row 35px,
                 preview panel 704x397 on the page grey, gold tint strip 79px, then the meta row. */}
-            <article className="rounded-[10px] bg-[#333] px-8 pb-5 pt-6">
+            <article className="rounded-[10px] border border-line bg-[#333] px-8 pb-5 pt-6">
               <div className="flex h-[35px] items-center justify-between">
                 <h1 className="min-w-0 truncate text-[23px] font-bold leading-[34px] text-[#e4e4e4]">
                   {community.name}
@@ -118,21 +119,10 @@ export default function AboutView({
 
               <AboutMediaUploader communityId={community.id} initialMedia={media} />
 
+              <AboutDescription communityId={community.id} initial={community.description} />
+
               {metaRow}
             </article>
-
-            {/* Skool's 732x86 prompt under the card: placeholder copy plus EDIT. */}
-            <div className="mt-4 flex items-center justify-between gap-4 rounded-[10px] border border-line bg-surface px-[14px] py-[14px]">
-              <p className="text-[14px] text-[#909090]">
-                Tell people what&apos;s inside and why they should join…
-              </p>
-              <Link
-                href={`/${community.slug}?sm=adminGeneral`}
-                className="shrink-0 text-[12px] font-bold tracking-wide text-[#909090] hover:text-fg"
-              >
-                EDIT
-              </Link>
-            </div>
 
             <div className="mt-12 border-t border-white/[0.07] pt-5 text-[13px] text-dim">Privacy and terms</div>
           </div>

@@ -100,12 +100,19 @@ Posting and commenting are open to every active member; the only lock is the cre
 `communities.post_min_level` (default 0 = everyone). Nothing gates posting at level 2 platform-wide.
 
 ## Measured: owner About tab (skool.com/<group>/about, light)
-Card 770 wide, white, radius 10, padding `24px 32px 20px`. Title row 35px: name `23px/700` plus a
-`View as member` link (`14px`, `#909090`). Below it the landing-page dropzone: `704×397`, page-grey
-`#f8f7f5`, **2.8px dotted `#e4e4e4`** border, radius 10, content centred — title `20px/700` `#909090`,
-subtitle `16px/400` `#909090`, and a `258×48` gold `#f8d481` button (radius 4, `16px/700` `#202124`,
-uppercase). Then the meta row, and under the card a 732×86 prompt
-("Tell people what's inside and why they should join…" + `EDIT`).
+Card 770 wide, white, radius 10, 0.8px `#e4e4e4` border, padding `24px 32px 20px`. Title row 35px:
+name `23px/700` plus a `View as member` link (`14px`, `#909090`).
+
+**Landing dropzone**: `704×397`, page-grey `#f8f7f5`, **2.8px dotted `#e4e4e4`**, radius 10, centred
+`20px/700` `#909090` title + `16px/400` `#909090` subtitle + a `258×48` gold `#f8d481` button
+(radius 4, `16px/700` `#202124`, uppercase). The panel is `cursor: pointer` and has **no** hover change
+of its own; only the gold button darkens to `#f1d07c` on hover. Clicking opens the **Add media** dialog:
+white card 454 wide, radius 10, padding 32, 0.8px `#e4e4e4` — "Add media", "Upload an image
+(1400 x 790 recommended)", `Upload Image`, then Cancel / Add.
+
+**Description prompt**: `704×58`, `#f8f7f5`, 0.8px `#e4e4e4`, radius 10, padding `16/32/16/16`,
+copy `16px/400` `#202124` with `EDIT` `16px/700` `#909090`; the whole row is a pointer. Clicking swaps it
+for the inline editor: "Add a description..." placeholder, `0 / 1000` counter, Cancel / Save.
 
 ## Measured: sidebar join CTA (241×48, radius 4, `16px/700`, ink on `#f5d97b`)
 The label always carries the real terms — never a generic word:
