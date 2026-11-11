@@ -21,11 +21,11 @@ import { displayName, initialsFrom, priceLabel, type CommunitySummary, type Publ
 const TABS = [
   "Communities",
   "Profile",
-  "Affiliates",
-  "Payouts",
   "Account",
   "Notifications",
   "Chat",
+  "Affiliates",
+  "Payouts",
   "Payment methods",
   "Payment history",
 ] as const;
