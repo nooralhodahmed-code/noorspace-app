@@ -363,33 +363,67 @@ export default function SettingsView({
       prefs
     ),
   ];
-  /* While a row is being dragged the list follows the pointer; the order is written on drop. */
+  /* Pointer-driven drag & drop. Native HTML5 dragging cancels as soon as React re-renders the
+     source row, so the row is followed with pointer events instead: a 4px move turns a press into a
+     drag, an accent line marks where it will land, and the order is written on release. */
   const [dragSlug, setDragSlug] = useState<string | null>(null);
-  const [dragList, setDragList] = useState<Array<CommunitySummary & { membership_status?: string }> | null>(null);
-  const rows = dragList ?? listedGroups;
+  const [dropIndex, setDropIndex] = useState<number | null>(null);
 
-  const moveRow = (targetSlug: string) => {
-    if (!dragSlug || dragSlug === targetSlug) return;
-    /* noOrSpacors is the founding community: it keeps the top slot and never takes part. */
-    if (dragSlug === MOTHER_COMMUNITY_SLUG || targetSlug === MOTHER_COMMUNITY_SLUG) return;
-    const current = dragList ?? listedGroups;
-    const from = current.findIndex((group) => group.slug === dragSlug);
-    const to = current.findIndex((group) => group.slug === targetSlug);
-    if (from < 0 || to < 0) return;
-    const next = [...current];
-    const [moved] = next.splice(from, 1);
-    next.splice(to, 0, moved);
-    setDragList(next);
-  };
+  const beginDrag = (event: React.PointerEvent<HTMLDivElement>, slug: string) => {
+    if (slug === MOTHER_COMMUNITY_SLUG) return;
+    if ((event.target as HTMLElement).closest("a,button")) return;
+    const startY = event.clientY;
+    let active = false;
 
-  const endDrag = () => {
-    if (dragList) {
-      writeCommunityOrder(
-        dragList.filter((group) => group.slug !== MOTHER_COMMUNITY_SLUG).map((group) => group.slug)
-      );
-    }
-    setDragSlug(null);
-    setDragList(null);
+    const rowBoxes = () =>
+      [...document.querySelectorAll<HTMLElement>("[data-community-row]")].map((row) => {
+        const box = row.getBoundingClientRect();
+        return { slug: row.dataset.slug ?? "", middle: box.top + box.height / 2 };
+      });
+
+    const indexAt = (y: number) => {
+      const boxes = rowBoxes();
+      const hit = boxes.findIndex((box) => y < box.middle);
+      return hit === -1 ? boxes.length : hit;
+    };
+
+    const onMove = (move: PointerEvent) => {
+      if (!active) {
+        if (Math.abs(move.clientY - startY) < 4) return;
+        active = true;
+        setDragSlug(slug);
+      }
+      setDropIndex(Math.max(1, indexAt(move.clientY)));
+    };
+
+    const onUp = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+      if (!active) return;
+
+      const target = Math.max(1, indexAt(lastY));
+      const sequence = listedGroups.map((group) => group.slug);
+      const from = sequence.indexOf(slug);
+      if (from > -1 && from !== target) {
+        const next = [...sequence];
+        next.splice(from, 1);
+        next.splice(from < target ? target - 1 : target, 0, slug);
+        writeCommunityOrder(next.filter((item) => item !== MOTHER_COMMUNITY_SLUG));
+      }
+      setDragSlug(null);
+      setDropIndex(null);
+    };
+
+    let lastY = startY;
+    const trackMove = (move: PointerEvent) => {
+      lastY = move.clientY;
+      onMove(move);
+    };
+
+    window.addEventListener("pointermove", trackMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
   };
   const switcherGroups = groups.filter((group) => prefOf(group).inSwitcher);
   const activeGroups = groups.filter((group) => group.membership_status !== "pending");
@@ -453,41 +487,28 @@ export default function SettingsView({
                       </Link>
                     </p>
                   ) : (
-                    rows.map((group) => {
+                    <>
+                    {dragSlug && dropIndex === listedGroups.length && (
+                      <div aria-hidden className="h-[2px] w-full rounded-full bg-orange" />
+                    )}
+                    {listedGroups.map((group, index) => {
                       const owned = group.creator_id === userId;
                       const pending = group.membership_status === "pending";
                       const state = resolveGroupPref(prefs[group.slug], owned || group.slug === MOTHER_COMMUNITY_SLUG);
-                      const dragging = dragSlug === group.slug;
                       const movable = group.slug !== MOTHER_COMMUNITY_SLUG;
+                      const lifted = dragSlug === group.slug;
+                      const landing = dropIndex === index && dragSlug !== null;
                       return (
-                        <div
-                          key={group.id}
-                          draggable={movable}
-                          onDragStart={(event) => {
-                            if (!movable) {
-                              event.preventDefault();
-                              return;
-                            }
-                            setDragSlug(group.slug);
-                            setDragList(listedGroups);
-                            event.dataTransfer.effectAllowed = "move";
-                            event.dataTransfer.setData("text/plain", group.slug);
-                          }}
-                          onDragOver={(event) => {
-                            if (!dragSlug || !movable) return;
-                            event.preventDefault();
-                            event.dataTransfer.dropEffect = "move";
-                            moveRow(group.slug);
-                          }}
-                          onDrop={(event) => {
-                            event.preventDefault();
-                            endDrag();
-                          }}
-                          onDragEnd={endDrag}
-                          className={`flex h-[41px] items-center gap-x-3 transition-opacity ${
-                            movable ? "cursor-grab active:cursor-grabbing" : ""
-                          } ${dragging ? "opacity-40" : ""}`}
-                        >
+                        <div key={group.id}>
+                          {landing && <div aria-hidden className="mb-2 h-[2px] w-full rounded-full bg-orange" />}
+                          <div
+                            data-community-row
+                            data-slug={group.slug}
+                            onPointerDown={(event) => movable && beginDrag(event, group.slug)}
+                            className={`flex h-[41px] touch-none items-center gap-x-3 rounded-[6px] transition-all ${
+                              movable ? "cursor-grab active:cursor-grabbing" : ""
+                            } ${lifted ? "bg-raise/40 opacity-60 shadow-[0_8px_24px_rgba(0,0,0,0.35)]" : ""}`}
+                          >
                           <Link
                             href={`/${group.slug}`}
                             draggable={false}
@@ -552,9 +573,11 @@ export default function SettingsView({
                               <Pin size={20} fill={state.pinned ? "currentColor" : "none"} />
                             </button>
                           </div>
+                          </div>
                         </div>
                       );
-                    })
+                    })}
+                    </>
                   )}
                 </div>
               </div>
