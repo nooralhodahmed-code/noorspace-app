@@ -474,6 +474,9 @@ the page was full-bleed — that was measured in a 903-wide tab where 1085 could
   adds/removes it from the left rail. `noOrSpacors` always stays first.
 - Panel title `20px/700` lh 30; Communities subtitle `16px/400 #909090` ("Pin a community to your
   sidebar, or hide it from the group switcher."). Blocks are **32** apart: `<h3>` `16px/700` lh 24 + `<p>` `14px/400`
+- The settings top bar sits on the **surface** colour with a `0.8px` hairline under it (Skool: `#fff`,
+  `0.8px #e4e4e4`, 64 tall) — `TopBar` gets `surface`; the hairline is an inset shadow so the bar stays
+  64 and not 64.8. Blocks are **32** apart: `<h3>` `16px/700` lh 24 + `<p>` `14px/400`
   lh 21, action button right-aligned **40 tall, radius 4, `0.8px` hairline, `padding 0 32px`,
   `14px/700`**. Selects/inputs **52** tall, radius 4, `padding 0 14`, `16px/400 #909090`; toggles
   **52×26**.

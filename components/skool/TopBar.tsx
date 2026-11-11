@@ -39,6 +39,9 @@ type Props = {
   showTabs?: boolean;
   viewer?: { name: string; avatar_url: string | null; username?: string | null; email?: string | null } | null;
   variant?: "app" | "marketing";
+  /* Skool's settings screen puts the bar on the surface colour with a hairline under it (measured
+     #fff / 0.8px #e4e4e4 in light), instead of letting the page background show through. */
+  surface?: boolean;
 };
 
 function GroupMark({ group, size = 40, radius = 10 }: { group?: NavGroup | null; size?: number; radius?: number }) {
@@ -65,6 +68,7 @@ export default function TopBar({
   showTabs = true,
   viewer,
   variant = "app",
+  surface = false,
 }: Props) {
   const router = useRouter();
   const { locale, setLocale, t } = useLocale();
@@ -190,7 +194,11 @@ export default function TopBar({
 
   return (
     <>
-      <header className="sticky top-0 z-50 bg-ink">
+      <header
+        className={`sticky top-0 z-50 ${
+          surface ? "bg-surface shadow-[inset_0_-0.8px_0_var(--color-line)]" : "bg-ink"
+        }`}
+      >
         <div className="mx-auto flex h-16 w-full max-w-[1109px] items-center gap-1 px-3">
           <div className="relative flex items-center" ref={menuRef}>
             {variant === "marketing" ? (

@@ -381,6 +381,7 @@ export default function SettingsView({
     <div className="min-h-screen bg-ink">
       <TopBar
         isLoggedIn
+        surface
         showTabs={false}
         groups={switcherGroups
           .filter((group) => group.membership_status !== "pending")
