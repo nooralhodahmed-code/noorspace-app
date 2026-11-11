@@ -31,7 +31,7 @@ function renderBody(row: QueueRow) {
   const link = absoluteLink(row.link);
   const text = row.body ? `<p style="margin:0 0 16px">${row.body}</p>` : "";
   const button = link
-    ? `<p style="margin:0"><a href="${link}" style="display:inline-block;background:#f5d97b;color:#222;text-decoration:none;font-weight:700;padding:10px 18px;border-radius:8px">Open noOrSpace</a></p>`
+    ? `<p style="margin:0"><a href="${link}" style="display:inline-block;background:#f8d481;color:#222;text-decoration:none;font-weight:700;padding:10px 18px;border-radius:8px">Open noOrSpace</a></p>`
     : "";
   return `${text}${button}`;
 }

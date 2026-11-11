@@ -461,7 +461,7 @@ export default function CoursePanel({
                               setLevelOpen(false);
                             }}
                             className={`flex h-[26px] shrink-0 cursor-pointer items-center px-[15px] text-[16px] font-bold ${
-                              level === unlockLevel ? "bg-[#fae3ac] text-[#202124]" : "text-fg hover:bg-raise"
+                              level === unlockLevel ? "bg-orange text-[#202124]" : "text-fg hover:bg-raise"
                             }`}
                           >
                             {level}
@@ -631,7 +631,7 @@ export default function CoursePanel({
               type="button"
               onClick={() => void saveCrop()}
               disabled={uploading || !cropArea}
-              className="mt-8 flex h-12 w-full cursor-pointer items-center justify-center rounded-[4px] bg-orange px-8 text-[16px] font-bold uppercase text-[#202124] hover:bg-[#f1d07c] disabled:cursor-not-allowed"
+              className="mt-8 flex h-12 w-full cursor-pointer items-center justify-center rounded-[4px] bg-orange px-8 text-[16px] font-bold uppercase text-[#202124] hover:bg-orange-hover disabled:cursor-not-allowed"
             >
               Save
             </button>

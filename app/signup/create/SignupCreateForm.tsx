@@ -341,7 +341,7 @@ export default function SignupCreateForm({ next, signedIn, userId, mode = "commu
                     type="checkbox"
                     checked={whatsappMarketing}
                     onChange={(event) => setWhatsappMarketing(event.target.checked)}
-                    className="mt-0.5 h-4 w-4 shrink-0 rounded-[3px] border border-line bg-surface accent-[#f5d97b]"
+                    className="mt-0.5 h-4 w-4 shrink-0 rounded-[3px] border border-line bg-surface accent-orange"
                   />
                   Send me community news, product updates and event announcements on WhatsApp.
                 </label>

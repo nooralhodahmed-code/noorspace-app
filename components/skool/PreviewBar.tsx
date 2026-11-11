@@ -10,7 +10,7 @@ import { ChevronDown, Eye, X } from "lucide-react";
    padding `16px 29px`, 24px gaps, white 16px/500 copy; a 20px eye, the current page name as a
    26px-tall button with a chevron, the "as member" label, then a 14px close X.
    The page list opens upward as a 186-wide panel (padding 16px 0, radius 10) whose rows are 52 tall
-   with `14px 15px` padding at 16px/700; the current page is tinted #fae3ac.
+   with `14px 15px` padding at 16px/700; the current page is tinted orange.
 
    Skool keeps the bar on every group page, so the group layout renders it once and it only shows
    itself while `?view=member` is on the URL and the viewer owns the community. */
@@ -67,7 +67,7 @@ export default function PreviewBar({ slug, isOwner }: { slug: string; isOwner: b
                     href={previewHref(page.path)}
                     onClick={() => setOpen(false)}
                     className={`block h-[52px] px-[15px] py-[14px] text-[16px] font-bold ${
-                      page.label === current.label ? "bg-[#fae3ac] text-[#202124]" : "text-fg hover:bg-ink"
+                      page.label === current.label ? "bg-orange text-[#202124]" : "text-fg hover:bg-ink"
                     }`}
                   >
                     {page.label}

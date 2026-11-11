@@ -54,7 +54,7 @@ export default function FollowButton({ targetId }: { targetId: string }) {
       className={`h-9 rounded-lg px-4 text-[13px] font-medium transition-colors ${
         following
           ? "border border-white/15 text-fg hover:border-danger/50 hover:text-danger"
-          : "bg-accent text-ink hover:bg-[#f7e49a]"
+          : "bg-accent text-ink hover:bg-orange-hover"
       }`}
     >
       {following ? "Following" : "Follow"}

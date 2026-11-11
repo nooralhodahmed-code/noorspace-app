@@ -687,7 +687,7 @@ export default function ComposerGate({
               <button
                 type="button"
                 onClick={insertLink}
-                className="h-12 w-[99px] rounded-[4px] bg-[#f1d07c] text-[16px] font-bold uppercase text-[#222222] hover:brightness-[0.97]"
+                className="h-12 w-[99px] rounded-[4px] bg-orange-hover text-[16px] font-bold uppercase text-[#222222] hover:brightness-[0.97]"
               >
                 Link
               </button>
@@ -743,7 +743,7 @@ export default function ComposerGate({
                 disabled={!videoUrl.trim()}
                 className={`h-12 rounded-[4px] px-6 text-[16px] font-bold uppercase ${
                   videoUrl.trim()
-                    ? "bg-[#f1d07c] text-[#222222] hover:brightness-[0.97]"
+                    ? "bg-orange-hover text-[#222222] hover:brightness-[0.97]"
                     : "cursor-not-allowed bg-[#444] text-[#909090]"
                 }`}
               >

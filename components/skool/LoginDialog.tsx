@@ -133,7 +133,7 @@ export default function LoginDialog() {
                 type="checkbox"
                 checked={remember}
                 onChange={(event) => setRemember(event.target.checked)}
-                className="h-4 w-4 rounded-[3px] border border-line bg-surface accent-[#f5d97b]"
+                className="h-4 w-4 rounded-[3px] border border-line bg-surface accent-orange"
               />
               Remember me
             </label>

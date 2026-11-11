@@ -440,7 +440,7 @@ export default function SettingsView({
                 type="button"
                 onClick={() => guard(() => setTab(item))}
                 className={`flex h-12 w-full items-center rounded-[10px] px-4 text-left text-[16px] font-bold leading-6 transition-colors ${
-                  tab === item ? "bg-[#fae3ac] text-[#202124]" : "text-fg hover:bg-raise"
+                  tab === item ? "bg-orange text-[#202124]" : "text-fg hover:bg-raise"
                 }`}
               >
                 {item}
@@ -635,7 +635,7 @@ export default function SettingsView({
                   disabled={!dirty || savingProfile}
                   className={`flex h-12 w-[190px] items-center justify-center gap-2 rounded-[4px] text-[16px] font-bold uppercase transition-colors ${
                     dirty && !savingProfile
-                      ? "bg-[#f5d97b] text-[#202124] hover:bg-[#f7e3a1]"
+                      ? "bg-orange text-[#202124] hover:bg-orange-hover"
                       : "cursor-not-allowed bg-[#e4e4e4] text-[#909090]"
                   }`}
                 >
@@ -721,7 +721,7 @@ export default function SettingsView({
                       type="checkbox"
                       checked={whatsappMarketing}
                       onChange={(event) => setWhatsappMarketing(event.target.checked)}
-                      className="mt-0.5 h-4 w-4 shrink-0 rounded-[3px] border border-line bg-surface accent-[#f5d97b]"
+                      className="mt-0.5 h-4 w-4 shrink-0 rounded-[3px] border border-line bg-surface accent-orange"
                     />
                     Send me community news, product updates and event announcements on WhatsApp.
                   </label>
@@ -742,7 +742,7 @@ export default function SettingsView({
                   type="button"
                   onClick={() => void updateAccount()}
                   disabled={whatsappSaving}
-                  className="flex h-12 w-[190px] items-center justify-center gap-2 rounded-[4px] bg-[#f5d97b] text-[16px] font-bold uppercase text-[#202124] transition-colors hover:bg-[#f7e3a1] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="flex h-12 w-[190px] items-center justify-center gap-2 rounded-[4px] bg-orange text-[16px] font-bold uppercase text-[#202124] transition-colors hover:bg-orange-hover disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {whatsappSaving && <Loader2 size={14} className="animate-spin" />}
                   Update account
@@ -923,7 +923,7 @@ export default function SettingsView({
                   action();
                 }}
                 disabled={savingProfile}
-                className="flex h-10 items-center gap-2 rounded-[4px] bg-[#f5d97b] px-4 text-[14px] font-bold text-[#202124] hover:bg-[#f7e3a1] disabled:opacity-60"
+                className="flex h-10 items-center gap-2 rounded-[4px] bg-orange px-4 text-[14px] font-bold text-[#202124] hover:bg-orange-hover disabled:opacity-60"
               >
                 {savingProfile && <Loader2 size={13} className="animate-spin" />}
                 Save changes

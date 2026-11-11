@@ -41,7 +41,7 @@ export default function ThemeToggle() {
       {t("menu.lightMode")}
       <span
         className={`ml-auto flex h-5 w-9 shrink-0 items-center rounded-full px-0.5 transition-colors ${
-          light ? "bg-[#f5d97b]" : "bg-[#3a3a3a]"
+          light ? "bg-orange" : "bg-[#3a3a3a]"
         }`}
         aria-hidden="true"
       >

@@ -119,7 +119,7 @@ export default async function ClassroomPage({
                   href={pageHref(target)}
                   aria-current={target === current ? "page" : undefined}
                   className={`flex h-12 w-12 cursor-pointer items-center justify-center rounded-full text-[13px] font-bold ${
-                    target === current ? "bg-[#fae3ac] text-[#202124]" : "text-fg hover:bg-raise"
+                    target === current ? "bg-orange text-[#202124]" : "text-fg hover:bg-raise"
                   }`}
                 >
                   {target}

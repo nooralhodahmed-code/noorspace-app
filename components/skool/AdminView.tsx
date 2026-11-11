@@ -368,7 +368,7 @@ export default function AdminView({
                   type="button"
                   onClick={() => setTab(item.key)}
                   className={`flex h-12 items-center justify-between rounded-[10px] px-4 text-left text-[16px] font-bold ${
-                    active ? "bg-[#fae3ac] text-[#202124]" : "text-fg hover:bg-white/[0.05]"
+                    active ? "bg-orange text-[#202124]" : "text-fg hover:bg-white/[0.05]"
                   }`}
                 >
                   <span>{item.label}</span>

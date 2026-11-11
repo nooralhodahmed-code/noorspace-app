@@ -176,7 +176,7 @@ export default function CoursePageList({
           href={`/${slug}/classroom/${courseId}?md=${row.id}`}
           className={`flex h-12 items-center gap-2 rounded-[10px] py-3 pl-[10px] text-[16px] leading-6 transition-colors ${
             indented ? "pr-10" : ""
-          } ${isActive ? "bg-[#fae3ac] text-[#202124]" : "text-fg hover:bg-raise"}`}
+          } ${isActive ? "bg-orange text-[#202124]" : "text-fg hover:bg-raise"}`}
         >
           {managing && (
             <GripVertical

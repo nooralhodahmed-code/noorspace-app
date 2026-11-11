@@ -40,7 +40,7 @@ export default function JoinButton({
     return (
       <Link
         href={`/${slug}`}
-        className="flex h-12 w-full items-center justify-center rounded-[4px] border-[0.8px] border-[#444] bg-[#f5d97b] text-[16px] font-bold text-[#222]"
+        className="flex h-12 w-full items-center justify-center rounded-[4px] border-[0.8px] border-[#444] bg-orange text-[16px] font-bold text-[#222]"
       >
         Open community
       </Link>
@@ -76,7 +76,7 @@ export default function JoinButton({
     return (
       <Link
         href={`/signup/create?next=${encodeURIComponent(next)}`}
-        className="flex h-12 w-full items-center justify-center rounded-[4px] border-[0.8px] border-[#444] bg-[#f5d97b] text-[16px] font-bold text-[#222]"
+        className="flex h-12 w-full items-center justify-center rounded-[4px] border-[0.8px] border-[#444] bg-orange text-[16px] font-bold text-[#222]"
       >
         {ctaLabel}
       </Link>
@@ -113,7 +113,7 @@ export default function JoinButton({
         type="button"
         onClick={join}
         disabled={state === "loading"}
-        className="flex h-12 w-full items-center justify-center gap-2 rounded-[4px] border-[0.8px] border-[#444] bg-[#f5d97b] text-[16px] font-bold text-[#222] disabled:opacity-60"
+        className="flex h-12 w-full items-center justify-center gap-2 rounded-[4px] border-[0.8px] border-[#444] bg-orange text-[16px] font-bold text-[#222] disabled:opacity-60"
       >
         {state === "loading" && <Loader2 size={16} className="animate-spin" />}
         {state === "error" ? "TRY AGAIN" : ctaLabel}

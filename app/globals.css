@@ -15,10 +15,11 @@
   --rail-tile: #3a3a3a;
   --color-mut: #a0a0a0;
   --color-dim: #8b8b8b;
-  --color-accent: #f5d97b;
-  /* The only orange on the platform (Skool's badge gold). Hover = #f1d07c.
-     Do not introduce another orange anywhere. */
+  /* One orange for the whole platform (Skool's badge gold) and its one hover.
+     `--color-accent` is an alias of it — never introduce another orange. */
   --color-orange: #f8d481;
+  --color-orange-hover: #f1d07c;
+  --color-accent: var(--color-orange);
   --color-link: #7fa9e8;
   --color-ok: #2ecc71;
   --color-danger: #e5484d;
@@ -119,7 +120,7 @@ select {
   color: #191919;
 }
 .sk-btn-accent:hover {
-  background: #f7e3a1;
+  background: var(--color-orange-hover);
 }
 
 .sk-btn-primary {

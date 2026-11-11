@@ -125,7 +125,7 @@ export default function AboutMediaUploader({
         <span className="block max-w-[365px] text-[16px] leading-6 text-[#909090]">
           Show people what&apos;s inside and why they should join
         </span>
-        <span className="mt-2 flex h-12 w-[258px] max-w-full cursor-pointer items-center justify-center rounded-[4px] bg-orange text-[16px] font-bold uppercase text-[#202124] transition-colors group-hover:bg-[#f1d07c]">
+        <span className="mt-2 flex h-12 w-[258px] max-w-full cursor-pointer items-center justify-center rounded-[4px] bg-orange text-[16px] font-bold uppercase text-[#202124] transition-colors group-hover:bg-orange-hover">
           Upload images / videos
         </span>
       </div>
@@ -243,7 +243,7 @@ export default function AboutMediaUploader({
                 type="button"
                 onClick={() => void commit()}
                 disabled={busy}
-                className="flex h-12 w-[96px] cursor-pointer items-center justify-center rounded-[4px] bg-orange text-[16px] font-bold text-[#202124] hover:bg-[#f1d07c] disabled:opacity-60"
+                className="flex h-12 w-[96px] cursor-pointer items-center justify-center rounded-[4px] bg-orange text-[16px] font-bold text-[#202124] hover:bg-orange-hover disabled:opacity-60"
               >
                 Add
               </button>

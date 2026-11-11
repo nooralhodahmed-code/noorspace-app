@@ -118,7 +118,7 @@ export default function PageRowMenu({
         }}
         triggerLabel="Page options"
         triggerClassName={`flex h-10 w-10 items-center justify-center rounded-full ${
-          active ? "bg-[#fae3ac] text-[#202124]" : "bg-surface text-fg"
+          active ? "bg-orange text-[#202124]" : "bg-surface text-fg"
         }`}
         panelClassName="right-0 top-[44px] w-[186px]"
         items={[
