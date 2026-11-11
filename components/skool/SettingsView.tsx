@@ -28,7 +28,6 @@ const TABS = [
   "Chat",
   "Payment methods",
   "Payment history",
-  "Theme",
 ] as const;
 
 type Tab = (typeof TABS)[number];
@@ -350,23 +349,6 @@ export default function SettingsView({
     } catch {
       setDeleteError("Could not reach the server.");
       setDeleting(false);
-    }
-  };
-
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
-  /* eslint-disable react-hooks/set-state-in-effect */
-  useEffect(() => {
-    setTheme(document.documentElement.dataset.theme === "light" ? "light" : "dark");
-  }, []);
-  /* eslint-enable react-hooks/set-state-in-effect */
-
-  const saveTheme = () => {
-    if (theme === "light") document.documentElement.dataset.theme = "light";
-    else delete document.documentElement.dataset.theme;
-    try {
-      localStorage.setItem("noorspace.theme", theme);
-    } catch {
-      // storage can be unavailable; the theme still applies for this session
     }
   };
 
@@ -787,28 +769,6 @@ export default function SettingsView({
               <p className="mt-5 text-[16px] leading-6 text-mut">You have no payments.</p>
             )}
 
-            {tab === "Theme" && (
-              <div className="mt-5">
-                <label className="block">
-                  <span className="mb-1.5 block text-[13px] font-bold text-mut">Theme</span>
-                  <select
-                    value={theme}
-                    onChange={(event) => setTheme(event.target.value as "dark" | "light")}
-                    className="h-[52px] w-full rounded-[10px] border-[0.8px] border-line bg-surface px-4 text-[16px] text-fg outline-none focus:border-accent"
-                  >
-                    <option value="dark">Dark (default)</option>
-                    <option value="light">Light</option>
-                  </select>
-                </label>
-                <button
-                  type="button"
-                  onClick={saveTheme}
-                  className="mt-6 h-12 w-full rounded-[4px] bg-accent text-[16px] font-bold text-[#202124] transition-opacity hover:opacity-90"
-                >
-                  SAVE
-                </button>
-              </div>
-            )}
           </section>
         </div>
       </main>
