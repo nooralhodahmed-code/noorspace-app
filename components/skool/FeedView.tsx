@@ -71,7 +71,7 @@ export default async function FeedView({ community, creator, adminTab = null }: 
               className="mb-3 flex items-center justify-center gap-2 py-2 text-[14px] font-medium text-link hover:underline"
             >
               <CalendarDays size={15} />
-              <span className="text-mut">ðŸ”’ {nextEvent.title} is happening in</span>
+              <span className="text-mut">🔒 {nextEvent.title} is happening in</span>
               <span>
                 {Math.max(
                   1,

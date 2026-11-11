@@ -198,7 +198,7 @@ export default function CalendarView({
   };
 
   const deleteEvent = async (event: EventRow) => {
-    if (!window.confirm(`Delete â€œ${event.title}â€?`)) return;
+    if (!window.confirm(`Delete “${event.title}”?`)) return;
     const supabase = createClient();
     await supabase.from("events").update({ is_deleted: true }).eq("id", event.id);
     setEditor(null);
@@ -405,7 +405,7 @@ export default function CalendarView({
                 Join link
               </a>
             )}
-            <p className="mt-3 text-[14px] text-mut">ðŸ”’ This event is for members only.</p>
+            <p className="mt-3 text-[14px] text-mut">🔒 This event is for members only.</p>
 
             <button
               type="button"
@@ -413,7 +413,7 @@ export default function CalendarView({
               disabled={rsvpLoading}
               className={`sk-btn mt-6 w-full ${rsvped ? "" : "sk-btn-accent"}`}
             >
-              {rsvpLoading ? "Saving..." : rsvped ? "âœ“ Going (click to cancel)" : "RSVP"}
+              {rsvpLoading ? "Saving..." : rsvped ? "✓ Going (click to cancel)" : "RSVP"}
             </button>
 
             {isOwner && (
@@ -508,7 +508,7 @@ export default function CalendarView({
                   <input
                     value={joinUrl}
                     onChange={(event) => setJoinUrl(event.target.value)}
-                    placeholder="https://â€¦"
+                    placeholder="https://…"
                     className="sk-input h-11 text-sm"
                   />
                 </label>

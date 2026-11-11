@@ -2,9 +2,9 @@
  * Light theme.
  *
  * The app was built dark-first, so this file does two things:
- *  1. re-maps the Skool palette tokens (bg-ink, bg-surface, text-fg, â€¦), and
+ *  1. re-maps the Skool palette tokens (bg-ink, bg-surface, text-fg, …), and
  *  2. re-maps the handful of hard-coded colours that were used directly in
- *     components (bg-[#333], text-[#909090], border-white/[0.07], â€¦).
+ *     components (bg-[#333], text-[#909090], border-white/[0.07], …).
  *
  * New UI should use the palette tokens so it inherits both themes for free.
  */
@@ -60,8 +60,8 @@
 [data-theme="light"] .text-\[\#7a7a7a\] {
   color: #909090;
 }
-/* White copy on the page background (logo, headlines) must go darkâ€¦
-   â€¦but stay white on the accent/green surfaces that keep their colour. */
+/* White copy on the page background (logo, headlines) must go dark…
+   …but stay white on the accent/green surfaces that keep their colour. */
 [data-theme="light"] .text-white {
   color: #202124;
 }
@@ -109,7 +109,7 @@
 }
 /* The hard-coded text remaps above match a plain class, so they beat Tailwind's
    `hover:text-fg` (same specificity, later in the sheet). Re-assert the hover colour
-   after them â€” otherwise grey text never darkens on hover in light mode. */
+   after them — otherwise grey text never darkens on hover in light mode. */
 [data-theme="light"] .hover\:text-fg:hover,
 [data-theme="light"] .group:hover .group-hover\:text-fg {
   color: #202124;

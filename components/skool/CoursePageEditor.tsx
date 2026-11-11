@@ -17,10 +17,10 @@ import { createClient } from "@/utils/supabase/client";
 /* Skool's page editor (the pencil inside a course), measured on skool.com/<group>/classroom/<course>:
    - card 725 wide, white, radius 10, `0.8px #e4e4e4`
    - toolbar **sticky** (`top: 64px`, `z-index: 2`), `padding 8`, bg `#f8f7f5`, radius `10px 10px 0 0`,
-     `1px #e4e4e4` top border â†’ 56.8 tall; a 40-tall row of **40x40 radius-50% buttons** (`#909090`, hover
+     `1px #e4e4e4` top border → 56.8 tall; a 40-tall row of **40x40 radius-50% buttons** (`#909090`, hover
      ink) with **20px** filled glyphs for H1-H4/Image/Link/Add video and **24px** for the text tools, and
      **1x40 `#e4e4e4` dividers with `margin 0 7px`** after H4, after inline code and after code block
-   - body `padding 24` â†’ 675.4: title `23px/700` lh 34.5 (placeholder `Title`), then the Tiptap surface at
+   - body `padding 24` → 675.4: title `23px/700` lh 34.5 (placeholder `Title`), then the Tiptap surface at
      `16px/1.5` with `padding 16px 0 32px`
    - footer 48 tall `space-between`: `ADD` (101.2x48, radius 4, `0.8px`, `16px/700 #909090`, `0 14px`, 12px
      chevron), `Published` (16/700 `#009e5d`, 52x26 switch), `CANCEL` (`0 32px`) and `SAVE` (radius 4).

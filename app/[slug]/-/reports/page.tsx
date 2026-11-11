@@ -61,7 +61,7 @@ export default async function ReportsPage({ params }: { params: Promise<{ slug: 
   const postMap = new Map((posts ?? []).map((p) => [p.id, p]));
   const commentMap = new Map((comments ?? []).map((c) => [c.id, c]));
 
-  // RLS can surface reports the viewer filed in other communities â€” keep this queue local.
+  // RLS can surface reports the viewer filed in other communities — keep this queue local.
   const scoped = reports.filter((report) => {
     if (report.target_type === "post") return postMap.get(report.target_id)?.community_id === community.id;
     const comment = commentMap.get(report.target_id);
@@ -113,9 +113,9 @@ export default async function ReportsPage({ params }: { params: Promise<{ slug: 
                     {report.target_type === "post" ? "Post" : "Comment"} by{" "}
                     <span className="text-fg">{displayName(author)}</span>
                   </span>
-                  <span>Â·</span>
+                  <span>·</span>
                   <span>reported by {displayName(reporter)}</span>
-                  <span>Â·</span>
+                  <span>·</span>
                   <span>{relativeTime(report.created_at)}</span>
                 </div>
 
