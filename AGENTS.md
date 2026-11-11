@@ -468,11 +468,13 @@ the page was full-bleed — that was measured in a 903-wide tab where 1085 could
   **52×26**.
 - Account rows: `Email` (with `Change email`, which swaps the address line for an editable input in the
   same spot; `UPDATE ACCOUNT` calls `supabase.auth.updateUser({ email })` and the message tells the user
-  to confirm from their inbox), `Password` (the line under the title reads `******`; `Change password`
-  reveals the new + confirm fields), `Language`, `Log out of all devices` (+ `Log out everywhere`, which
-  signs out **every** session — `signOut({ scope: "global" })`), and `Delete account` (pale red
-  `#fdecec` / `#c0392b`, confirming dialog). One gold `UPDATE ACCOUNT` button at the end commits the
-  email, the WhatsApp number and any typed password together; the per-field save button is gone.
+  to confirm from their inbox), `Password` (same layout: heading, then the mask line with
+  `Change password` on its right — the mask prints one `*` per stored character,
+  `user_metadata.password_length`, which every password save writes, 8 when an older account has none;
+  the two new + confirm fields open under it), `Language`, `Log out of all devices` (+ `Log out
+  everywhere`, which signs out **every** session — `signOut({ scope: "global" })`), and `Delete account`
+  (pale red `#fdecec` / `#c0392b`, confirming dialog). One gold `UPDATE ACCOUNT` button at the end
+  commits the email, the WhatsApp number and any typed password together; the per-field save is gone.
 - Language is a popover (flag + name, ✓ on the active one) over the same outlined field, never a raw
   `<select>`: the raw list showed mojibake for the flag/`العربية` pairs.
 - `POST /api/account/delete` removes the member's data (memberships, likes, follows; posts/comments
