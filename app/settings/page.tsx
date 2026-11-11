@@ -3,7 +3,7 @@ import SettingsView from "@/components/skool/SettingsView";
 import { getPublicProfile, getSettingsCommunities, getViewer } from "@/lib/communities";
 import { createClient } from "@/utils/supabase/server";
 
-export const metadata = { title: "Settings · noOrSpace" };
+export const metadata = { title: "User settings" };
 
 export default async function SettingsPage({
   searchParams,
