@@ -793,7 +793,7 @@ export default function SettingsView({
                       </span>
                     </div>
                     <p className="text-[13px] leading-[19px] text-mut">
-                      Preferences are saved to your account.
+                      Preferences are saved to my account.
                     </p>
                   </>
                 ) : (
@@ -801,12 +801,12 @@ export default function SettingsView({
                     <div className="flex items-start justify-between gap-4">
                       <div className="min-w-0">
                         <p className="text-[16px] font-bold leading-6 text-fg">Members can message me</p>
-                        <p className="text-[14px] leading-[21px] text-mut">Allow direct messages from members of your communities.</p>
+                        <p className="text-[14px] leading-[21px] text-mut">Allow direct messages from members of my communities.</p>
                       </div>
                       <Switch on={allowDms} onChange={(value) => void toggleAllowDms(value)} />
                     </div>
                     <p className="text-[11px] leading-5 text-dim">
-                      Community owners and admins can always message you, even when this is off.
+                      Community owners and admins can always message me, even when this is off.
                     </p>
                   </>
                 )}

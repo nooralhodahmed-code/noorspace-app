@@ -6,10 +6,10 @@ import { createClient } from "@/utils/supabase/client";
 type Option = { key: string; title: string; body: string; defaultOn: boolean };
 
 const GLOBAL_OPTIONS: Option[] = [
-  { key: "email", title: "Email notifications", body: "Email me about activity in your communities.", defaultOn: true },
-  { key: "sound", title: "Sound and blinking tab", body: "Play a sound when someone messages you.", defaultOn: true },
-  { key: "weekly", title: "Weekly digest email", body: "A weekly summary of popular posts.", defaultOn: true },
-  { key: "daily", title: "Daily notifications email", body: "Daily activity from your communities.", defaultOn: false },
+  { key: "email", title: "Email notifications", body: "Email me about all activity in my communities.", defaultOn: true },
+  { key: "sound", title: "Sound and blinking tab", body: "Play a sound when someone messages me.", defaultOn: true },
+  { key: "weekly", title: "Weekly digest", body: "A weekly summary of popular posts.", defaultOn: true },
+  { key: "daily", title: "Daily notifications", body: "Daily activity from my communities.", defaultOn: false },
   { key: "events", title: "Event reminders", body: "Remind me before events I RSVP to.", defaultOn: true },
   { key: "mentions", title: "Mentions and replies", body: "Notify me when someone mentions or replies to me.", defaultOn: true },
 ];
@@ -129,7 +129,7 @@ export default function NotificationPrefsForm({
         <p className="mb-3 text-[12px] text-dim">
           {isOwner
             ? "Owner alerts for this community — these are admin notifications, not member ones."
-            : "Your notifications for this community."}
+            : "My notifications for this community."}
         </p>
       )}
 
