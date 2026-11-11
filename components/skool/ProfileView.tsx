@@ -1,7 +1,6 @@
-﻿import { notFound } from "next/navigation";
+import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Info } from "lucide-react";
-import PostCard from "./PostCard";
 import FollowButton from "./FollowButton";
 import { createClient } from "@/utils/supabase/server";
 import { getViewer } from "@/lib/communities";
@@ -14,7 +13,6 @@ import {
   nowMs,
   priceLabel,
   type CommunitySummary,
-  type PostRow,
 } from "@/lib/format";
 
 const MEMBER_COMMUNITY_COLUMNS =
@@ -77,8 +75,6 @@ export default async function ProfileView({ handle }: { handle: string }) {
     : { data: [] as unknown[] };
 
   const communities = (communityRows ?? []) as unknown as CommunitySummary[];
-  const communityMap = new Map(communities.map((community) => [community.id, community]));
-  const posts = (postRows ?? []) as unknown as PostRow[];
 
   const { user: viewer } = await getViewer();
   const isOwner = viewer?.id === profile.id;
@@ -204,31 +200,6 @@ export default async function ProfileView({ handle }: { handle: string }) {
                   </Link>
                 ))}
               </div>
-            </div>
-          )}
-
-          {/* Contributions ----------------------------------------------------------- */}
-          <div className="mt-8 flex min-h-10 items-center">
-            <p className="text-[16px] font-medium leading-6 text-fg">
-              {contributions} contribution{contributions === 1 ? "" : "s"}
-            </p>
-          </div>
-          {posts.length === 0 ? (
-            <p className="mt-8 text-[16px] leading-6 text-mut">{firstName} hasn&apos;t contributed yet.</p>
-          ) : (
-            <div className="mt-4 space-y-3">
-              {posts.map((post) => {
-                const community = communityMap.get(post.community_id);
-                if (!community) return null;
-                return (
-                  <PostCard
-                    key={post.id}
-                    post={{ ...post, author: profile }}
-                    community={community}
-                    viewerId={isOwner ? profile.id : null}
-                  />
-                );
-              })}
             </div>
           )}
         </div>
