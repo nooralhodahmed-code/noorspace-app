@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getJoinedCommunity } from "@/lib/communities";
-import { displayName, formatMembers, initialsFrom, levelForPoints } from "@/lib/format";
+import { displayName, initialsFrom, levelForPoints } from "@/lib/format";
 
 const SCOPES = ["community", "classroom", "members"] as const;
 type Scope = (typeof SCOPES)[number];
@@ -36,16 +36,6 @@ export default async function SearchPage({
   const scope: Scope = SCOPES.includes(t as Scope) ? (t as Scope) : "community";
   /* PostgREST's `or()` reads commas and parentheses as syntax, so the pattern is stripped of them. */
   const like = `%${term.replace(/[%,()*]/g, " ").trim()}%`;
-
-  const [{ count: postTotal }, { count: courseTotal }, { count: memberTotal }] = await Promise.all([
-    supabase.from("posts").select("id", { count: "exact", head: true }).eq("community_id", community.id).eq("is_deleted", false),
-    supabase.from("courses").select("id", { count: "exact", head: true }).eq("community_id", community.id).eq("is_deleted", false),
-    supabase
-      .from("memberships")
-      .select("member_id", { count: "exact", head: true })
-      .eq("community_id", community.id)
-      .eq("status", "active"),
-  ]);
 
   let posts: Array<PostHit & { author: MemberHit | null }> = [];
   let courses: CourseHit[] = [];
@@ -101,34 +91,12 @@ export default async function SearchPage({
     }
   }
 
-  const totals: Record<Scope, number> = {
-    community: postTotal ?? 0,
-    classroom: courseTotal ?? 0,
-    members: memberTotal ?? 0,
-  };
   const labels: Record<Scope, string> = { community: "Community", classroom: "Classroom", members: "Members" };
   const hitCount = scope === "community" ? posts.length : scope === "classroom" ? courses.length : members.length;
-  const href = (next: Scope) =>
-    `/${slug}/-/search?${new URLSearchParams({ ...(term ? { q: term } : {}), t: next }).toString()}`;
 
   return (
     <main className="mx-auto w-full max-w-[1109px] px-3 pb-24 pt-8">
-      <div className="flex items-center gap-6">
-        {SCOPES.map((item) => (
-          <Link
-            key={item}
-            href={href(item)}
-            aria-current={scope === item ? "page" : undefined}
-            className={`h-10 rounded-[4px] px-2 text-[16px] font-medium leading-10 ${
-              scope === item ? "text-fg" : "text-mut hover:text-fg"
-            }`}
-          >
-            {labels[item]} <span className="text-mut">{formatMembers(totals[item])}</span>
-          </Link>
-        ))}
-      </div>
-
-      <p className="mt-4 text-[16px] leading-6 text-mut">
+      <p className="text-[16px] leading-6 text-mut">
         {term ? (
           <>
             {hitCount} result{hitCount === 1 ? "" : "s"} for &ldquo;{term}&rdquo; in {labels[scope]}

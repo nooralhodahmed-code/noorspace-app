@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import Logo from "./Logo";
 import HeaderSearch from "./HeaderSearch";
+import HeaderTabs from "./HeaderTabs";
 import NotificationsPopup from "./NotificationsPopup";
 import ChatPopup from "./ChatPopup";
 import ChatDeliveryWatcher from "./ChatDeliveryWatcher";
@@ -22,7 +23,7 @@ import ThemeToggle from "./ThemeToggle";
 import { useLocale } from "./LocaleProvider";
 import { createClient } from "@/utils/supabase/client";
 import { LOCALES } from "@/lib/i18n";
-import { TABS, type TabKey } from "@/lib/format";
+import { type TabKey } from "@/lib/format";
 
 export type NavGroup = {
   slug: string;
@@ -561,25 +562,7 @@ export default function TopBar({
         {group && showTabs && (
           <div className="border-b border-white/10 pt-[7px]">
             <div className="mx-auto w-full max-w-[1109px] px-3">
-              <nav className="flex h-10 items-stretch overflow-x-auto">
-                {TABS.map((tab) => {
-                  const active = tab.key === activeTab;
-                  return (
-                    <Link
-                      key={tab.key}
-                      href={`/${group.slug}${tab.href}`}
-                      className={`relative flex h-10 items-center whitespace-nowrap px-4 text-[16px] font-medium transition-colors ${
-                        active ? "text-fg" : "text-[#909090] hover:text-fg"
-                      }`}
-                    >
-                      {/* Skool paints the active marker under the label itself, not across the whole tab. */}
-                      <span className={`relative ${active ? "after:absolute after:-bottom-[7px] after:left-0 after:h-[3px] after:w-full after:rounded-full after:bg-accent" : ""}`}>
-                        {t(`nav.${tab.key}`)}
-                      </span>
-                    </Link>
-                  );
-                })}
-              </nav>
+              <HeaderTabs group={group} activeTab={activeTab} />
             </div>
           </div>
         )}

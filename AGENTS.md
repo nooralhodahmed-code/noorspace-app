@@ -471,8 +471,12 @@ input carries the query (`value="news"`), and the results page has no second inp
   not the match counts, and the active scope is inert (`pointer-events: none`).
 - Then one results line: `0 results for "news" in Community` (that count *is* the match count).
 - Ours follows that geometry. **Search is live**: the header field is a real `<input name="q">` inside a
-  GET form that submits to `/{group}/-/search?q=…`, the results page has no second input, the three
-  scope links carry the scope **totals** and the line under them carries the match count.
+  GET form that submits to `/{group}/-/search?q=…`, and the results page has **no second row of
+  tabs** — the three scopes replace the group tabs **inside the same header tab bar**
+  (`HeaderTabs` swaps the 7 group tabs for `Community <n>` · `Classroom <n>` · `Members <n>` on that
+  route, same 40-tall tabs, same 3px accent marker under the active label). The `<n>`s are the scope
+  **totals** (posts · courses · active memberships, fetched client-side), the line under the chrome is
+  the match count.
   Scopes: `?t=community` (posts, title+content), `?t=classroom` (course title+description),
   `?t=members` (member name/display name/handle).
 
