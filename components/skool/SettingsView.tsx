@@ -13,6 +13,7 @@ import { createClient } from "@/utils/supabase/client";
 import CountrySelect from "./CountrySelect";
 import LanguageField from "./LanguageField";
 import NotificationSettings from "./NotificationSettings";
+import SettingsChat from "./SettingsChat";
 import { useLocale } from "./LocaleProvider";
 import { COMMUNITY_PREFS_EVENT, MOTHER_COMMUNITY_SLUG, readCommunityPrefs, resolveGroupPref, writeCommunityPref, type CommunityPrefs } from "@/lib/community-prefs";
 import { displayName, initialsFrom, priceLabel, type CommunitySummary, type PublicProfile } from "@/lib/format";
@@ -51,19 +52,6 @@ const OUTLINED = "relative block h-[52px] w-full rounded-[4px] border-[0.8px] bo
 const OUTLINED_LABEL =
   "pointer-events-none absolute -top-[9px] left-3 bg-surface px-[5px] text-[13px] leading-[19.5px] text-mut";
 const OUTLINED_INPUT = "h-full w-full bg-transparent px-3.5 text-[16px] leading-6 text-fg outline-none";
-
-function Switch({ on, onChange }: { on: boolean; onChange: (value: boolean) => void }) {
-  return (
-    <button
-      type="button"
-      onClick={() => onChange(!on)}
-      aria-pressed={on}
-      className={`relative h-[26px] w-[52px] shrink-0 rounded-full transition-colors ${on ? "bg-accent" : "bg-white/15"}`}
-    >
-      <span className={`absolute top-[3px] h-5 w-5 rounded-full transition-transform ${on ? "left-[28px] bg-ink" : "left-[3px] bg-white/70"}`} />
-    </button>
-  );
-}
 
 export default function SettingsView({
   userId,
@@ -109,25 +97,6 @@ export default function SettingsView({
   const [confirmPassword, setConfirmPassword] = useState("");
   const [accountMessage, setAccountMessage] = useState("");
   const [accountError, setAccountError] = useState("");
-  // "Members can message me" is a real account setting (profiles.allow_dms), not a local toggle.
-  const [allowDms, setAllowDms] = useState(true);
-  const [allowDmsSaving, setAllowDmsSaving] = useState(false);
-
-  useEffect(() => {
-    void (async () => {
-      const { data } = await supabase.from("profiles").select("allow_dms").eq("id", userId).maybeSingle();
-      if (data) setAllowDms((data as { allow_dms: boolean | null }).allow_dms !== false);
-    })();
-  }, [userId, supabase]);
-
-  const toggleAllowDms = async (value: boolean) => {
-    if (!userId || allowDmsSaving) return;
-    setAllowDms(value);
-    setAllowDmsSaving(true);
-    const { error } = await supabase.from("profiles").update({ allow_dms: value }).eq("id", userId);
-    setAllowDmsSaving(false);
-    if (error) setAllowDms(!value);
-  };
 
   // WhatsApp contact + marketing consent live on the auth user's metadata (set at signup).
   const [whatsapp, setWhatsapp] = useState("");
@@ -792,18 +761,7 @@ export default function SettingsView({
                 {tab === "Notifications" ? (
                   <NotificationSettings communities={notificationCommunities} />
                 ) : (
-                  <div className="mt-8 flex flex-col gap-8">
-                    <div className="flex items-start justify-between gap-4">
-                      <div className="min-w-0">
-                        <p className="text-[16px] font-bold leading-6 text-fg">Members can message me</p>
-                        <p className="text-[14px] leading-[21px] text-mut">Allow direct messages from members of my communities.</p>
-                      </div>
-                      <Switch on={allowDms} onChange={(value) => void toggleAllowDms(value)} />
-                    </div>
-                    <p className="text-[11px] leading-5 text-dim">
-                      Community owners and admins can always message me, even when this is off.
-                    </p>
-                  </div>
+                  <SettingsChat communities={notificationCommunities} />
                 )}
               </div>
             )}

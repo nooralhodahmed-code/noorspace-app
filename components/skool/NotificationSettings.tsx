@@ -1,14 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import { createClient } from "@/utils/supabase/client";
+import { GLOBAL_PREFS_KEY, usePrefsStore } from "./usePrefsStore";
 import {
   GLOBAL_OPTIONS,
   communityOptions,
   isCustomised,
   resolvePrefs,
-  type NotificationOption,
 } from "@/lib/notification-prefs";
 
 export type NotificationCommunity = {
@@ -18,8 +17,6 @@ export type NotificationCommunity = {
   avatar_url: string | null;
   isOwner: boolean;
 };
-
-const GLOBAL_KEY = "global";
 
 function Switch({
   on,
@@ -64,104 +61,10 @@ function Row({
 }
 
 export default function NotificationSettings({ communities }: { communities: NotificationCommunity[] }) {
-  const [stored, setStored] = useState<Record<string, Record<string, boolean>>>({});
-  const [rowIds, setRowIds] = useState<Record<string, string>>({});
-  const [userId, setUserId] = useState<string | null>(null);
+  const { stored, error, setPrefs } = usePrefsStore();
   const [open, setOpen] = useState<Record<string, boolean>>({});
-  const [error, setError] = useState("");
 
-  /* One writer per scope, always sending the newest value — a fast double toggle cannot land
-     out of order and leave the database on the stale choice. */
-  const desired = useRef<Record<string, Record<string, boolean> | undefined>>({});
-  const busy = useRef<Set<string>>(new Set());
-
-  useEffect(() => {
-    let cancelled = false;
-
-    void (async () => {
-      const supabase = createClient();
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      if (!user || cancelled) return;
-      setUserId(user.id);
-
-      const { data } = await supabase
-        .from("notification_prefs")
-        .select("id, community_id, prefs")
-        .eq("user_id", user.id);
-      if (cancelled || !data) return;
-
-      const nextStored: Record<string, Record<string, boolean>> = {};
-      const nextIds: Record<string, string> = {};
-      (data as Array<{ id: string; community_id: string | null; prefs: Record<string, boolean> | null }>).forEach((row) => {
-        const key = row.community_id ?? GLOBAL_KEY;
-        nextStored[key] = row.prefs ?? {};
-        nextIds[key] = row.id;
-      });
-      setStored(nextStored);
-      setRowIds(nextIds);
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const write = async (key: string, prefs: Record<string, boolean>) => {
-    if (!userId) return;
-    const supabase = createClient();
-    const communityId = key === GLOBAL_KEY ? null : key;
-    const rowId = rowIds[key];
-
-    const { error: writeError } = rowId
-      ? await supabase
-          .from("notification_prefs")
-          .update({ prefs, updated_at: new Date().toISOString() })
-          .eq("id", rowId)
-      : await supabase.from("notification_prefs").insert({ user_id: userId, community_id: communityId, prefs });
-
-    if (!writeError) return;
-
-    /* The row may have been created elsewhere in the meantime — look it up, then update it. */
-    const { data } = await supabase
-      .from("notification_prefs")
-      .select("id")
-      .eq("user_id", userId)
-      .is("community_id", communityId)
-      .maybeSingle();
-    const foundId = (data as { id: string } | null)?.id;
-    if (foundId) {
-      setRowIds((current) => ({ ...current, [key]: foundId }));
-      await supabase.from("notification_prefs").update({ prefs, updated_at: new Date().toISOString() }).eq("id", foundId);
-      setError("");
-      return;
-    }
-    setError("Could not save that preference.");
-  };
-
-  const flush = async (key: string) => {
-    if (busy.current.has(key)) return;
-    busy.current.add(key);
-    try {
-      while (desired.current[key]) {
-        const next = desired.current[key]!;
-        desired.current[key] = undefined;
-        await write(key, next);
-      }
-    } finally {
-      busy.current.delete(key);
-    }
-  };
-
-  const toggle = (key: string, option: string, value: boolean, options: NotificationOption[]) => {
-    const next = { ...resolvePrefs(stored[key], options), [option]: value };
-    setStored((current) => ({ ...current, [key]: next }));
-    desired.current[key] = next;
-    void flush(key);
-  };
-
-  const globalPrefs = resolvePrefs(stored[GLOBAL_KEY], GLOBAL_OPTIONS);
+  const globalPrefs = resolvePrefs(stored[GLOBAL_PREFS_KEY], GLOBAL_OPTIONS);
 
   return (
     <div className="mt-6">
@@ -171,7 +74,7 @@ export default function NotificationSettings({ communities }: { communities: Not
             <Switch
               on={globalPrefs[option.key] !== false}
               label={option.label}
-              onChange={(value) => toggle(GLOBAL_KEY, option.key, value, GLOBAL_OPTIONS)}
+              onChange={(value) => setPrefs(GLOBAL_PREFS_KEY, { [option.key]: value })}
             />
           </Row>
         ))}
@@ -258,7 +161,7 @@ export default function NotificationSettings({ communities }: { communities: Not
                           <Switch
                             on={prefs[option.key] !== false}
                             label={`${community.name}: ${option.label}`}
-                            onChange={(value) => toggle(community.id, option.key, value, options)}
+                            onChange={(value) => setPrefs(community.id, { [option.key]: value })}
                           />
                         </Row>
                       ))}

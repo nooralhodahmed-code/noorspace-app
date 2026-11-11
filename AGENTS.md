@@ -544,6 +544,30 @@ Ours keeps the gold accent for on and draws off with translucent white — invis
 (off knob). A `Coming soon` badge is **`bg-orange` (`#f8d481`) with ink text** and sits in the switch column
 (right-aligned with the toggles), never beside the label.
 
+## Measured: Settings → Chat (skool.com/settings?t=chat)
+
+Same 780 panel. Blocks: title `20px/700` lh 30, description `16px/400` lh 24 **12** below it, **40** between
+blocks (32 between the last block and the community list).
+- Blocks in order: `Notifications` + switch ("Notify me with sound and blinking tab header when somebody
+  messages me."), `Email notifications` + switch ("If you're offline and somebody messages you, we'll let you
+  know via email. We won't email you if you're online."), `Who can message me?` ("Only members in the group
+  you're in can message you. You choose what group users can message you from by turning your chat on/off
+  below.").
+- One **64**-tall row per community: 48×48 avatar (radius 10, red fallback), name `16px/700`, and a
+  **142×48** outlined button (radius 4, `0.8px` line, `padding 0 16`) holding a **22px** chat glyph, `ON` /
+  `OFF` at `16px/700` grey, then a **10px** chevron. The button opens a 186-wide menu (radius 10, 52-tall
+  items) with `Chat on` / `Chat off`.
+- The choice is stored as `notification_prefs.prefs.chat` for that `(user, community)` and enforced in
+  `can_send_in_conversation` (`supabase/migrations/20261113_01_chat_per_community.sql`), so "Chat off"
+  really stops members messaging from that group — the sender sees "… is not accepting messages right now."
+  Owners and admins keep their override. `profiles.allow_dms` stays the account-wide server gate
+  (default on) but is no longer a switch on this page, and the `Notifications` / `Email notifications` rows
+  here read and write the same `notification_prefs` keys as the Notifications tab.
+- `Blocked users` is **not** cloned: there is no blocking feature, and an empty placeholder list is
+  forbidden. Add the block when blocking ships.
+- Every `notification_prefs` write merges into the stored object (`usePrefsStore`), so the chat key and the
+  notification topics never overwrite each other.
+
 ## Measured: Settings → Notifications (skool.com/settings?t=notifications)
 
 Inside the 780-wide panel (padding 32): heading `Notifications` `20px/700` (30 tall), **24** below it the
