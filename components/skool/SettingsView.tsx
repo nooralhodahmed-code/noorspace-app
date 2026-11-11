@@ -672,7 +672,9 @@ export default function SettingsView({
                       onCountryChange={setWhatsappCountry}
                     />
                   </div>
-                  <p className="mt-2 text-[14px] leading-[21px] text-mut">
+                  {/* Indented by the checkbox (16px) + its 8px gap so the hint starts on the same
+                      x as the "Send me community news…" label below it. */}
+                  <p className="mt-2 pl-6 text-[14px] leading-[21px] text-mut">
                     Used to contact you about your account. See our{" "}
                     <Link href="/legal?t=terms" className="text-link hover:underline">
                       terms
