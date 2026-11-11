@@ -225,6 +225,9 @@ start on the same left edge; nothing is inset.
   left of the chat icon** and grows/shrinks with the room the group name leaves (measured 909 wide
   with the "Skoolers" header). Never give it a fixed `max-width` or `mx-auto`; the name link caps at
   260 and truncates instead.
+- The two clusters are **fixed**: the group link + switcher never move (`shrink-0`), and the chat/bell/
+  avatar cluster is `ml-auto shrink-0` so it stays welded to the right edge **even on pages with no
+  search field** (e.g. Settings, where Skool also has no search). Only the search box absorbs slack.
 Ours must therefore be, on every tab: `header > div` and the tab row both `max-w-[1109px] px-3`
 (= 1085 content), the tab wrapper `pt-[7px]` with `h-10` tabs, and the page `<main>` at
 `max-w-[1109px] px-3 pb-24 pt-8` (= 32px). Verified on /gonat, /gonat/classroom, /gonat/calendar,
@@ -467,9 +470,11 @@ input carries the query (`value="news"`), and the results page has no second inp
   tabs): `Community <n>`, `Classroom <n>`, `Members <n>`. The counts are the **totals** of each scope,
   not the match counts, and the active scope is inert (`pointer-events: none`).
 - Then one results line: `0 results for "news" in Community` (that count *is* the match count).
-- Ours follows that geometry but **search itself is switched off until launch** (product-owner call,
-  it ships with payments): the header keeps Skool's box as an inert 48-tall `#444444` placeholder
-  (no `<input>`, nothing submits), `/‑/search` is deleted, and `AGENTS.md` records it as pending.
+- Ours follows that geometry. **Search is live**: the header field is a real `<input name="q">` inside a
+  GET form that submits to `/{group}/-/search?q=…`, the results page has no second input, the three
+  scope links carry the scope **totals** and the line under them carries the match count.
+  Scopes: `?t=community` (posts, title+content), `?t=classroom` (course title+description),
+  `?t=members` (member name/display name/handle).
 
 ## Measured: Settings (skool.com/settings, 1268 viewport)
 

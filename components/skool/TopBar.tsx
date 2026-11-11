@@ -14,6 +14,7 @@ import {
   Settings,
 } from "lucide-react";
 import Logo from "./Logo";
+import HeaderSearch from "./HeaderSearch";
 import NotificationsPopup from "./NotificationsPopup";
 import ChatPopup from "./ChatPopup";
 import ChatDeliveryWatcher from "./ChatDeliveryWatcher";
@@ -346,21 +347,14 @@ export default function TopBar({
           </div>
 
           {variant === "app" && group && (
-            <div
-              aria-disabled="true"
-              title="Search is coming later"
-              className="relative hidden h-12 min-w-0 flex-1 cursor-default items-center px-1 md:flex"
-            >
-              <div className="relative flex h-12 w-full items-center">
-                <Search size={18} className="pointer-events-none absolute start-4 text-mut" />
-                <span className="flex h-12 w-full items-center rounded-[10px] bg-[#444444] ps-10 pe-3 text-[16px] text-mut">
-                  {t("header.search")}
-                </span>
-              </div>
+            <div className="relative hidden h-12 min-w-0 flex-1 cursor-default items-center px-1 md:flex">
+              <HeaderSearch slug={group.slug} placeholder={t("header.search")} />
             </div>
           )}
 
-          <div className="flex shrink-0 items-center gap-2">
+          {/* Pinned to the right edge whether or not the search field is on screen; the search is the
+              only flexible element, so it alone absorbs the slack. */}
+          <div className="ml-auto flex shrink-0 items-center gap-2">
             {variant === "app" ? (
               <>
                 <button
