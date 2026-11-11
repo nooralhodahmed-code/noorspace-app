@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { COMMUNITY_PREFS_EVENT, readCommunityPrefs, type CommunityPrefs } from "@/lib/community-prefs";
+import { COMMUNITY_PREFS_EVENT, MOTHER_COMMUNITY_SLUG, readCommunityPrefs, sortByCommunityOrder, type CommunityPrefs } from "@/lib/community-prefs";
 import {
   Bell,
   ChevronRight,
@@ -177,9 +177,16 @@ export default function TopBar({
     };
   }, [isLoggedIn]);
 
-  const filteredGroups = groups
+  const visibleGroups = groups
     .filter((item) => groupPrefs[item.slug]?.inSwitcher !== false)
     .filter((item) => item.name.toLowerCase().includes(menuQuery.trim().toLowerCase()));
+  const filteredGroups = [
+    ...visibleGroups.filter((item) => item.slug === MOTHER_COMMUNITY_SLUG),
+    ...sortByCommunityOrder(
+      visibleGroups.filter((item) => item.slug !== MOTHER_COMMUNITY_SLUG),
+      groupPrefs
+    ),
+  ];
 
   return (
     <>

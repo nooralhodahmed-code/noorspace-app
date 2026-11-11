@@ -15,7 +15,7 @@ import LanguageField from "./LanguageField";
 import NotificationSettings from "./NotificationSettings";
 import SettingsChat from "./SettingsChat";
 import { useLocale } from "./LocaleProvider";
-import { COMMUNITY_PREFS_EVENT, MOTHER_COMMUNITY_SLUG, readCommunityPrefs, resolveGroupPref, writeCommunityPref, type CommunityPrefs } from "@/lib/community-prefs";
+import { COMMUNITY_PREFS_EVENT, MOTHER_COMMUNITY_SLUG, readCommunityPrefs, resolveGroupPref, sortByCommunityOrder, writeCommunityOrder, writeCommunityPref, type CommunityPrefs } from "@/lib/community-prefs";
 import { displayName, initialsFrom, priceLabel, type CommunitySummary, type PublicProfile } from "@/lib/format";
 
 const TABS = [
@@ -354,14 +354,43 @@ export default function SettingsView({
 
   const prefOf = (group: CommunitySummary & { membership_status?: string }) =>
     resolveGroupPref(prefs[group.slug], group.creator_id === userId || group.slug === MOTHER_COMMUNITY_SLUG);
-  /* Settings list: the founding community first, then pinned ones (newest pin first), then the rest. */
-  const listedGroups = [...groups].sort((a, b) => {
-    const mother = Number(b.slug === MOTHER_COMMUNITY_SLUG) - Number(a.slug === MOTHER_COMMUNITY_SLUG);
-    if (mother !== 0) return mother;
-    const pin = Number(prefOf(b).pinned) - Number(prefOf(a).pinned);
-    if (pin !== 0) return pin;
-    return prefOf(b).pinnedAt - prefOf(a).pinnedAt;
-  });
+  /* Settings list: the founding community first, then whatever order the creator dragged the rest
+     into (settings, rail and switcher all read the same `order`). */
+  const listedGroups = [
+    ...groups.filter((group) => group.slug === MOTHER_COMMUNITY_SLUG),
+    ...sortByCommunityOrder(
+      groups.filter((group) => group.slug !== MOTHER_COMMUNITY_SLUG),
+      prefs
+    ),
+  ];
+  /* While a row is being dragged the list follows the pointer; the order is written on drop. */
+  const [dragSlug, setDragSlug] = useState<string | null>(null);
+  const [dragList, setDragList] = useState<Array<CommunitySummary & { membership_status?: string }> | null>(null);
+  const rows = dragList ?? listedGroups;
+
+  const moveRow = (targetSlug: string) => {
+    if (!dragSlug || dragSlug === targetSlug) return;
+    /* noOrSpacors is the founding community: it keeps the top slot and never takes part. */
+    if (dragSlug === MOTHER_COMMUNITY_SLUG || targetSlug === MOTHER_COMMUNITY_SLUG) return;
+    const current = dragList ?? listedGroups;
+    const from = current.findIndex((group) => group.slug === dragSlug);
+    const to = current.findIndex((group) => group.slug === targetSlug);
+    if (from < 0 || to < 0) return;
+    const next = [...current];
+    const [moved] = next.splice(from, 1);
+    next.splice(to, 0, moved);
+    setDragList(next);
+  };
+
+  const endDrag = () => {
+    if (dragList) {
+      writeCommunityOrder(
+        dragList.filter((group) => group.slug !== MOTHER_COMMUNITY_SLUG).map((group) => group.slug)
+      );
+    }
+    setDragSlug(null);
+    setDragList(null);
+  };
   const switcherGroups = groups.filter((group) => prefOf(group).inSwitcher);
   const activeGroups = groups.filter((group) => group.membership_status !== "pending");
   /* Every community you are actually in shows up here, newest join or creation included, with the
@@ -424,26 +453,58 @@ export default function SettingsView({
                       </Link>
                     </p>
                   ) : (
-                    listedGroups.map((group) => {
+                    rows.map((group) => {
                       const owned = group.creator_id === userId;
                       const pending = group.membership_status === "pending";
                       const state = resolveGroupPref(prefs[group.slug], owned || group.slug === MOTHER_COMMUNITY_SLUG);
+                      const dragging = dragSlug === group.slug;
+                      const movable = group.slug !== MOTHER_COMMUNITY_SLUG;
                       return (
-                        <div key={group.id} className="flex h-[41px] items-center gap-x-3">
-                          <Link href={`/${group.slug}`} className="shrink-0">
+                        <div
+                          key={group.id}
+                          draggable={movable}
+                          onDragStart={(event) => {
+                            if (!movable) {
+                              event.preventDefault();
+                              return;
+                            }
+                            setDragSlug(group.slug);
+                            setDragList(listedGroups);
+                            event.dataTransfer.effectAllowed = "move";
+                            event.dataTransfer.setData("text/plain", group.slug);
+                          }}
+                          onDragOver={(event) => {
+                            if (!dragSlug || !movable) return;
+                            event.preventDefault();
+                            event.dataTransfer.dropEffect = "move";
+                            moveRow(group.slug);
+                          }}
+                          onDrop={(event) => {
+                            event.preventDefault();
+                            endDrag();
+                          }}
+                          onDragEnd={endDrag}
+                          className={`flex h-[41px] items-center gap-x-3 transition-opacity ${
+                            movable ? "cursor-grab active:cursor-grabbing" : ""
+                          } ${dragging ? "opacity-40" : ""}`}
+                        >
+                          <Link
+                            href={`/${group.slug}`}
+                            draggable={false}
+                            title={`Open ${group.name}`}
+                            className="shrink-0 cursor-pointer"
+                          >
                             <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-[10px] bg-[#df1a1a] text-[14px] font-bold text-white">
                               {group.avatar_url ? (
                                 // eslint-disable-next-line @next/next/no-img-element
-                                <img src={group.avatar_url} alt="" className="h-full w-full object-cover" />
+                                <img src={group.avatar_url} alt="" draggable={false} className="h-full w-full object-cover" />
                               ) : (
                                 group.name.charAt(0)
                               )}
                             </span>
                           </Link>
                           <div className="min-w-0 flex-1">
-                            <Link href={`/${group.slug}`} className="block truncate text-[14px] font-bold leading-[21px] text-fg">
-                              {group.name}
-                            </Link>
+                            <p className="truncate text-[14px] font-bold leading-[21px] text-fg">{group.name}</p>
                             <p className="truncate text-[13px] leading-[19.5px] text-mut">
                               {group.member_count ?? 0} member{(group.member_count ?? 0) === 1 ? "" : "s"} &bull;{" "}
                               {pending ? "Pending" : priceLabel(group)}
@@ -452,6 +513,7 @@ export default function SettingsView({
                           <div className="flex h-10 shrink-0 items-center gap-2">
                             <Link
                               href={`/${group.slug}`}
+                              draggable={false}
                               className="mr-2 flex h-10 w-[132px] shrink-0 items-center justify-center rounded-[4px] border-[0.8px] border-line text-[14px] font-bold text-mut transition-colors hover:text-fg"
                             >
                               Settings

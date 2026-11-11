@@ -8,6 +8,7 @@ import {
   MOTHER_COMMUNITY_SLUG,
   readCommunityPrefs,
   resolveGroupPref,
+  sortByCommunityOrder,
   type CommunityPrefs,
 } from "@/lib/community-prefs";
 
@@ -60,10 +61,13 @@ export default function GroupRail({
 
   const ordered = [
     ...pinned.filter((row) => row.group.slug === MOTHER_COMMUNITY_SLUG).map((row) => row.group),
-    ...pinned
-      .filter((row) => row.group.slug !== MOTHER_COMMUNITY_SLUG)
-      .sort((a, b) => b.pref.pinnedAt - a.pref.pinnedAt)
-      .map((row) => row.group),
+    ...sortByCommunityOrder(
+      pinned
+        .filter((row) => row.group.slug !== MOTHER_COMMUNITY_SLUG)
+        .sort((a, b) => b.pref.pinnedAt - a.pref.pinnedAt)
+        .map((row) => row.group),
+      prefs
+    ),
   ];
 
   if (!ordered.length) return null;

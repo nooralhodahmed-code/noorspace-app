@@ -463,9 +463,17 @@ the page was full-bleed — that was measured in a 903-wide tab where 1085 could
 - Inside the column: the tab column (**273**) and, 32 to its right, the panel (**780** wide at 1268,
   `padding 32`, radius 10, `0.8px #e4e4e4`, → 716 content). At 903 the panel is 598.
 - Tab rows: **48** tall stacked with no gap, `16px/700` lh 24, radius 10, `padding 0 16px`; active row
-  `#fae3ac` with ink `#202124`. Tab order (all ten): `Communities`, `Profile`, `Affiliates`,
-  `Payouts`, `Account`, `Notifications`, `Chat`, `Payment methods`, `Payment history`, `Theme`;
-  default **Communities**.
+  `#fae3ac` with ink `#202124`. Tab order, product-owner arrangement (not Skool's):
+  `Communities`, `Profile`, `Account`, `Chat`, `Notifications`, `Affiliates`, `Payouts`,
+  `Payment methods`, `Payment history`. **No `Theme` tab** — the light/dark switch lives in the user
+  menu only.
+- Communities rows: **41** tall, 40 avatar (radius 10, red `#df1a1a` fallback), `14px/700` name,
+  `13px #909090` "N members • price", a 132×40 `Settings` button and two 40×40 eye/pin buttons. The row
+  itself is the drag handle (`cursor: grab`, whole row draggable) — only the **avatar** is a pointer link
+  to that community's feed, so a click there cannot be confused with a drag. Rows reorder live as you
+  drag and the sequence is written to `noorspace.community-prefs` (`order`, one write for every slug) on
+  drop; the settings list, the left rail and the header switcher all read that same order.
+  `noOrSpacors` is **never draggable** and always stays first.
 - Panel title `20px/700` lh 30; Communities subtitle `16px/400 #909090` ("Drag and drop to reorder,
   pin to sidebar, or hide."). Blocks are **32** apart: `<h3>` `16px/700` lh 24 + `<p>` `14px/400`
   lh 21, action button right-aligned **40 tall, radius 4, `0.8px` hairline, `padding 0 32px`,

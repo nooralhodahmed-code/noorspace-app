@@ -1,4 +1,4 @@
-export type CommunityPref = { pinned?: boolean; inSwitcher?: boolean; pinnedAt?: number };
+export type CommunityPref = { pinned?: boolean; inSwitcher?: boolean; pinnedAt?: number; order?: number };
 export type CommunityPrefs = Record<string, CommunityPref>;
 
 const KEY = "noorspace.community-prefs";
@@ -41,4 +41,41 @@ export function writeCommunityPref(slug: string, patch: CommunityPref) {
     // storage can be unavailable; the switcher and the rail then keep their defaults
   }
   window.dispatchEvent(new Event(COMMUNITY_PREFS_EVENT));
+}
+
+/* Drag-and-drop order from Settings → Communities. Every slug gets its index in one write, so the
+   settings list, the left rail and the header switcher read the same sequence. */
+export function writeCommunityOrder(slugs: string[]) {
+  if (typeof window === "undefined") return;
+  const all = readCommunityPrefs();
+  slugs.forEach((slug, index) => {
+    all[slug] = { ...all[slug], order: index };
+  });
+  /* The founding community keeps the top slot, so any order it was given before is dropped. */
+  if (all[MOTHER_COMMUNITY_SLUG]) {
+    const mother = { ...all[MOTHER_COMMUNITY_SLUG] };
+    delete mother.order;
+    all[MOTHER_COMMUNITY_SLUG] = mother;
+  }
+  try {
+    window.localStorage.setItem(KEY, JSON.stringify(all));
+  } catch {
+    // storage can be unavailable; the lists then keep their previous order
+  }
+  window.dispatchEvent(new Event(COMMUNITY_PREFS_EVENT));
+}
+
+/* Manual order wins where it exists; anything never dragged keeps its relative position after the
+   ordered ones, so a brand-new community still shows up without disturbing the arrangement. */
+export function sortByCommunityOrder<T extends { slug: string }>(groups: T[], prefs: CommunityPrefs): T[] {
+  /* The founding community never takes part — it is always pinned to the top by its callers. */
+  const orderOf = (slug: string) => (slug === MOTHER_COMMUNITY_SLUG ? undefined : prefs[slug]?.order);
+  return [...groups].sort((a, b) => {
+    const left = orderOf(a.slug);
+    const right = orderOf(b.slug);
+    if (left === undefined && right === undefined) return 0;
+    if (left === undefined) return 1;
+    if (right === undefined) return -1;
+    return left - right;
+  });
 }
