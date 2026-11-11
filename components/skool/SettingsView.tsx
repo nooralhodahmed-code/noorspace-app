@@ -81,7 +81,6 @@ export default function SettingsView({
   const supabase = createClient();
   const { locale, setLocale } = useLocale();
   const [passwordOpen, setPasswordOpen] = useState(false);
-  const [passwordLength, setPasswordLength] = useState(8);
   const [emailOpen, setEmailOpen] = useState(false);
   const [emailValue, setEmailValue] = useState(email);
   const [deleting, setDeleting] = useState(false);
@@ -155,13 +154,9 @@ export default function SettingsView({
         whatsapp?: string;
         whatsapp_marketing?: boolean;
         whatsapp_notifications?: boolean;
-        password_length?: number;
       };
       setWhatsappMarketing(metadata.whatsapp_marketing === true);
       setWhatsappNotifications(metadata.whatsapp_notifications !== false);
-      if (typeof metadata.password_length === "number" && metadata.password_length > 0) {
-        setPasswordLength(metadata.password_length);
-      }
 
       const stored = metadata.whatsapp;
       if (!stored) return;
@@ -363,15 +358,11 @@ export default function SettingsView({
       setAccountError("Passwords don't match.");
       return false;
     }
-    const { error } = await supabase.auth.updateUser({
-      password: newPassword,
-      data: { password_length: newPassword.length },
-    });
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
     if (error) {
       setAccountError(error.message);
       return false;
     }
-    setPasswordLength(newPassword.length);
     setNewPassword("");
     setConfirmPassword("");
     return true;
@@ -715,12 +706,7 @@ export default function SettingsView({
 
                 <div>
                   <h3 className="text-[16px] font-bold leading-6 text-fg">Password</h3>
-                  <div className="mt-1 flex items-center justify-between gap-4">
-                    <div className="min-w-0 flex-1">
-                      <p className="text-[14px] leading-[21px] tracking-[0.12em] text-fg">
-                        {"*".repeat(Math.min(Math.max(passwordLength, 6), 40))}
-                      </p>
-                    </div>
+                  <div className="mt-1 flex items-center justify-end gap-4">
                     <button type="button" onClick={() => setPasswordOpen(!passwordOpen)} className={CARD_BUTTON}>
                       Change password
                     </button>
