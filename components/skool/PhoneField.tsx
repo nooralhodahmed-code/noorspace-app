@@ -153,7 +153,7 @@ export default function PhoneField({
           aria-haspopup="listbox"
           aria-expanded={open}
           aria-label={`Country code: ${country.name} ${country.dial}`}
-          className="flex h-9 shrink-0 items-center gap-1 rounded-[4px] px-2 text-[15px] tabular-nums text-fg hover:bg-white/[0.06]"
+          className="flex h-9 shrink-0 items-center gap-1 rounded-[4px] px-2 text-[15px] tabular-nums text-fg transition-colors hover:bg-raise"
         >
           {country.dial}
           <ChevronDown size={13} className="text-dim" />
@@ -174,7 +174,7 @@ export default function PhoneField({
       </div>
 
       {open && (
-        <div className="absolute left-0 right-0 top-[56px] z-[60] overflow-hidden rounded-[8px] border border-line bg-surface-3 shadow-[0_18px_50px_rgba(0,0,0,0.45)]">
+        <div className="absolute left-0 right-0 top-[56px] z-[60] overflow-hidden rounded-[8px] border-[0.8px] border-line bg-surface shadow-[0_4px_8.4px_rgba(0,0,0,0.35)]">
           <div className="flex items-center gap-2 border-b border-line px-3 py-2">
             <Search size={15} className="shrink-0 text-dim" />
             <input
@@ -207,7 +207,7 @@ export default function PhoneField({
                       onClick={() => choose(item)}
                       className={`flex w-full items-center gap-3 px-3 py-2 text-left text-[14px] ${
                         highlighted
-                          ? "bg-white/[0.08] text-fg"
+                          ? "bg-raise text-fg"
                           : active
                             ? "bg-accent/15 text-fg"
                             : "text-fg"

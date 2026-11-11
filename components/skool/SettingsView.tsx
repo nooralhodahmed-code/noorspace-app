@@ -683,16 +683,16 @@ export default function SettingsView({
             {tab === "Account" && (
               <div className="mt-8 flex flex-col gap-8">
                 <div>
-                  <div className="flex items-start justify-between gap-4">
+                  <h3 className="text-[16px] font-bold leading-6 text-fg">Email</h3>
+                  <div className="mt-1 flex items-center justify-between gap-4">
                     <div className="min-w-0 flex-1">
-                      <h3 className="text-[16px] font-bold leading-6 text-fg">Email</h3>
                       {emailOpen ? (
                         <input
                           value={emailValue}
                           onChange={(event) => setEmailValue(event.target.value)}
                           type="email"
                           autoComplete="email"
-                          className={`${FIELD} mt-1`}
+                          className={FIELD}
                         />
                       ) : (
                         <p className="text-[14px] leading-[21px] text-fg">{email}</p>
@@ -735,7 +735,15 @@ export default function SettingsView({
 
                 <div>
                   <h3 className="text-[16px] font-bold leading-6 text-fg">WhatsApp</h3>
-                  <p className="text-[14px] leading-[21px] text-mut">
+                  <div className="mt-3">
+                    <PhoneField
+                      value={whatsapp}
+                      onChange={setWhatsapp}
+                      country={whatsappCountry}
+                      onCountryChange={setWhatsappCountry}
+                    />
+                  </div>
+                  <p className="mt-2 text-[14px] leading-[21px] text-mut">
                     Used to contact you about your account. See our{" "}
                     <Link href="/legal?t=terms" className="text-link hover:underline">
                       terms
@@ -746,14 +754,6 @@ export default function SettingsView({
                     </Link>
                     .
                   </p>
-                  <div className="mt-3">
-                    <PhoneField
-                      value={whatsapp}
-                      onChange={setWhatsapp}
-                      country={whatsappCountry}
-                      onCountryChange={setWhatsappCountry}
-                    />
-                  </div>
                   <label className="mt-3 flex cursor-pointer items-start gap-2 text-[13px] leading-[19px] text-mut">
                     <input
                       type="checkbox"
