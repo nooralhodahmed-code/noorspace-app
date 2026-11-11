@@ -468,14 +468,12 @@ the page was full-bleed — that was measured in a 903-wide tab where 1085 could
   `Payment methods`, `Payment history`. **No `Theme` tab** — the light/dark switch lives in the user
   menu only.
 - Communities rows: **41** tall, 40 avatar (radius 10, red `#df1a1a` fallback), `14px/700` name,
-  `13px #909090` "N members • price", a 132×40 `Settings` button and two 40×40 eye/pin buttons. The row
-  itself is the drag handle (`cursor: grab`, whole row draggable) — only the **avatar** is a pointer link
-  to that community's feed, so a click there cannot be confused with a drag. Rows reorder live as you
-  drag and the sequence is written to `noorspace.community-prefs` (`order`, one write for every slug) on
-  drop; the settings list, the left rail and the header switcher all read that same order.
-  `noOrSpacors` is **never draggable** and always stays first.
-- Panel title `20px/700` lh 30; Communities subtitle `16px/400 #909090` ("Drag and drop to reorder,
-  pin to sidebar, or hide."). Blocks are **32** apart: `<h3>` `16px/700` lh 24 + `<p>` `14px/400`
+  `13px #909090` "N members • price", a 132×40 `Settings` button and two 40×40 eye/pin buttons.
+  **No drag reorder** (removed: it was unreliable) — order is pin order then join order, the avatar is a
+  pointer link to that community's feed, the eye shows/hides the group in the header switcher and the pin
+  adds/removes it from the left rail. `noOrSpacors` always stays first.
+- Panel title `20px/700` lh 30; Communities subtitle `16px/400 #909090` ("Pin a community to your
+  sidebar, or hide it from the group switcher."). Blocks are **32** apart: `<h3>` `16px/700` lh 24 + `<p>` `14px/400`
   lh 21, action button right-aligned **40 tall, radius 4, `0.8px` hairline, `padding 0 32px`,
   `14px/700`**. Selects/inputs **52** tall, radius 4, `padding 0 14`, `16px/400 #909090`; toggles
   **52×26**.

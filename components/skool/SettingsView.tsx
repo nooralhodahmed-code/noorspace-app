@@ -15,7 +15,7 @@ import LanguageField from "./LanguageField";
 import NotificationSettings from "./NotificationSettings";
 import SettingsChat from "./SettingsChat";
 import { useLocale } from "./LocaleProvider";
-import { COMMUNITY_PREFS_EVENT, MOTHER_COMMUNITY_SLUG, readCommunityPrefs, resolveGroupPref, sortByCommunityOrder, writeCommunityOrder, writeCommunityPref, type CommunityPrefs } from "@/lib/community-prefs";
+import { COMMUNITY_PREFS_EVENT, MOTHER_COMMUNITY_SLUG, readCommunityPrefs, resolveGroupPref, sortByCommunityOrder, writeCommunityPref, type CommunityPrefs } from "@/lib/community-prefs";
 import { displayName, initialsFrom, priceLabel, type CommunitySummary, type PublicProfile } from "@/lib/format";
 
 const TABS = [
@@ -354,8 +354,8 @@ export default function SettingsView({
 
   const prefOf = (group: CommunitySummary & { membership_status?: string }) =>
     resolveGroupPref(prefs[group.slug], group.creator_id === userId || group.slug === MOTHER_COMMUNITY_SLUG);
-  /* Settings list: the founding community first, then whatever order the creator dragged the rest
-     into (settings, rail and switcher all read the same `order`). */
+  /* Settings list: the founding community first, then whatever order the rest were stored in
+     (settings, rail and switcher all read the same `order`). */
   const listedGroups = [
     ...groups.filter((group) => group.slug === MOTHER_COMMUNITY_SLUG),
     ...sortByCommunityOrder(
@@ -363,68 +363,6 @@ export default function SettingsView({
       prefs
     ),
   ];
-  /* Pointer-driven drag & drop. Native HTML5 dragging cancels as soon as React re-renders the
-     source row, so the row is followed with pointer events instead: a 4px move turns a press into a
-     drag, an accent line marks where it will land, and the order is written on release. */
-  const [dragSlug, setDragSlug] = useState<string | null>(null);
-  const [dropIndex, setDropIndex] = useState<number | null>(null);
-
-  const beginDrag = (event: React.PointerEvent<HTMLDivElement>, slug: string) => {
-    if (slug === MOTHER_COMMUNITY_SLUG) return;
-    if ((event.target as HTMLElement).closest("a,button")) return;
-    const startY = event.clientY;
-    let active = false;
-
-    const rowBoxes = () =>
-      [...document.querySelectorAll<HTMLElement>("[data-community-row]")].map((row) => {
-        const box = row.getBoundingClientRect();
-        return { slug: row.dataset.slug ?? "", middle: box.top + box.height / 2 };
-      });
-
-    const indexAt = (y: number) => {
-      const boxes = rowBoxes();
-      const hit = boxes.findIndex((box) => y < box.middle);
-      return hit === -1 ? boxes.length : hit;
-    };
-
-    const onMove = (move: PointerEvent) => {
-      if (!active) {
-        if (Math.abs(move.clientY - startY) < 4) return;
-        active = true;
-        setDragSlug(slug);
-      }
-      setDropIndex(Math.max(1, indexAt(move.clientY)));
-    };
-
-    const onUp = () => {
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
-      window.removeEventListener("pointercancel", onUp);
-      if (!active) return;
-
-      const target = Math.max(1, indexAt(lastY));
-      const sequence = listedGroups.map((group) => group.slug);
-      const from = sequence.indexOf(slug);
-      if (from > -1 && from !== target) {
-        const next = [...sequence];
-        next.splice(from, 1);
-        next.splice(from < target ? target - 1 : target, 0, slug);
-        writeCommunityOrder(next.filter((item) => item !== MOTHER_COMMUNITY_SLUG));
-      }
-      setDragSlug(null);
-      setDropIndex(null);
-    };
-
-    let lastY = startY;
-    const trackMove = (move: PointerEvent) => {
-      lastY = move.clientY;
-      onMove(move);
-    };
-
-    window.addEventListener("pointermove", trackMove);
-    window.addEventListener("pointerup", onUp);
-    window.addEventListener("pointercancel", onUp);
-  };
   const switcherGroups = groups.filter((group) => prefOf(group).inSwitcher);
   const activeGroups = groups.filter((group) => group.membership_status !== "pending");
   /* Every community you are actually in shows up here, newest join or creation included, with the
@@ -477,7 +415,7 @@ export default function SettingsView({
             <h1 className="text-[20px] font-bold leading-[30px] text-fg">{tab}</h1>
             {tab === "Communities" && (
               <div>
-                <p className="text-[16px] leading-6 text-mut">Drag and drop to reorder, pin to sidebar, or hide.</p>
+                <p className="text-[16px] leading-6 text-mut">Pin a community to your sidebar, or hide it from the group switcher.</p>
                 <div className="mt-8 flex flex-col gap-6">
                   {groups.length === 0 ? (
                     <p className="text-[14px] text-mut">
@@ -488,32 +426,16 @@ export default function SettingsView({
                     </p>
                   ) : (
                     <>
-                    {dragSlug && dropIndex === listedGroups.length && (
-                      <div aria-hidden className="h-[2px] w-full rounded-full bg-orange" />
-                    )}
-                    {listedGroups.map((group, index) => {
+                    {listedGroups.map((group) => {
                       const owned = group.creator_id === userId;
                       const pending = group.membership_status === "pending";
                       const state = resolveGroupPref(prefs[group.slug], owned || group.slug === MOTHER_COMMUNITY_SLUG);
-                      const movable = group.slug !== MOTHER_COMMUNITY_SLUG;
-                      const lifted = dragSlug === group.slug;
-                      const landing = dropIndex === index && dragSlug !== null;
                       return (
-                        <div key={group.id}>
-                          {landing && <div aria-hidden className="mb-2 h-[2px] w-full rounded-full bg-orange" />}
-                          <div
-                            data-community-row
-                            data-slug={group.slug}
-                            onPointerDown={(event) => movable && beginDrag(event, group.slug)}
-                            className={`flex h-[41px] touch-none items-center gap-x-3 rounded-[6px] transition-all ${
-                              movable ? "cursor-grab active:cursor-grabbing" : ""
-                            } ${lifted ? "bg-raise/40 opacity-60 shadow-[0_8px_24px_rgba(0,0,0,0.35)]" : ""}`}
-                          >
+                        <div key={group.id} className="flex h-[41px] items-center gap-x-3">
                           <Link
                             href={`/${group.slug}`}
-                            draggable={false}
                             title={`Open ${group.name}`}
-                            className="shrink-0 cursor-pointer"
+                            className="shrink-0"
                           >
                             <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-[10px] bg-[#df1a1a] text-[14px] font-bold text-white">
                               {group.avatar_url ? (
@@ -534,7 +456,6 @@ export default function SettingsView({
                           <div className="flex h-10 shrink-0 items-center gap-2">
                             <Link
                               href={`/${group.slug}`}
-                              draggable={false}
                               className="mr-2 flex h-10 w-[132px] shrink-0 items-center justify-center rounded-[4px] border-[0.8px] border-line text-[14px] font-bold text-mut transition-colors hover:text-fg"
                             >
                               Settings
@@ -572,7 +493,6 @@ export default function SettingsView({
                             >
                               <Pin size={20} fill={state.pinned ? "currentColor" : "none"} />
                             </button>
-                          </div>
                           </div>
                         </div>
                       );
