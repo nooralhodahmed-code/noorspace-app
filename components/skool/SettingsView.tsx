@@ -81,6 +81,8 @@ export default function SettingsView({
   const supabase = createClient();
   const { locale, setLocale } = useLocale();
   const [passwordOpen, setPasswordOpen] = useState(false);
+  const [emailOpen, setEmailOpen] = useState(false);
+  const [emailValue, setEmailValue] = useState(email);
   const [deleting, setDeleting] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleteError, setDeleteError] = useState("");
@@ -369,10 +371,28 @@ export default function SettingsView({
   const updateAccount = async () => {
     setAccountMessage("");
     setAccountError("");
+
+    const nextEmail = emailValue.trim();
+    if (emailOpen && nextEmail && nextEmail !== email) {
+      if (!/^\S+@\S+\.\S+$/.test(nextEmail)) {
+        setAccountError("Enter a valid email address.");
+        return;
+      }
+      const { error } = await supabase.auth.updateUser({ email: nextEmail });
+      if (error) {
+        setAccountError(error.message);
+        return;
+      }
+    }
+
     const passwordOk = await applyPassword();
     if (!passwordOk) return;
     await saveWhatsapp();
-    setAccountMessage("Account updated.");
+    setAccountMessage(
+      emailOpen && nextEmail && nextEmail !== email
+        ? "Check your inbox to confirm the new email. Other changes are saved."
+        : "Account updated."
+    );
   };
 
   const signOut = async () => {
@@ -662,9 +682,26 @@ export default function SettingsView({
 
             {tab === "Account" && (
               <div className="mt-8 flex flex-col gap-8">
-                <div className="min-w-0">
-                  <h3 className="text-[16px] font-bold leading-6 text-fg">Email</h3>
-                  <p className="text-[14px] leading-[21px] text-fg">{email}</p>
+                <div>
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-[16px] font-bold leading-6 text-fg">Email</h3>
+                      {emailOpen ? (
+                        <input
+                          value={emailValue}
+                          onChange={(event) => setEmailValue(event.target.value)}
+                          type="email"
+                          autoComplete="email"
+                          className={`${FIELD} mt-1`}
+                        />
+                      ) : (
+                        <p className="text-[14px] leading-[21px] text-fg">{email}</p>
+                      )}
+                    </div>
+                    <button type="button" onClick={() => setEmailOpen(!emailOpen)} className={CARD_BUTTON}>
+                      Change email
+                    </button>
+                  </div>
                 </div>
 
                 <div>
