@@ -631,6 +631,33 @@ Above-the-fold pictures (header avatar, rail marks, sidebar cover) also carry
 `loading="eager" fetchPriority="high" decoding="async"`, and `app/layout.tsx` preconnects to the
 Supabase storage origin.
 
+## Measured: member profile page (skool.com/@user?g=group, light)
+One 1085 column starting **96** under the top of the page (64 header + 32), split **770 + 42 + 273**:
+the activity/communities column on the left, the profile card on the right.
+- **Activity**: heading `16px/500` lh 24; card `770 × 186`, radius 10, `0.8px #e4e4e4`, padding
+  `16px 24px 16px 58px`. Heat map = **52 week columns × 7 rows of 11×11 cells, 2px gap, radius 2**,
+  `grid-auto-flow: column`; empty `#e4e4e4`, activity `#008f53` at 30/50/70/100%. Month labels above
+  the grid `13px #909090`; weekday labels Mon/Wed/Fri/Sun `13px #909090` in a 34px gutter; below it
+  "What is this?" plus a `Less ▢▢▢▢▢ More` legend, both `13px #909090`.
+- **Owned by <first name>**: `h3` `16px/500`, 32 under the card, then **16** to the card. Each row is
+  `padding-bottom 24` with a **60×60** radius-10 mark, `16px/500` name, `14px` "N members · Free"
+  (11×13 member glyph, 12px gap) and a **gold** `View` button **48 tall, radius 4, `0 32px`, `16px/700`
+  ink**, pinned right.
+- **Memberships**: heading `16px/500`, card radius 10 with **24** padding; rows **40 tall** (40 avatar
+  radius 10, `13px/700` name, `14px` member count + price) laid out **215px wide, 24 column gap, 8 row gap**.
+- **N contributions**: row **40** tall `16px/500`, 32 under the card, posts (or
+  "<name> hasn't contributed yet.") 32 below it.
+- **Profile card** (273 wide, radius 10, `0.8px #e4e4e4`, padding 16): **224×224** round avatar with a
+  progress ring (2.2px track `#e4e4e4`, 2.4px level colour) and a **48×48** level badge; then
+  `Level N` `16px/500` centred, "N points to level up" `14px #909090` + info glyph, name
+  **`23px/700`**, `@handle` `14px/700 #909090`, role `16px/400`, a 1px divider, "Online now" (2px dot)
+  and "Joined Oct 12, 2025" rows `16px/400` with 16px icon gaps, a **1px top+bottom** stats strip
+  (`18px/500` number over `13px #909090` label, 1px dividers 48 tall, `padding 8 0` for
+  Contributions · Followers · Following) and a full-width **48-tall radius-4 hairline** button
+  (`Edit Profile` when it is your own card, `Follow` otherwise). `powered by …` sits 16 under the card.
+- Nothing is invented: `Follow`/`Edit Profile`, member counts, prices, join date, online dot and the
+  contribution list all read real rows; when a picture is missing the red seal carries the initials.
+
 ## Encoding: UTF-8 only
 Every source file is UTF-8, and any non-ASCII character in copy (`·`, `—`, `’`, `…`, `✓`, `🔒`, Arabic
 names) must be written as that character. A `Â`, `â€` or `Ã` sequence in a file is **mojibake** — text
