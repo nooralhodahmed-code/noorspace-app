@@ -206,6 +206,16 @@ start on the same left edge; nothing is inset.
   `viewBox="0 0 12 20"` rendered at 12×20** — two filled chevrons (y `1.99–7.29` and `12.9–18.6`), so
   **5.6px of air between them**. Copy those two path strings verbatim; a generic 19px lucide
   `ChevronsUpDown` looks squat because its arrows almost touch.
+- Header icon buttons (switcher, chat, bell, avatar) are all **48×48, radius 50%, glyph `#909090`**,
+  **8px apart**, right-aligned (chat at `x 1016.5`, bell `1072.5`, avatar `1128.5` at 1268). Hover =
+  `color #202124` + **`background #e4e4e4`** (avatar transitions the background in 100ms, the others
+  only `opacity 300ms`). Glyphs are Skool's own **filled** SVGs: chat `viewBox 0 0 40 34` at 22.5px,
+  bell `viewBox 0 0 30 40` at 25px — lucide's outlined set is visibly lighter.
+- Avatar button holds a **32×32** circular image (8px inset), not a 32px button.
+- Unread badge (bell, and chat): **24×24**, radius 33, `#e74c3c`, white `13px/19.5` weight 400,
+  absolutely at **`top: -2px; left: 30px`** of the 48 button (so it hangs 6px past the right edge),
+  `pointer-events: none`, `z-index: 1`. It is the **number**, not a bare dot.
+  Use `text-[#ffffff]` — this project's light theme remaps `text-white` to ink.
 - Tabs: `y 71`, height **40** → the tab bar (7px gap under the 64 row) ends at **111**, plus the 1px
   border = **112 chrome**.
 - Page body: **y 144** on every tab (About card, calendar, leaderboards …) → **32px** under the chrome.

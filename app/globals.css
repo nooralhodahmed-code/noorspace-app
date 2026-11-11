@@ -23,6 +23,8 @@
   --color-link: #7fa9e8;
   --color-ok: #2ecc71;
   --color-danger: #e5484d;
+  /* Skool's unread-count badge red (measured on the header bell) */
+  --color-badge: #e74c3c;
 
   /* Legacy tokens still used by support/auth utility pages */
   --color-off-white: #f8f9f4;

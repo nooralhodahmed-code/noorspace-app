@@ -5,12 +5,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { COMMUNITY_PREFS_EVENT, MOTHER_COMMUNITY_SLUG, readCommunityPrefs, sortByCommunityOrder, type CommunityPrefs } from "@/lib/community-prefs";
 import {
-  Bell,
   ChevronRight,
   Compass,
   Globe,
   House,
-  MessageSquare,
   Plus,
   Search,
   Settings,
@@ -43,6 +41,47 @@ type Props = {
      #fff / 0.8px #e4e4e4 in light), instead of letting the page background show through. */
   surface?: boolean;
 };
+
+/* Skool's header icon button (measured on skool.com/settings): 48×48, radius 50%, glyph #909090,
+   hover paints the #e4e4e4 circle in light mode and tints the glyph with the ink colour. */
+const HEADER_ICON_BUTTON =
+  "relative flex h-12 w-12 items-center justify-center rounded-full text-[#909090] transition-colors duration-100 hover:bg-raise hover:text-fg";
+
+/* Skool's own header glyphs, copied verbatim: filled chat bubble (viewBox 0 0 40 34 at 22.5px)
+   and filled bell (viewBox 0 0 30 40 at 25px). Lucide's outlined set is visibly different. */
+function ChatIcon() {
+  return (
+    <svg width={22.5} height={22.5} viewBox="0 0 40 34" fill="currentColor" aria-hidden="true">
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M36.072 20.0398C36.4522 18.5322 36.5226 16.6598 36.5217 13.913C36.5226 11.1663 36.4522 9.29391 36.072 7.78619C35.7739 6.4101 35.6057 6.03388 34.7659 5.48327C34.0805 4.96059 32.8176 4.40516 30.3299 4.02195C27.7798 3.62412 24.5033 3.47734 20 3.47826C15.4967 3.47734 12.2202 3.62412 9.67017 4.02195C7.18238 4.40516 5.91953 4.96059 5.2341 5.48327C4.39424 6.03388 4.22603 6.4101 3.92805 7.78619C3.54781 9.29391 3.47736 11.1663 3.47826 13.913C3.47826 17.8282 3.71544 19.8997 4.30826 21.1722C4.70346 22.0205 5.38986 22.8209 7.80563 23.4341C9.27932 23.8082 10.4348 25.1449 10.4348 26.8139V28.2835L15.489 24.9139C15.9469 24.6562 16.9528 24.36 17.4795 24.3289C18.2842 24.3417 19.1144 24.3478 20 24.3478C24.5033 24.3487 27.7798 24.2019 30.3299 23.8042C32.8176 23.4209 34.0805 22.8656 34.7659 22.3428C35.6057 21.7922 35.7739 21.416 36.072 20.0398ZM40 13.913C40 25.2174 38.3334 27.8261 20 27.8261C19.1017 27.8261 18.2433 27.8198 17.4233 27.8066L17.4184 27.808L9.66033 32.9802C8.50459 33.7506 6.95652 32.9221 6.95652 31.533V26.8139C6.95652 26.8099 6.95367 26.8064 6.94981 26.8054C0.764191 25.2353 0 21.5677 0 13.913C0 2.6087 1.66669 0 20 0C38.3334 0 40 2.6087 40 13.913Z"
+      />
+    </svg>
+  );
+}
+
+function BellIcon() {
+  return (
+    <svg width={25} height={25} viewBox="0 0 30 40" fill="currentColor" aria-hidden="true">
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M24.5869 24.7616C23.7677 22.9232 22.6653 20.3472 22.6653 17.5824C22.6653 12.5904 21.2605 10.4592 20.0381 9.45919C18.6941 8.35999 16.8029 7.98239 14.6637 7.98239C12.5261 7.98239 10.6349 8.35999 9.29092 9.45919C8.06852 10.4592 6.66372 12.5904 6.66372 17.5824C6.66372 20.3488 5.56132 22.9248 4.74212 24.7632C4.66852 24.928 4.59812 25.0864 4.52932 25.24C3.68772 27.1248 3.25572 28.0912 3.20292 28.816C3.20292 28.8192 3.20132 28.8224 3.20132 28.8256C3.30852 28.9232 3.53252 29.0992 3.91972 29.2384C5.48932 29.8672 8.66852 30.3824 14.6637 30.3824C20.6605 30.3824 23.8397 29.8672 25.4077 29.2384C25.7965 29.0992 26.0205 28.9216 26.1277 28.824C26.1277 28.8208 26.1261 28.8176 26.1261 28.8144C26.0733 28.0896 25.6413 27.1216 24.7981 25.2336C24.7309 25.0832 24.6605 24.9248 24.5869 24.7616V24.7616ZM26.1389 28.9648C26.1341 28.9552 26.1293 28.9168 26.1357 28.8816C26.1453 28.9568 26.1421 28.9744 26.1389 28.9648ZM3.19012 28.9664C3.18692 28.976 3.18372 28.9584 3.19332 28.8848C3.19812 28.92 3.19332 28.9568 3.19012 28.9664ZM27.7981 24.1008C26.8701 22.0448 25.8653 19.8144 25.8653 17.5824C25.8653 6.38239 19.4653 4.78239 14.6637 4.78239C9.86532 4.78239 3.46372 6.38239 3.46372 17.5824C3.46372 19.816 2.45732 22.0464 1.52932 24.104C-0.86908 29.4256 -2.74428 33.5824 14.6637 33.5824C32.0749 33.5824 30.1981 29.4224 27.7981 24.1008V24.1008Z"
+      />
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M16.9819 3.3296C17.4507 3.3888 17.8939 3.048 17.7995 2.5856C17.5051 1.1392 16.2074 0 14.6634 0C13.1178 0 11.8219 1.1392 11.5275 2.5856C11.4331 3.048 11.8763 3.3888 12.3451 3.3296C13.8731 3.1344 15.4539 3.1344 16.9819 3.3296V3.3296Z"
+      />
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M9.8046 35.0576C8.9646 35.0016 8.18859 35.6496 8.46059 36.4464C9.26059 38.792 12.3214 40 14.6638 40C17.0078 40 20.0654 38.792 20.867 36.4464C21.139 35.6496 20.363 35.0016 19.523 35.0576C18.635 35.1168 17.6894 35.9776 16.8718 36.3296C16.0894 36.6688 15.067 36.8 14.6638 36.8C14.1822 36.8 13.1678 36.6912 12.4094 36.3616C11.5918 36.008 10.6926 35.1168 9.8046 35.0576Z"
+      />
+    </svg>
+  );
+}
 
 function GroupMark({ group, size = 40, radius = 10 }: { group?: NavGroup | null; size?: number; radius?: number }) {
   return (
@@ -232,7 +271,7 @@ export default function TopBar({
                   }}
                   aria-label="Open menu"
                   aria-expanded={menuOpen}
-                  className="flex h-12 w-12 items-center justify-center rounded-full text-fg/80 transition-colors hover:bg-white/[0.06] hover:text-fg"
+                  className={HEADER_ICON_BUTTON}
                 >
                   {/* Skool's group-switcher mark: 12×20, two filled chevrons, 5.6px of air between them. */}
                   <svg width={12} height={20} viewBox="0 0 12 20" fill="currentColor" aria-hidden="true">
@@ -321,7 +360,7 @@ export default function TopBar({
             </div>
           )}
 
-          <div className="ml-auto flex items-center">
+          <div className="ml-auto flex items-center gap-2">
             {variant === "app" ? (
               <>
                 <button
@@ -332,11 +371,13 @@ export default function TopBar({
                     setMenuOpen(false);
                   }}
                   aria-label={t("header.chats")}
-                  className="relative flex h-12 w-12 items-center justify-center rounded-full text-[#909090] transition-colors hover:bg-white/[0.06] hover:text-fg"
+                  className={HEADER_ICON_BUTTON}
                 >
-                  <MessageSquare size={23} strokeWidth={1.7} />
+                  <ChatIcon />
                   {unreadChats > 0 && (
-                    <span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-danger" />
+                    <span className="pointer-events-none absolute left-[30px] top-[-2px] flex h-6 w-6 items-center justify-center rounded-[33px] bg-badge text-[13px] leading-[19.5px] text-[#ffffff]">
+                      {unreadChats > 99 ? "99+" : unreadChats}
+                    </span>
                   )}
                 </button>
 
@@ -349,11 +390,13 @@ export default function TopBar({
                       setMenuOpen(false);
                     }}
                     aria-label={t("header.notifications")}
-                    className="relative flex h-12 w-12 items-center justify-center rounded-full text-[#909090] transition-colors hover:bg-white/[0.06] hover:text-fg"
+                    className={HEADER_ICON_BUTTON}
                   >
-                    <Bell size={25} strokeWidth={1.6} />
+                    <BellIcon />
                     {unread > 0 && (
-                      <span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-danger" />
+                      <span className="pointer-events-none absolute left-[30px] top-[-2px] flex h-6 w-6 items-center justify-center rounded-[33px] bg-badge text-[13px] leading-[19.5px] text-[#ffffff]">
+                        {unread > 99 ? "99+" : unread}
+                      </span>
                     )}
                   </button>
 
@@ -366,20 +409,22 @@ export default function TopBar({
                 </div>
 
                 {isLoggedIn ? (
-                  <div className="relative ml-1" ref={userMenuRef}>
+                  <div className="relative" ref={userMenuRef}>
                     <button
                       type="button"
                       onClick={() => setUserMenuOpen((value) => !value)}
                       aria-label="User menu"
                       aria-expanded={userMenuOpen}
-                      className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-[#df1a1a] text-[16px] font-medium text-[#ffffff] ring-2 ring-transparent hover:ring-white/20"
+                      className={HEADER_ICON_BUTTON}
                     >
-                      {viewer?.avatar_url ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={viewer.avatar_url} alt={viewer.name} className="h-full w-full object-cover" />
-                      ) : (
-                        (viewer?.name ?? "N").charAt(0)
-                      )}
+                      <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-[#df1a1a] text-[16px] font-medium text-[#ffffff]">
+                        {viewer?.avatar_url ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={viewer.avatar_url} alt={viewer.name} className="h-full w-full object-cover" />
+                        ) : (
+                          (viewer?.name ?? "N").charAt(0)
+                        )}
+                      </span>
                     </button>
 
                     {userMenuOpen && (
