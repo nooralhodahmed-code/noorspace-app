@@ -605,22 +605,10 @@ export default function SettingsView({
                     </label>
                   </div>
 
-                  <div className="flex items-center justify-between gap-4">
-                    <p className="flex items-center gap-2 text-[13px] leading-[19.5px] text-mut">
-                      <MapPin size={16} />
-                      Your country counts you on the community map. Only totals are shown.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setCity("");
-                        setCountry("");
-                      }}
-                      className="shrink-0 text-[13px] leading-[19.5px] text-mut hover:text-fg"
-                    >
-                      Remove my map location
-                    </button>
-                  </div>
+                  <p className="flex items-center gap-2 text-[13px] leading-[19.5px] text-mut">
+                    <MapPin size={16} />
+                    Your country counts you on the community map. Only totals are shown.
+                  </p>
                 </div>
 
                 {profileError && <p className="text-[13px] text-danger">{profileError}</p>}
