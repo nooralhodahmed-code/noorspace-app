@@ -12,7 +12,7 @@ import { parsePhoneNumberFromString } from "libphonenumber-js";
 import { createClient } from "@/utils/supabase/client";
 import CountrySelect from "./CountrySelect";
 import LanguageField from "./LanguageField";
-import NotificationPrefsForm from "./NotificationPrefsForm";
+import NotificationSettings from "./NotificationSettings";
 import { useLocale } from "./LocaleProvider";
 import { COMMUNITY_PREFS_EVENT, MOTHER_COMMUNITY_SLUG, readCommunityPrefs, resolveGroupPref, writeCommunityPref, type CommunityPrefs } from "@/lib/community-prefs";
 import { displayName, initialsFrom, priceLabel, type CommunitySummary, type PublicProfile } from "@/lib/format";
@@ -413,6 +413,14 @@ export default function SettingsView({
   });
   const switcherGroups = groups.filter((group) => prefOf(group).inSwitcher);
   const activeGroups = groups.filter((group) => group.membership_status !== "pending");
+  /* Every community you are actually in shows up here, newest join or creation included. */
+  const notificationCommunities = activeGroups.map((group) => ({
+    id: group.id,
+    slug: group.slug,
+    name: group.name,
+    avatar_url: group.avatar_url ?? null,
+    isOwner: group.creator_id === userId,
+  }));
 
   return (
     <div className="min-h-screen bg-ink">
@@ -777,27 +785,11 @@ export default function SettingsView({
             )}
 
             {(tab === "Notifications" || tab === "Chat") && (
-              <div className="mt-8 flex flex-col gap-8">
+              <div>
                 {tab === "Notifications" ? (
-                  <>
-                    <NotificationPrefsForm />
-                    <div className="flex items-center justify-between gap-4 border-b border-white/[0.07] pb-4">
-                      <div className="min-w-0">
-                        <p className="text-[14px] font-medium text-fg">WhatsApp notifications</p>
-                        <p className="text-[12px] text-dim">
-                          WhatsApp alerts will land here once the messaging integration ships.
-                        </p>
-                      </div>
-                      <span className="shrink-0 rounded-full bg-orange px-2.5 py-1 text-[11px] font-bold text-[#202124]">
-                        Coming soon
-                      </span>
-                    </div>
-                    <p className="text-[13px] leading-[19px] text-mut">
-                      Preferences are saved to my account.
-                    </p>
-                  </>
+                  <NotificationSettings communities={notificationCommunities} />
                 ) : (
-                  <>
+                  <div className="mt-8 flex flex-col gap-8">
                     <div className="flex items-start justify-between gap-4">
                       <div className="min-w-0">
                         <p className="text-[16px] font-bold leading-6 text-fg">Members can message me</p>
@@ -808,7 +800,7 @@ export default function SettingsView({
                     <p className="text-[11px] leading-5 text-dim">
                       Community owners and admins can always message me, even when this is off.
                     </p>
-                  </>
+                  </div>
                 )}
               </div>
             )}

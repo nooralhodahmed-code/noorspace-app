@@ -544,6 +544,31 @@ Ours keeps the gold accent for on and draws off with translucent white — invis
 (off knob). A `Coming soon` badge is **`bg-orange` (`#f8d481`) with ink text** and sits in the switch column
 (right-aligned with the toggles), never beside the label.
 
+## Measured: Settings → Notifications (skool.com/settings?t=notifications)
+
+Inside the 780-wide panel (padding 32): heading `Notifications` `20px/700` (30 tall), **24** below it the
+global block, **32** below that the community list.
+- Global rows: `16px/400` label left, `52×26` switch right, row **26** tall, **24** between rows, no
+  dividers and no descriptions. Skool's topics are New follower · Likes · Ka-ching · Affiliate referral;
+  we keep the product owner's six (Email notifications … Mentions and replies) plus the WhatsApp
+  `Coming soon` badge.
+- One section per community the viewer is **in** — membership rows plus communities they created — so a new
+  join or a new community appears here by itself.
+- Section header **40** tall: 40×40 avatar (radius 10, red `#df1a1a` + initial when there is no photo),
+  name `16px/700` lh 24 at a 16 gap; on the right an optional `Custom` (`16px/400 #909090`) and a 40×40
+  button holding Skool's **filled** 12px chevron (`viewBox 0 0 40 25`, `fill="currentColor"`, not a stroke
+  icon), 16px gaps.
+- `Custom` appears **only when a community is partially switched off** (some on, some off); all-on and
+  all-off stay unlabelled.
+- Expanded body: `padding-left 56`, **12** below the header, rows 26 tall with a **22** gap. A collapsed
+  section is exactly 40 tall. The chevron rotates 180° and the body animates on a 300ms
+  `grid-template-rows: 0fr → 1fr` transition (collapsed bodies stay mounted but `inert`).
+- A community you joined has **4** topics (Weekly digest email · Daily notifications email · Admin
+  broadcast email · Event reminder email); a community you **own** adds **4** admin topics above them
+  (Membership request · New post · New customer email · Reported content) → 8 rows, section 414 tall.
+- Storage: `notification_prefs`, one row per `(user_id, community_id)` with `community_id = null` for the
+  global block; writes are serialised per scope so a fast double toggle cannot land out of order.
+
 ## Encoding: UTF-8 only
 
 Every source file is UTF-8, and any non-ASCII character in copy (`·`, `—`, `’`, `…`, `✓`, `🔒`, Arabic

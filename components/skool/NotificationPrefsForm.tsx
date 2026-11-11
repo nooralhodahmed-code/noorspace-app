@@ -1,34 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/utils/supabase/client";
-
-type Option = { key: string; title: string; body: string; defaultOn: boolean };
-
-const GLOBAL_OPTIONS: Option[] = [
-  { key: "email", title: "Email notifications", body: "Email me about all activity in my communities.", defaultOn: true },
-  { key: "sound", title: "Sound and blinking tab", body: "Play a sound when someone messages me.", defaultOn: true },
-  { key: "weekly", title: "Weekly digest", body: "A weekly summary of popular posts.", defaultOn: true },
-  { key: "daily", title: "Daily notifications", body: "Daily activity from my communities.", defaultOn: false },
-  { key: "events", title: "Event reminders", body: "Remind me before events I RSVP to.", defaultOn: true },
-  { key: "mentions", title: "Mentions and replies", body: "Notify me when someone mentions or replies to me.", defaultOn: true },
-];
-
-const MEMBER_OPTIONS: Option[] = [
-  { key: "new_posts", title: "New posts", body: "Email me when someone posts in this community.", defaultOn: true },
-  { key: "new_comments", title: "Comments on my posts", body: "Email me when someone comments on my post.", defaultOn: true },
-  { key: "mentions", title: "Mentions and replies", body: "Notify me when I'm mentioned or replied to.", defaultOn: true },
-  { key: "events", title: "Event reminders", body: "Remind me before events I RSVP to.", defaultOn: true },
-  { key: "chat", title: "Chat messages", body: "Email me when I receive a direct message.", defaultOn: false },
-];
-
-const OWNER_OPTIONS: Option[] = [
-  { key: "new_member", title: "New member joined", body: "Email me when someone joins this community.", defaultOn: true },
-  { key: "new_posts", title: "New posts", body: "Email me when a member publishes a post.", defaultOn: false },
-  { key: "new_comments", title: "New comments", body: "Email me when members comment in this community.", defaultOn: false },
-  { key: "pending_requests", title: "Join requests and reports", body: "Alert me about join requests and reported content.", defaultOn: true },
-  { key: "weekly_summary", title: "Weekly admin summary", body: "A weekly digest of members, posts and revenue.", defaultOn: true },
-];
+import { GLOBAL_OPTIONS, communityOptions, defaultPrefs, resolvePrefs } from "@/lib/notification-prefs";
 
 function Switch({ on, onChange }: { on: boolean; onChange: (value: boolean) => void }) {
   return (
@@ -55,10 +29,11 @@ export default function NotificationPrefsForm({
   communityId?: string | null;
   isOwner?: boolean;
 }) {
-  const options = communityId ? (isOwner ? OWNER_OPTIONS : MEMBER_OPTIONS) : GLOBAL_OPTIONS;
-  const [prefs, setPrefs] = useState<Record<string, boolean>>(() =>
-    Object.fromEntries(options.map((option) => [option.key, option.defaultOn]))
+  const options = useMemo(
+    () => (communityId ? communityOptions(isOwner) : GLOBAL_OPTIONS),
+    [communityId, isOwner]
   );
+  const [prefs, setPrefs] = useState<Record<string, boolean>>(() => defaultPrefs(options));
   const [rowId, setRowId] = useState<string | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -87,7 +62,7 @@ export default function NotificationPrefsForm({
       if (data) {
         const row = data as { id: string; prefs: Record<string, boolean> | null };
         setRowId(row.id);
-        setPrefs((current) => ({ ...current, ...(row.prefs ?? {}) }));
+        setPrefs(resolvePrefs(row.prefs ?? undefined, options));
       }
       setLoading(false);
     })();
@@ -95,7 +70,7 @@ export default function NotificationPrefsForm({
     return () => {
       cancelled = true;
     };
-  }, [communityId]);
+  }, [communityId, options]);
 
   const toggle = async (key: string, value: boolean) => {
     const next = { ...prefs, [key]: value };
@@ -136,11 +111,8 @@ export default function NotificationPrefsForm({
       <div className="space-y-1">
         {options.map((option) => (
           <div key={option.key} className="flex items-center justify-between gap-4 border-b border-white/[0.07] py-4">
-            <div>
-              <p className="text-[14px] font-medium text-fg">{option.title}</p>
-              <p className="text-[12px] text-dim">{option.body}</p>
-            </div>
-            <Switch on={Boolean(prefs[option.key])} onChange={(value) => void toggle(option.key, value)} />
+            <p className="text-[14px] font-medium text-fg">{option.label}</p>
+            <Switch on={prefs[option.key] !== false} onChange={(value) => void toggle(option.key, value)} />
           </div>
         ))}
       </div>
