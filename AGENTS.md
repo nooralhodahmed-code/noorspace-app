@@ -202,6 +202,10 @@ the search field at `x 323`, the first tab at `x 98`, the tab box `98..1183` (`w
 card at `x 98 / 770`. So `(1280 - 1085) / 2 = 97.5` — the header row, the tab bar and the page body all
 start on the same left edge; nothing is inset.
 - Group header row: `h 64` (group link 48 tall at `y 8`), the header block carries `padding-top: 8px`.
+- Group-switcher button **48×48** (first in the row) with Skool's own mark inside: an **SVG with
+  `viewBox="0 0 12 20"` rendered at 12×20** — two filled chevrons (y `1.99–7.29` and `12.9–18.6`), so
+  **5.6px of air between them**. Copy those two path strings verbatim; a generic 19px lucide
+  `ChevronsUpDown` looks squat because its arrows almost touch.
 - Tabs: `y 71`, height **40** → the tab bar (7px gap under the 64 row) ends at **111**, plus the 1px
   border = **112 chrome**.
 - Page body: **y 144** on every tab (About card, calendar, leaderboards …) → **32px** under the chrome.
