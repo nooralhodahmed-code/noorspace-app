@@ -530,6 +530,15 @@ Inside the same 780-wide panel (padding 32 → 714 content):
   dialog offering **Save changes** (writes, then continues) or **Discard** (resets to the loaded values,
   then continues).
 
+## Measured: settings switches (skool.com/settings?t=notifications)
+
+Skool's own toggle is **52×26**: a `44×20` pill (radius 34) inset `3px`, plus a **26×26** round knob
+that rides from `left: 0` (off) to `left: 26` (on). On = pale track `#c1e8d8` with a `#009e5d` knob.
+Ours keeps the gold accent for on and draws off with translucent white — invisible on a white panel, so
+`app/theme-light.css` remaps `.bg-white/15` → `#c9c9c9` (off track) and `.bg-white/70` → `#ffffff`
+(off knob). A `Coming soon` badge is **orange `#fcb900` with ink text** and sits in the switch column
+(right-aligned with the toggles), never beside the label.
+
 ## Avatars: one picture everywhere
 
 A person is drawn from **`profiles.avatar_url`** and a community from **`communities.avatar_url`** — the

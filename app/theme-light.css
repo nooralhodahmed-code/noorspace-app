@@ -116,6 +116,15 @@
   color: #202124;
 }
 
+/* Switches: the off state is drawn with translucent white, which disappears on a
+   white panel. Give it a solid grey track and a white knob in light mode. */
+[data-theme="light"] .bg-white\/15 {
+  background-color: #c9c9c9;
+}
+[data-theme="light"] .bg-white\/70 {
+  background-color: #ffffff;
+}
+
 /* ---------- shared primitives ---------- */
 [data-theme="light"] .sk-card,
 [data-theme="light"] .sk-card-flat {

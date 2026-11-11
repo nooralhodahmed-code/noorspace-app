@@ -39,8 +39,6 @@ type Props = {
   groups: Array<CommunitySummary & { membership_status?: string }>;
   initialTab?: string;
   location?: { country: string | null; city: string | null } | null;
-  emailReady?: boolean;
-  emailFromAddress?: string;
 };
 
 const CARD_BUTTON =
@@ -74,8 +72,6 @@ export default function SettingsView({
   groups,
   initialTab,
   location,
-  emailReady = false,
-  emailFromAddress = "",
 }: Props) {
   const router = useRouter();
   const supabase = createClient();
@@ -113,36 +109,30 @@ export default function SettingsView({
   const [confirmPassword, setConfirmPassword] = useState("");
   const [accountMessage, setAccountMessage] = useState("");
   const [accountError, setAccountError] = useState("");
-  const [testState, setTestState] = useState<"idle" | "sending" | "sent" | "error">("idle");
-  const [testError, setTestError] = useState("");
-
-  const sendTestEmail = async () => {
-    setTestState("sending");
-    setTestError("");
-    try {
-      const response = await fetch("/api/email/test", { method: "POST" });
-      const payload = (await response.json()) as { ok?: boolean; error?: string | null };
-      if (response.ok && payload.ok) {
-        setTestState("sent");
-        return;
-      }
-      setTestError(payload.error ?? "Could not send the test email.");
-      setTestState("error");
-    } catch {
-      setTestError("Could not reach the email service.");
-      setTestState("error");
-    }
-  };
-
   // "Members can message me" is a real account setting (profiles.allow_dms), not a local toggle.
   const [allowDms, setAllowDms] = useState(true);
   const [allowDmsSaving, setAllowDmsSaving] = useState(false);
+
+  useEffect(() => {
+    void (async () => {
+      const { data } = await supabase.from("profiles").select("allow_dms").eq("id", userId).maybeSingle();
+      if (data) setAllowDms((data as { allow_dms: boolean | null }).allow_dms !== false);
+    })();
+  }, [userId, supabase]);
+
+  const toggleAllowDms = async (value: boolean) => {
+    if (!userId || allowDmsSaving) return;
+    setAllowDms(value);
+    setAllowDmsSaving(true);
+    const { error } = await supabase.from("profiles").update({ allow_dms: value }).eq("id", userId);
+    setAllowDmsSaving(false);
+    if (error) setAllowDms(!value);
+  };
 
   // WhatsApp contact + marketing consent live on the auth user's metadata (set at signup).
   const [whatsapp, setWhatsapp] = useState("");
   const [whatsappCountry, setWhatsappCountry] = useState<Country>(() => guessCountry("en"));
   const [whatsappMarketing, setWhatsappMarketing] = useState(false);
-  const [whatsappNotifications, setWhatsappNotifications] = useState(true);
   const [whatsappSaving, setWhatsappSaving] = useState(false);
   const [whatsappMessage, setWhatsappMessage] = useState("");
   const [whatsappError, setWhatsappError] = useState("");
@@ -153,10 +143,8 @@ export default function SettingsView({
       const metadata = (data.user?.user_metadata ?? {}) as {
         whatsapp?: string;
         whatsapp_marketing?: boolean;
-        whatsapp_notifications?: boolean;
       };
       setWhatsappMarketing(metadata.whatsapp_marketing === true);
-      setWhatsappNotifications(metadata.whatsapp_notifications !== false);
 
       const stored = metadata.whatsapp;
       if (!stored) return;
@@ -196,29 +184,6 @@ export default function SettingsView({
     }
 
     setWhatsappMessage("WhatsApp preferences saved.");
-  };
-
-  const saveWhatsappNotifications = async (value: boolean) => {
-    setWhatsappNotifications(value);
-    const { error } = await supabase.auth.updateUser({ data: { whatsapp_notifications: value } });
-    if (error) setWhatsappNotifications(!value);
-  };
-
-  useEffect(() => {
-    if (!userId) return;
-    void (async () => {
-      const { data } = await supabase.from("profiles").select("allow_dms").eq("id", userId).maybeSingle();
-      if (data) setAllowDms((data as { allow_dms: boolean | null }).allow_dms !== false);
-    })();
-  }, [userId, supabase]);
-
-  const toggleAllowDms = async (value: boolean) => {
-    if (!userId || allowDmsSaving) return;
-    setAllowDms(value);
-    setAllowDmsSaving(true);
-    const { error } = await supabase.from("profiles").update({ allow_dms: value }).eq("id", userId);
-    setAllowDmsSaving(false);
-    if (error) setAllowDms(!value);
   };
 
   const uploadAvatar = async (file: File) => {
@@ -816,37 +781,19 @@ export default function SettingsView({
                 {tab === "Notifications" ? (
                   <>
                     <NotificationPrefsForm />
-                    <div className="flex items-start justify-between gap-4">
+                    <div className="flex items-center justify-between gap-4 border-b border-white/[0.07] pb-4">
                       <div className="min-w-0">
-                        <p className="text-[16px] font-bold leading-6 text-fg">WhatsApp notifications</p>
-                        <p className="text-[14px] leading-[21px] text-mut">
-                          {whatsapp
-                            ? "Send account notifications on WhatsApp."
-                            : "Add a WhatsApp number in Account to turn this on."}
+                        <p className="text-[14px] font-medium text-fg">WhatsApp notifications</p>
+                        <p className="text-[12px] text-dim">
+                          WhatsApp alerts will land here once the messaging integration ships.
                         </p>
                       </div>
-                      <Switch on={whatsappNotifications} onChange={(value) => void saveWhatsappNotifications(value)} />
-                    </div>
-                    <div>
-                      <p className="text-[16px] font-bold leading-6 text-fg">Email delivery</p>
-                      <p className="text-[14px] leading-[21px] text-mut">
-                        {emailReady ? `Connected Â· sending from ${emailFromAddress}` : "Not configured â€” add RESEND_API_KEY to .env.local."}
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => void sendTestEmail()}
-                        disabled={!emailReady || testState === "sending"}
-                        className={`${CARD_BUTTON} mt-3`}
-                      >
-                        {testState === "sending" ? "Sendingâ€¦" : "Send test email"}
-                      </button>
-                      {testState === "sent" && (
-                        <p className="mt-2 text-[13px] text-ok">Test email sent to {email}. Check your inbox.</p>
-                      )}
-                      {testState === "error" && <p className="mt-2 text-[13px] text-danger">{testError}</p>}
+                      <span className="shrink-0 rounded-full bg-[#fcb900] px-2.5 py-1 text-[11px] font-bold text-[#202124]">
+                        Coming soon
+                      </span>
                     </div>
                     <p className="text-[13px] leading-[19px] text-mut">
-                      Preferences are saved to your account. Emails are delivered through Resend when email is connected.
+                      Preferences are saved to your account.
                     </p>
                   </>
                 ) : (

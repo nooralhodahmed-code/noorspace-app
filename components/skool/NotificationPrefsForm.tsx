@@ -6,6 +6,7 @@ import { createClient } from "@/utils/supabase/client";
 type Option = { key: string; title: string; body: string; defaultOn: boolean };
 
 const GLOBAL_OPTIONS: Option[] = [
+  { key: "email", title: "Email notifications", body: "Email me about activity in your communities.", defaultOn: true },
   { key: "sound", title: "Sound and blinking tab", body: "Play a sound when someone messages you.", defaultOn: true },
   { key: "weekly", title: "Weekly digest email", body: "A weekly summary of popular posts.", defaultOn: true },
   { key: "daily", title: "Daily notifications email", body: "Daily activity from your communities.", defaultOn: false },

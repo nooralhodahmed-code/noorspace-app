@@ -2,7 +2,6 @@
 import SettingsView from "@/components/skool/SettingsView";
 import { getPublicProfile, getSettingsCommunities, getViewer } from "@/lib/communities";
 import { createClient } from "@/utils/supabase/server";
-import { emailConfigured, emailFrom } from "@/lib/email";
 
 export const metadata = { title: "Settings Â· noOrSpace" };
 
@@ -32,8 +31,6 @@ export default async function SettingsPage({
       groups={groups}
       initialTab={params.t}
       location={location}
-      emailReady={emailConfigured()}
-      emailFromAddress={emailFrom()}
     />
   );
 }
