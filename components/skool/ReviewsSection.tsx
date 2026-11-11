@@ -185,7 +185,7 @@ export default function ReviewsSection({
           const mine = Boolean(viewerId && review.member_id === viewerId);
           return (
             <div key={review.id} className="flex gap-2">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#df1a1a] text-[12px] font-medium text-white">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#df1a1a] avatar-shell text-[12px] font-medium text-white">
                 {review.authorAvatar ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={review.authorAvatar} alt="" loading="lazy" className="h-full w-full object-cover" />

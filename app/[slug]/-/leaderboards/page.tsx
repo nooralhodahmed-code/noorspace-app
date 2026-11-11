@@ -20,7 +20,7 @@ export default async function LeaderboardsPage({ params }: { params: Promise<{ s
     <main className="mx-auto w-full max-w-[1109px] px-3 pb-24 pt-8">
       <div className="flex flex-col gap-6 sm:flex-row">
         <div className="flex shrink-0 flex-col items-center gap-2 sm:w-[220px]">
-          <span className="flex h-[140px] w-[140px] items-center justify-center overflow-hidden text-white rounded-full bg-[#df1a1a] text-3xl font-bold text-fg">
+          <span className="flex h-[140px] w-[140px] items-center justify-center overflow-hidden text-white rounded-full bg-[#df1a1a] avatar-shell text-3xl font-bold text-fg">
             {viewerProfile?.avatar_url ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={viewerProfile.avatar_url} alt="" className="h-full w-full object-cover" />
@@ -60,7 +60,7 @@ export default async function LeaderboardsPage({ params }: { params: Promise<{ s
                 {leaderboard.map((row, index) => (
                   <div key={row.member.id} className="flex h-[63px] items-center gap-3 border-b-[0.8px] border-line py-2">
                     <span className="w-5 text-[13px] text-mut">{index + 1}</span>
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden text-white rounded-full bg-[#df1a1a] text-[14px] font-bold text-fg">
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden text-white rounded-full bg-[#df1a1a] avatar-shell text-[14px] font-bold text-fg">
                       {row.member.avatar_url ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={row.member.avatar_url} alt="" className="h-full w-full object-cover" />

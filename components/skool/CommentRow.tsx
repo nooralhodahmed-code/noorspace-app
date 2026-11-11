@@ -68,7 +68,7 @@ export default function CommentRow({
   return (
     <div className={detail ? "px-8 py-4" : "px-5 py-4"}>
       <div className="flex gap-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#df1a1a] text-[11px] font-bold text-white">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#df1a1a] avatar-shell text-[11px] font-bold text-white">
           {comment.author?.avatar_url ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={comment.author.avatar_url} alt="" className="h-full w-full object-cover" />

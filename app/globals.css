@@ -1,4 +1,4 @@
-﻿@import "tailwindcss";
+@import "tailwindcss";
 
 @theme {
   /* Skool palette */
@@ -61,6 +61,13 @@ input,
 textarea,
 select {
   font-family: inherit;
+}
+
+/* Skool's red seal is the *fallback* for an account or group with no picture. As soon as a real
+   image is in the box the red must not paint, otherwise every avatar flashes red while it loads.
+   Unlayered, so it beats Tailwind's `bg-[#df1a1a]` utility without an !important. */
+.avatar-shell:has(img) {
+  background-color: transparent;
 }
 
 ::selection {
@@ -444,8 +451,3 @@ select {
 .sk-menu-out {
   animation: sk-menu-out 100ms cubic-bezier(0.4, 0, 1, 1) both;
 }
-
-
-
-
-

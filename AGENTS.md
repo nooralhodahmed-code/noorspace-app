@@ -620,8 +620,18 @@ global block, **32** below that the community list.
 - Storage: `notification_prefs`, one row per `(user_id, community_id)` with `community_id = null` for the
   global block; writes are serialised per scope so a fast double toggle cannot land out of order.
 
-## Encoding: UTF-8 only
+## Avatars and covers: never flash the red seal
+Skool paints the red `#df1a1a` box only for an account or group that has **no picture**. Placing it
+unconditionally on the wrapper made every avatar flash red for the first paint before the image
+arrived. Rule: the wrapper carries `bg-[#df1a1a] avatar-shell`, and `app/globals.css` holds
+`.avatar-shell:has(img) { background-color: transparent }` (unlayered, so it beats the utility) — the
+red therefore only survives on genuine initial-letter fallbacks. Verified on /gonat, /settings,
+/noorspacors/about, /discovery and a profile page: **0** wrappers with a picture stay red.
+Above-the-fold pictures (header avatar, rail marks, sidebar cover) also carry
+`loading="eager" fetchPriority="high" decoding="async"`, and `app/layout.tsx` preconnects to the
+Supabase storage origin.
 
+## Encoding: UTF-8 only
 Every source file is UTF-8, and any non-ASCII character in copy (`·`, `—`, `’`, `…`, `✓`, `🔒`, Arabic
 names) must be written as that character. A `Â`, `â€` or `Ã` sequence in a file is **mojibake** — text
 that was decoded as cp1252 and re-saved as UTF-8 — and it leaks straight into the browser tab

@@ -94,11 +94,18 @@ export default function GroupRail({
                 title={group.name}
                 aria-label={group.name}
                 aria-current={active ? "page" : undefined}
-                className="ml-4 flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-[10px] border-[0.8px] border-line bg-[#df1a1a] text-[18px] font-medium text-[#ffffff] transition-colors hover:border-mut"
+                className="ml-4 flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-[10px] border-[0.8px] border-line bg-[#df1a1a] avatar-shell text-[18px] font-medium text-[#ffffff] transition-colors hover:border-mut"
               >
                 {group.avatar_url ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={group.avatar_url} alt="" className="h-full w-full object-cover" />
+                  <img
+                    src={group.avatar_url}
+                    alt=""
+                    loading="eager"
+                    fetchPriority="high"
+                    decoding="async"
+                    className="h-full w-full object-cover"
+                  />
                 ) : (
                   group.name.charAt(0)
                 )}

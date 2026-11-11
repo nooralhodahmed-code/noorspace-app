@@ -27,9 +27,22 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   after(() => drainNotificationEmails());
   const locale = await getLocale();
+  const supabaseOrigin = (() => {
+    try {
+      return new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").origin;
+    } catch {
+      return "";
+    }
+  })();
 
   return (
     <html lang={locale} dir={dirFor(locale)} className={roboto.variable} suppressHydrationWarning>
+      <head>
+        {/* Avatars and covers are served straight from Supabase storage; opening the connection
+            while the HTML is still streaming saves a DNS + TLS round trip on first paint. */}
+        <link rel="preconnect" href={supabaseOrigin} crossOrigin="" />
+        <link rel="dns-prefetch" href={supabaseOrigin} />
+      </head>
       <body className="min-h-screen bg-ink text-fg">
         <script
           // Applies the saved theme before first paint so there is no flash. Light is the default;

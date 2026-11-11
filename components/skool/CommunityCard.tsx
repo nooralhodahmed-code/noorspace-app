@@ -32,7 +32,7 @@ export default function CommunityCard({ community, priority = false }: Props) {
             className="h-full w-full object-cover"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center bg-[#df1a1a]">
+          <div className="flex h-full w-full items-center justify-center bg-[#df1a1a] avatar-shell">
             <span className="text-[34px] font-medium text-white">{initialsFrom(community.name)}</span>
           </div>
         )}
@@ -40,7 +40,7 @@ export default function CommunityCard({ community, priority = false }: Props) {
 
       <div className="flex flex-1 flex-col px-4 pb-4 pt-3">
         <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-[#df1a1a] text-[13px] font-medium text-white">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-[#df1a1a] avatar-shell text-[13px] font-medium text-white">
             {community.avatar_url ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img

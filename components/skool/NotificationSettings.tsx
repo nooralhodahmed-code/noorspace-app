@@ -104,7 +104,7 @@ export default function NotificationSettings({ communities }: { communities: Not
                     <Link
                       href={`/${community.slug}`}
                       aria-label={community.name}
-                      className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-[#df1a1a] text-[16px] font-bold text-white"
+                      className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-[#df1a1a] avatar-shell text-[16px] font-bold text-white"
                     >
                       {community.avatar_url ? (
                         // eslint-disable-next-line @next/next/no-img-element

@@ -241,7 +241,7 @@ export default function ComposerGate({
       {!open && (
         <div className="rounded-[10px] bg-surface-2 px-4 py-4">
           <button type="button" onClick={() => setOpen(true)} className="flex w-full items-center gap-3 text-left">
-            <span className="flex h-[25px] w-[25px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#df1a1a] text-[10px] font-bold text-[#ffffff]">
+            <span className="flex h-[25px] w-[25px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#df1a1a] avatar-shell text-[10px] font-bold text-[#ffffff]">
               {viewer.avatar_url ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={viewer.avatar_url} alt="" className="h-full w-full object-cover" />
@@ -279,7 +279,7 @@ export default function ComposerGate({
             ) : (
               <>
                 <div className="flex items-center gap-3">
-                  <span className="flex h-[25px] w-[25px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#df1a1a] text-[10px] font-bold text-[#ffffff]">
+                  <span className="flex h-[25px] w-[25px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#df1a1a] avatar-shell text-[10px] font-bold text-[#ffffff]">
                     {viewer.avatar_url ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={viewer.avatar_url} alt="" className="h-full w-full object-cover" />

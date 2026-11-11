@@ -438,7 +438,7 @@ export default function SettingsView({
                             title={`Open ${group.name}`}
                             className="shrink-0"
                           >
-                            <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-[10px] bg-[#df1a1a] text-[14px] font-bold text-white">
+                            <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-[10px] bg-[#df1a1a] avatar-shell text-[14px] font-bold text-white">
                               {group.avatar_url ? (
                                 // eslint-disable-next-line @next/next/no-img-element
                                 <img src={group.avatar_url} alt="" draggable={false} className="h-full w-full object-cover" />
@@ -507,7 +507,7 @@ export default function SettingsView({
             {tab === "Profile" && (
               <div className="mt-8 flex flex-col gap-8">
                 <div className="flex items-center gap-6">
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#df1a1a] text-[15px] font-bold text-white">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#df1a1a] avatar-shell text-[15px] font-bold text-white">
                     {avatarUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={avatarUrl} alt="" className="h-full w-full object-cover" />

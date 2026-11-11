@@ -86,7 +86,7 @@ function BellIcon() {
 function GroupMark({ group, size = 40, radius = 10 }: { group?: NavGroup | null; size?: number; radius?: number }) {
   return (
     <span
-      className="flex shrink-0 items-center justify-center overflow-hidden bg-[#df1a1a] text-[18px] font-medium text-[#ffffff]"
+      className="flex shrink-0 items-center justify-center overflow-hidden bg-[#df1a1a] avatar-shell text-[18px] font-medium text-[#ffffff]"
       style={{ width: size, height: size, borderRadius: radius }}
     >
       {group?.avatar_url ? (
@@ -417,10 +417,17 @@ export default function TopBar({
                       aria-expanded={userMenuOpen}
                       className={HEADER_ICON_BUTTON}
                     >
-                      <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-[#df1a1a] text-[16px] font-medium text-[#ffffff]">
+                      <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-[#df1a1a] avatar-shell text-[16px] font-medium text-[#ffffff]">
                         {viewer?.avatar_url ? (
                           // eslint-disable-next-line @next/next/no-img-element
-                          <img src={viewer.avatar_url} alt={viewer.name} className="h-full w-full object-cover" />
+                          <img
+                            src={viewer.avatar_url}
+                            alt={viewer.name}
+                            loading="eager"
+                            fetchPriority="high"
+                            decoding="async"
+                            className="h-full w-full object-cover"
+                          />
                         ) : (
                           (viewer?.name ?? "N").charAt(0)
                         )}

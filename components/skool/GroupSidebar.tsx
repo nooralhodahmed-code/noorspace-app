@@ -51,20 +51,34 @@ export default async function GroupSidebar({ community, isMember, isLoggedIn = f
         {isOwner ? (
           <Link
             href={`/${community.slug}?sm=adminGeneral`}
-            className="relative flex h-[144px] w-full items-center justify-center overflow-hidden bg-[#df1a1a]"
+            className="relative flex h-[144px] w-full items-center justify-center overflow-hidden bg-[#df1a1a] avatar-shell"
           >
             {community.cover_url ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={community.cover_url} alt="" className="h-full w-full object-cover" />
+              <img
+                src={community.cover_url}
+                alt=""
+                loading="eager"
+                fetchPriority="high"
+                decoding="async"
+                className="h-full w-full object-cover"
+              />
             ) : (
               <span className="text-[16px] font-medium text-white">Upload cover photo</span>
             )}
           </Link>
         ) : (
-          <div className="relative h-[144px] w-full overflow-hidden bg-[#df1a1a]">
+          <div className="relative h-[144px] w-full overflow-hidden bg-[#df1a1a] avatar-shell">
             {community.cover_url && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={community.cover_url} alt="" className="h-full w-full object-cover" />
+              <img
+                src={community.cover_url}
+                alt=""
+                loading="eager"
+                fetchPriority="high"
+                decoding="async"
+                className="h-full w-full object-cover"
+              />
             )}
           </div>
         )}
@@ -163,7 +177,7 @@ export default async function GroupSidebar({ community, isMember, isLoggedIn = f
                 >
                   {index + 1}
                 </span>
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#df1a1a] text-[10px] font-medium text-[#ffffff]">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#df1a1a] avatar-shell text-[10px] font-medium text-[#ffffff]">
                   {row.member.avatar_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={row.member.avatar_url} alt="" className="h-full w-full object-cover" />

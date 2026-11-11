@@ -232,7 +232,7 @@ export default function NotificationsPopup({
                   row.is_read ? "" : "bg-white/[0.03]"
                 }`}
               >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#df1a1a] text-[12px] font-medium text-white">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#df1a1a] avatar-shell text-[12px] font-medium text-white">
                   {actor?.avatar_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={actor.avatar_url} alt="" className="h-full w-full object-cover" />

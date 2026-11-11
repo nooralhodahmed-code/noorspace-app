@@ -90,7 +90,7 @@ export default function AboutView({
         {priceLabel(community)}
       </span>
       <span className="flex items-center gap-2">
-        <span className="flex h-6 w-6 items-center justify-center overflow-hidden rounded-full bg-[#df1a1a] text-[10px] font-bold text-[#ffffff]">
+        <span className="flex h-6 w-6 items-center justify-center overflow-hidden rounded-full bg-[#df1a1a] avatar-shell text-[10px] font-bold text-[#ffffff]">
           {creator?.avatar_url ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={creator.avatar_url} alt="" className="h-full w-full object-cover" />

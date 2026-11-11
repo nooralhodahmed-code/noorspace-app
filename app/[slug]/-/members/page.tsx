@@ -74,7 +74,7 @@ export default async function MembersPage({
                 key={row.member_id}
                 className="flex h-[63px] items-center gap-3 border-b-[0.8px] border-line py-2"
               >
-                <span className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden text-white rounded-full bg-[#df1a1a] text-[15px] font-bold text-fg">
+                <span className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden text-white rounded-full bg-[#df1a1a] avatar-shell text-[15px] font-bold text-fg">
                   {profile?.avatar_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={profile.avatar_url} alt="" className="h-full w-full object-cover" />
