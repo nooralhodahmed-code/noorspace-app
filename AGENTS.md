@@ -23,6 +23,11 @@ hex values (`#f8f7f5` page, `#ffffff` cards, `#202124` copy, `#909090` secondary
 sizes/weights, radii, border widths/styles, padding and gaps. Read them from the live DOM before
 writing markup, and never substitute an approximate token or a "close enough" grey.
 Anything the platform cannot do for real is omitted, not greyed out.
+**One orange, everywhere.** Every orange in the product — badges/pills (`Coming soon`, `Custom`), star
+fills and rating icons, accent chips — uses `bg-orange` / `text-orange` / `fill-orange`, i.e. the single
+token `--color-orange: #f8d481` (`app/globals.css`) with `#f1d07c` as its hover. Never hand-write another
+orange (`#fcb900`, `#f0b429`, `#ffbd25`, … were exactly that mistake). Skool's gold *button* fill
+(`#f5d97b`) and selected nav (`#fae3ac`) are separate measured roles, not oranges.
 
 ## RULE 2 â€” No mock data, no dead UI
 Every control must do something real. No placeholder lists, no disabled "coming soon" rows.
@@ -536,7 +541,7 @@ Skool's own toggle is **52×26**: a `44×20` pill (radius 34) inset `3px`, plus 
 that rides from `left: 0` (off) to `left: 26` (on). On = pale track `#c1e8d8` with a `#009e5d` knob.
 Ours keeps the gold accent for on and draws off with translucent white — invisible on a white panel, so
 `app/theme-light.css` remaps `.bg-white/15` → `#c9c9c9` (off track) and `.bg-white/70` → `#ffffff`
-(off knob). A `Coming soon` badge is **orange `#fcb900` with ink text** and sits in the switch column
+(off knob). A `Coming soon` badge is **`bg-orange` (`#f8d481`) with ink text** and sits in the switch column
 (right-aligned with the toggles), never beside the label.
 
 ## Avatars: one picture everywhere

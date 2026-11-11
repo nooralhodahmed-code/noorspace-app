@@ -16,6 +16,9 @@
   --color-mut: #a0a0a0;
   --color-dim: #8b8b8b;
   --color-accent: #f5d97b;
+  /* The only orange on the platform (Skool's badge gold). Hover = #f1d07c.
+     Do not introduce another orange anywhere. */
+  --color-orange: #f8d481;
   --color-link: #7fa9e8;
   --color-ok: #2ecc71;
   --color-danger: #e5484d;
@@ -23,7 +26,6 @@
   /* Legacy tokens still used by support/auth utility pages */
   --color-off-white: #f8f9f4;
   --color-pistachio: #93c572;
-  --color-mustard: #e1ad01;
   --color-blue-slate: #2f4f7d;
   --color-slate-text: #111318;
 

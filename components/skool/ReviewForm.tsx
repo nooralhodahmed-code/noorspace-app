@@ -85,7 +85,7 @@ export default function ReviewForm({
             >
               <Star
                 size={22}
-                className={active ? "fill-[#f0b429] text-[#f0b429]" : "text-[#6f6f6f]"}
+                className={active ? "fill-orange text-orange" : "text-[#6f6f6f]"}
               />
             </button>
           );

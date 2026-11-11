@@ -646,7 +646,7 @@ export default function ComposerGate({
                           !videoUrl.trim() &&
                           pollOptions.filter((option) => option.trim()).length < 2)
                           ? "cursor-not-allowed bg-[#444] text-[#909090]"
-                          : "bg-[#f8d481] text-[#222222] hover:brightness-[0.97]"
+                          : "bg-orange text-[#222222] hover:brightness-[0.97]"
                       }`}
                     >
                       {posting && <Loader2 size={15} className="animate-spin" />}

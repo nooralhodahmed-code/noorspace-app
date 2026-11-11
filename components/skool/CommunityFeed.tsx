@@ -184,7 +184,7 @@ export default function CommunityFeed({
               setFresh(0);
               router.refresh();
             }}
-            className="flex h-10 w-full items-center rounded-[10px] bg-[#f8d481] px-4 text-left text-[16px] font-medium text-[#222222] hover:brightness-[0.97]"
+            className="flex h-10 w-full items-center rounded-[10px] bg-orange px-4 text-left text-[16px] font-medium text-[#222222] hover:brightness-[0.97]"
           >
             Load {fresh} new post{fresh === 1 ? "" : "s"}
           </button>

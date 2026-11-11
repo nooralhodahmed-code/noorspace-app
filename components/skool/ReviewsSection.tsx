@@ -21,12 +21,12 @@ const PAGE = 5;
 
 function Stars({ value, size = 16 }: { value: number; size?: number }) {
   return (
-    <span className="flex items-center gap-[2px] text-[#ffbd25]">
+    <span className="flex items-center gap-[2px] text-orange">
       {[1, 2, 3, 4, 5].map((index) => (
         <Star
           key={index}
           size={size}
-          className={index <= Math.round(value) ? "fill-[#ffbd25]" : "fill-transparent"}
+          className={index <= Math.round(value) ? "fill-orange" : "fill-transparent"}
         />
       ))}
     </span>
@@ -105,7 +105,7 @@ export default function ReviewsSection({
       {ratingCount > 0 && (
         <div className="flex h-[35px] items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <Star size={22} className="fill-[#ffbd25] text-[#ffbd25]" />
+            <Star size={22} className="fill-orange text-orange" />
             <span className="text-[23px] font-bold leading-[34px] text-[#e4e4e4]">
               {(ratingAvg ?? 0).toFixed(1)} · {ratingCount} review{ratingCount === 1 ? "" : "s"}
             </span>

@@ -35,12 +35,12 @@ type Props = {
 function RatingLine({ avg, count }: { avg: number; count: number }) {
   return (
     <div className="mt-[3px] flex h-[21px] items-center gap-2">
-      <span className="flex items-center gap-[2px] text-[#ffbd25]">
+      <span className="flex items-center gap-[2px] text-orange">
         {[1, 2, 3, 4, 5].map((index) => (
           <Star
             key={index}
             size={16}
-            className={index <= Math.round(avg) ? "fill-[#ffbd25]" : "fill-transparent"}
+            className={index <= Math.round(avg) ? "fill-orange" : "fill-transparent"}
           />
         ))}
       </span>

@@ -389,7 +389,7 @@ export default function CoursePanel({
                       }`}
                     >
                       {locked && (
-                        <span className="absolute right-1.5 top-0 flex h-4 items-center rounded-[4px] bg-[#f8d481] px-2 text-[10px] font-bold uppercase leading-none tracking-wide text-[#202124]">
+                        <span className="absolute right-1.5 top-0 flex h-4 items-center rounded-[4px] bg-orange px-2 text-[10px] font-bold uppercase leading-none tracking-wide text-[#202124]">
                           Coming soon
                         </span>
                       )}
@@ -631,7 +631,7 @@ export default function CoursePanel({
               type="button"
               onClick={() => void saveCrop()}
               disabled={uploading || !cropArea}
-              className="mt-8 flex h-12 w-full cursor-pointer items-center justify-center rounded-[4px] bg-[#f8d481] px-8 text-[16px] font-bold uppercase text-[#202124] hover:bg-[#f1d07c] disabled:cursor-not-allowed"
+              className="mt-8 flex h-12 w-full cursor-pointer items-center justify-center rounded-[4px] bg-orange px-8 text-[16px] font-bold uppercase text-[#202124] hover:bg-[#f1d07c] disabled:cursor-not-allowed"
             >
               Save
             </button>

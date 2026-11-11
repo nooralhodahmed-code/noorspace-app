@@ -71,7 +71,7 @@ export default function CommunityCard({ community, priority = false }: Props) {
           <span className="flex items-center justify-center gap-1">
             {showRating && (
               <>
-                <Star size={14} className="fill-[#f0b429] text-[#f0b429]" />
+                <Star size={14} className="fill-orange text-orange" />
                 <span className="text-fg/80">
                   {reviewScore!.toFixed(1)} <span className="text-dim">({reviewCount})</span>
                 </span>

@@ -275,7 +275,7 @@ export default function PostActions({
           aria-pressed={liked}
           aria-label="Like"
           className={`flex h-10 items-center gap-2 rounded-[6px] border-[0.8px] px-[13px] text-[13.33px] transition-colors ${
-            liked ? "border-[#f8d481]/70 text-[#f8d481]" : "border-[#444] text-[#909090] hover:text-[#e4e4e4]"
+            liked ? "border-orange/70 text-orange" : "border-[#444] text-[#909090] hover:text-[#e4e4e4]"
           }`}
         >
           <ThumbsUp size={16} className={liked ? "fill-current" : ""} />

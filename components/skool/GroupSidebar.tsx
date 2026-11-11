@@ -43,7 +43,7 @@ export default async function GroupSidebar({ community, isMember, isLoggedIn = f
             inside the group card so the card's overflow clips it, gold #f8d481, 11px copy. */}
         <Link
           href="/"
-          className="absolute right-[-30px] top-[10px] z-[3] flex h-[37px] w-[120px] rotate-45 flex-col items-center justify-start gap-[2px] bg-[#f8d481] pt-1 text-center text-[11px] leading-none text-[#202124] [filter:drop-shadow(0_1px_8px_rgba(0,0,0,0.1))_drop-shadow(0_2px_6px_rgba(60,64,67,0.15))_drop-shadow(0_1px_2px_rgba(60,64,67,0.32))]"
+          className="absolute right-[-30px] top-[10px] z-[3] flex h-[37px] w-[120px] rotate-45 flex-col items-center justify-start gap-[2px] bg-orange pt-1 text-center text-[11px] leading-none text-[#202124] [filter:drop-shadow(0_1px_8px_rgba(0,0,0,0.1))_drop-shadow(0_2px_6px_rgba(60,64,67,0.15))_drop-shadow(0_1px_2px_rgba(60,64,67,0.32))]"
         >
           <span>powered by</span>
           <span className="text-[10px] font-extrabold tracking-tight">noOrSpace</span>
@@ -153,7 +153,7 @@ export default async function GroupSidebar({ community, isMember, isLoggedIn = f
                 <span
                   className={`flex h-[27px] w-[27px] shrink-0 items-center justify-center rounded-full text-[16px] font-bold ${
                     index === 0
-                      ? "bg-[#f8d481] text-[#ffffff]"
+                      ? "bg-orange text-[#ffffff]"
                       : index === 1
                         ? "bg-[#909090] text-[#ffffff]"
                         : index === 2

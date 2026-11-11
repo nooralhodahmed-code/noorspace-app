@@ -788,7 +788,7 @@ export default function SettingsView({
                           WhatsApp alerts will land here once the messaging integration ships.
                         </p>
                       </div>
-                      <span className="shrink-0 rounded-full bg-[#fcb900] px-2.5 py-1 text-[11px] font-bold text-[#202124]">
+                      <span className="shrink-0 rounded-full bg-orange px-2.5 py-1 text-[11px] font-bold text-[#202124]">
                         Coming soon
                       </span>
                     </div>

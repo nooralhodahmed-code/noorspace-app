@@ -324,7 +324,7 @@ export default function AboutDescription({
               type="button"
               onClick={() => void save()}
               disabled={busy || uploading}
-              className="flex h-12 cursor-pointer items-center justify-center rounded-[4px] bg-[#f8d481] px-8 text-[16px] font-bold uppercase text-[#202124] hover:bg-[#f1d07c] disabled:opacity-60"
+              className="flex h-12 cursor-pointer items-center justify-center rounded-[4px] bg-orange px-8 text-[16px] font-bold uppercase text-[#202124] hover:bg-[#f1d07c] disabled:opacity-60"
             >
               Save
             </button>
@@ -378,7 +378,7 @@ export default function AboutDescription({
               type="button"
               onClick={addVideoLink}
               disabled={!videoUrl.trim()}
-              className="mt-2 h-10 w-full cursor-pointer rounded-[4px] bg-[#f8d481] text-[15px] font-bold uppercase text-[#202124] hover:bg-[#f1d07c] disabled:cursor-not-allowed disabled:opacity-50"
+              className="mt-2 h-10 w-full cursor-pointer rounded-[4px] bg-orange text-[15px] font-bold uppercase text-[#202124] hover:bg-[#f1d07c] disabled:cursor-not-allowed disabled:opacity-50"
             >
               Add link
             </button>
