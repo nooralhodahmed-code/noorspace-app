@@ -239,7 +239,7 @@ export default function TopBar({
         }`}
       >
         <div className="mx-auto flex h-16 w-full max-w-[1109px] items-center gap-1 px-3">
-          <div className="relative flex items-center" ref={menuRef}>
+          <div className="relative flex shrink-0 items-center" ref={menuRef}>
             {variant === "marketing" ? (
               <div className="flex h-16 items-center px-1">
                 <Logo />
@@ -247,7 +247,7 @@ export default function TopBar({
             ) : group ? (
               <Link
                 href={`/${group.slug}`}
-                className="flex h-12 max-w-[260px] items-center gap-2 rounded-[10px] pl-1 pr-2 transition-colors hover:bg-white/[0.06]"
+                className="flex h-12 min-w-0 max-w-[260px] items-center gap-2 rounded-[10px] pl-1 pr-2 transition-colors hover:bg-white/[0.06]"
               >
                 <GroupMark group={group} />
                 <span className="hidden truncate text-[18px] font-medium leading-[22px] text-fg sm:block">
@@ -349,7 +349,7 @@ export default function TopBar({
             <div
               aria-disabled="true"
               title="Search is coming later"
-              className="relative mx-auto hidden h-12 w-full max-w-[625px] cursor-default items-center px-2 md:flex"
+              className="relative hidden h-12 min-w-0 flex-1 cursor-default items-center px-1 md:flex"
             >
               <div className="relative flex h-12 w-full items-center">
                 <Search size={18} className="pointer-events-none absolute start-4 text-mut" />
@@ -360,7 +360,7 @@ export default function TopBar({
             </div>
           )}
 
-          <div className="ml-auto flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             {variant === "app" ? (
               <>
                 <button

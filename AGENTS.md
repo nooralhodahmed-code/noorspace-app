@@ -220,7 +220,11 @@ start on the same left edge; nothing is inset.
   border = **112 chrome**.
 - Page body: **y 144** on every tab (About card, calendar, leaderboards …) → **32px** under the chrome.
 - The fixed rail sits at `y 145`, i.e. flush with the first line of content.
-
+- Search: the field is the **flexible** element — Skool wraps it in a `flex: 1 1 0` box with **8px
+  padding** each side, so the 48-tall, radius-10 field runs from **8px right of the switcher to 8px
+  left of the chat icon** and grows/shrinks with the room the group name leaves (measured 909 wide
+  with the "Skoolers" header). Never give it a fixed `max-width` or `mx-auto`; the name link caps at
+  260 and truncates instead.
 Ours must therefore be, on every tab: `header > div` and the tab row both `max-w-[1109px] px-3`
 (= 1085 content), the tab wrapper `pt-[7px]` with `h-10` tabs, and the page `<main>` at
 `max-w-[1109px] px-3 pb-24 pt-8` (= 32px). Verified on /gonat, /gonat/classroom, /gonat/calendar,
