@@ -670,8 +670,8 @@ export default function SettingsView({
                 </div>
 
                 <div>
-                  <h3 className="text-[16px] font-bold leading-6 text-fg">Password</h3>
-                  <div className="mt-1 flex items-center justify-end gap-4">
+                  <div className="flex items-center justify-between gap-4">
+                    <h3 className="text-[16px] font-bold leading-6 text-fg">Password</h3>
                     <button type="button" onClick={() => setPasswordOpen(!passwordOpen)} className={CARD_BUTTON}>
                       Change password
                     </button>
