@@ -2,10 +2,11 @@
 
 import { useMemo, useRef, useState } from "react";
 import { Check, ChevronDown, Search } from "lucide-react";
-import { COUNTRIES } from "@/lib/countries";
+import { ALPHA_COUNTRIES } from "@/lib/country-list";
 
-/* Country picker for the profile: a searchable list built from the shared ISO list in
-   lib/countries.ts (codes, names, coordinates) instead of a raw <select> of 140+ rows. The trigger
+/* Country picker for the profile: a searchable list over the canonical alphabetical country list
+   in lib/country-list.ts (ISO codes from libphonenumber-js + Intl.DisplayNames), never a hand-written
+   array, instead of a raw <select>. The trigger
    is the same outlined 52-tall field the other profile inputs use, so the label sits on the border. */
 
 export function flagOf(code: string) {
@@ -25,11 +26,11 @@ export default function CountrySelect({
   const [query, setQuery] = useState("");
   const panelRef = useRef<HTMLDivElement>(null);
 
-  const selected = COUNTRIES.find((country) => country.code === value) ?? null;
+  const selected = ALPHA_COUNTRIES.find((country) => country.code === value) ?? null;
   const results = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    if (!needle) return COUNTRIES;
-    return COUNTRIES.filter(
+    if (!needle) return ALPHA_COUNTRIES;
+    return ALPHA_COUNTRIES.filter(
       (country) =>
         country.name.toLowerCase().includes(needle) || country.code.toLowerCase().includes(needle)
     );
