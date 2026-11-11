@@ -7,7 +7,6 @@ import { COMMUNITY_PREFS_EVENT, readCommunityPrefs, type CommunityPrefs } from "
 import {
   Bell,
   ChevronRight,
-  ChevronsUpDown,
   Compass,
   Globe,
   House,
@@ -186,7 +185,7 @@ export default function TopBar({
     <>
       <header className="sticky top-0 z-50 bg-ink">
         <div className="mx-auto flex h-16 w-full max-w-[1109px] items-center gap-1 px-3">
-          <div className="relative flex items-center">
+          <div className="relative flex items-center" ref={menuRef}>
             {variant === "marketing" ? (
               <div className="flex h-16 items-center px-1">
                 <Logo />
@@ -211,17 +210,24 @@ export default function TopBar({
               <>
                 <button
                   type="button"
-                  onClick={() => setMenuOpen((value) => !value)}
+                  onClick={() => {
+                    setMenuOpen((value) => !value);
+                    setNotifOpen(false);
+                    setUserMenuOpen(false);
+                  }}
                   aria-label="Open menu"
                   aria-expanded={menuOpen}
                   className="flex h-12 w-12 items-center justify-center rounded-full text-fg/80 transition-colors hover:bg-white/[0.06] hover:text-fg"
                 >
-                  <ChevronsUpDown size={19} />
+                  {/* Filled up/down chevrons — the group switcher. */}
+                  <svg width={19} height={19} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M5.36 7.91 L12 1.02 L18.64 7.91 A2 2 0 0 1 15.76 10.69 L10.56 5.29 A2 2 0 0 0 13.44 5.29 L8.24 10.69 A2 2 0 0 1 5.36 7.91 Z" />
+                    <path d="M8.24 13.31 L12 17.22 L15.76 13.31 A2 2 0 0 1 18.64 16.09 L13.44 21.49 A2 2 0 0 1 10.56 21.49 L5.36 16.09 A2 2 0 0 1 8.24 13.31 Z" />
+                  </svg>
                 </button>
 
                 {menuOpen && (
                   <div
-                    ref={menuRef}
                     className="absolute left-0 top-full z-[75] w-[336px] rounded-[8px] border border-white/[0.06] bg-surface p-2 shadow-[0_18px_50px_rgba(0,0,0,0.55)]"
                   >
                     <div className="flex h-10 items-center gap-2 rounded-md bg-[#3a3a3a] px-3">
