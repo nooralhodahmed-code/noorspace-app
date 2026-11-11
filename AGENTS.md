@@ -507,10 +507,16 @@ Inside the same 780-wide panel (padding 32 → 714 content):
   `Remove my map location` (`13px #909090`) on the right.
 - Collapsible rows (`Social links`, `Membership visibility`, `Myers Briggs`, `Advanced`) are `16px/700`
   lh 24, 56 apart; `UPDATE PROFILE` is **190×48**, radius 4, `16px/700` uppercase (`padding 0 32`).
-- Ours keeps photo, names, URL (`noorspace.com/@` prefix), bio + 150 counter, location + the two map
-  actions (the map action reveals our country select) and `UPDATE PROFILE`. **Myers Briggs and Advanced
-  are deliberately not cloned** (product owner), and `Social links`/`Membership visibility` wait for
-  backing columns — no fake collapses.
+- Ours keeps photo, names, URL (`noorspace.com/@` prefix), bio + 150 counter, **Location as two fields —
+  Country + City** — and `UPDATE PROFILE`. The country field is a searchable list over the shared
+  `lib/countries.ts` (flag + name + search box, not a raw `<select>`), and `Remove my map location`
+  clears both. **Myers Briggs and Advanced are deliberately not cloned** (product owner), and
+  `Social links`/`Membership visibility` wait for backing columns — no fake collapses.
+- `UPDATE PROFILE` is **grey (`#e4e4e4` / `#909090`) and disabled until something actually changed**, then
+  the gold `#f5d97b` with ink text (Skool's button gold, not the light-theme accent). Leaving the form
+  while dirty — another settings tab, any link, or closing the tab (`beforeunload`) — raises a small
+  dialog offering **Save changes** (writes, then continues) or **Discard** (resets to the loaded values,
+  then continues).
 
 ## Avatars: one picture everywhere
 

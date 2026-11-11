@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Loader2, Eye, EyeOff, MapPin, Pin } from "lucide-react";
@@ -10,7 +10,7 @@ import PasswordInput from "./PasswordInput";
 import PhoneField, { countryName, guessCountry, type Country } from "./PhoneField";
 import { parsePhoneNumberFromString } from "libphonenumber-js";
 import { createClient } from "@/utils/supabase/client";
-import { COUNTRIES } from "@/lib/countries";
+import CountrySelect from "./CountrySelect";
 import NotificationPrefsForm from "./NotificationPrefsForm";
 import { useLocale } from "./LocaleProvider";
 import { COMMUNITY_PREFS_EVENT, MOTHER_COMMUNITY_SLUG, readCommunityPrefs, resolveGroupPref, writeCommunityPref, type CommunityPrefs } from "@/lib/community-prefs";
@@ -94,7 +94,6 @@ export default function SettingsView({
   const [displayNameValue] = useState(profile?.display_name ?? "");
   const [firstName, ...lastNameParts] = (fullName ?? "").split(/\s+/);
   const lastName = lastNameParts.join(" ");
-  const [locationOpen, setLocationOpen] = useState(false);
   const [username, setUsername] = useState(profile?.username ?? "");
   const [bio, setBio] = useState(profile?.bio ?? "");
   const [avatarUrl, setAvatarUrl] = useState(profile?.avatar_url ?? "");
@@ -231,7 +230,41 @@ export default function SettingsView({
     setAvatarUrl(`${data.publicUrl}?t=${Date.now()}`);
   };
 
-  const saveProfile = async () => {
+  const [dirty, setDirty] = useState(false);
+  const [pendingAction, setPendingAction] = useState<(() => void) | null>(null);
+  const initialProfile = useRef({
+    fullName: profile?.full_name ?? "",
+    username: profile?.username ?? "",
+    bio: profile?.bio ?? "",
+    avatarUrl: profile?.avatar_url ?? "",
+    country: location?.country ?? "",
+    city: location?.city ?? "",
+  });
+
+  useEffect(() => {
+    const start = initialProfile.current;
+    setDirty(
+      fullName !== start.fullName ||
+        username !== start.username ||
+        bio !== start.bio ||
+        avatarUrl !== start.avatarUrl ||
+        country !== start.country ||
+        city !== start.city
+    );
+  }, [fullName, username, bio, avatarUrl, country, city]);
+
+  const resetProfile = () => {
+    const start = initialProfile.current;
+    setFullName(start.fullName);
+    setUsername(start.username);
+    setBio(start.bio);
+    setAvatarUrl(start.avatarUrl);
+    setCountry(start.country);
+    setCity(start.city);
+    setDirty(false);
+  };
+
+  const saveProfile = async (options?: { refresh?: boolean }) => {
     setSavingProfile(true);
     setProfileError("");
     setProfileMessage("");
@@ -253,12 +286,58 @@ export default function SettingsView({
 
     if (error) {
       setProfileError(error.message);
-      return;
+      return false;
     }
 
+    initialProfile.current = {
+      fullName,
+      username,
+      bio,
+      avatarUrl,
+      country,
+      city,
+    };
+    setDirty(false);
     setProfileMessage("Profile updated.");
-    router.refresh();
+    if (options?.refresh !== false) router.refresh();
+    return true;
   };
+
+  /* Anything that leaves the profile form while it has unsaved edits asks first. */
+  const guard = (action: () => void) => {
+    if (!dirty) {
+      action();
+      return;
+    }
+    setPendingAction(() => action);
+  };
+
+  useEffect(() => {
+    if (!dirty) return;
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    const onClick = (event: MouseEvent) => {
+      if (pendingAction) return;
+      const target = event.target as HTMLElement | null;
+      const anchor = target?.closest("a[href]") as HTMLAnchorElement | null;
+      if (!anchor || anchor.target === "_blank" || anchor.hasAttribute("download")) return;
+      const url = new URL(anchor.href, window.location.href);
+      if (url.origin !== window.location.origin) return;
+      if (url.pathname === window.location.pathname && url.search === window.location.search) return;
+      event.preventDefault();
+      event.stopPropagation();
+      guard(() => router.push(`${url.pathname}${url.search}${url.hash}` as never));
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    document.addEventListener("click", onClick, true);
+    return () => {
+      window.removeEventListener("beforeunload", onBeforeUnload);
+      document.removeEventListener("click", onClick, true);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dirty, pendingAction]);
 
   const changePassword = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -344,7 +423,7 @@ export default function SettingsView({
               <button
                 key={item}
                 type="button"
-                onClick={() => setTab(item)}
+                onClick={() => guard(() => setTab(item))}
                 className={`flex h-12 w-full items-center rounded-[10px] px-4 text-left text-[16px] font-bold leading-6 transition-colors ${
                   tab === item ? "bg-[#fae3ac] text-[#202124]" : "text-fg hover:bg-raise"
                 }`}
@@ -512,58 +591,36 @@ export default function SettingsView({
                     <p className="mt-1 text-right text-[13px] leading-[19.5px] text-mut">{bio.length} / 150</p>
                   </div>
 
-                  <label className={OUTLINED}>
-                    <span className={OUTLINED_LABEL}>Location</span>
-                    <input
-                      value={city}
-                      onChange={(event) => setCity(event.target.value)}
-                      className={OUTLINED_INPUT}
-                    />
-                  </label>
+                  <div className="flex gap-4">
+                    <div className="flex-1">
+                      <CountrySelect value={country} onChange={setCountry} />
+                    </div>
+                    <label className={`${OUTLINED} flex-1`}>
+                      <span className={OUTLINED_LABEL}>City</span>
+                      <input
+                        value={city}
+                        onChange={(event) => setCity(event.target.value)}
+                        className={OUTLINED_INPUT}
+                      />
+                    </label>
+                  </div>
 
                   <div className="flex items-center justify-between gap-4">
-                    <button
-                      type="button"
-                      onClick={() => setLocationOpen(!locationOpen)}
-                      className="flex items-center gap-2 text-[14px] leading-[21px] text-fg hover:underline"
-                    >
-                      <MapPin size={18} />
-                      Change my map location
-                    </button>
+                    <p className="flex items-center gap-2 text-[13px] leading-[19.5px] text-mut">
+                      <MapPin size={16} />
+                      Your country counts you on the community map. Only totals are shown.
+                    </p>
                     <button
                       type="button"
                       onClick={() => {
                         setCity("");
                         setCountry("");
                       }}
-                      className="text-[13px] leading-[19.5px] text-mut hover:text-fg"
+                      className="shrink-0 text-[13px] leading-[19.5px] text-mut hover:text-fg"
                     >
                       Remove my map location
                     </button>
                   </div>
-
-                  {locationOpen && (
-                    <label className={OUTLINED}>
-                      <span className={OUTLINED_LABEL}>Country</span>
-                      <select
-                        value={country}
-                        onChange={(event) => setCountry(event.target.value)}
-                        className={OUTLINED_INPUT}
-                      >
-                        <option value="">Not set</option>
-                        {COUNTRIES.map((item) => (
-                          <option key={item.code} value={item.code}>
-                            {item.name}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  )}
-
-                  <p className="text-[13px] leading-[19.5px] text-mut">
-                    Your country is used to count members on the community map. Only totals are shown, never your exact
-                    location.
-                  </p>
                 </div>
 
                 {profileError && <p className="text-[13px] text-danger">{profileError}</p>}
@@ -571,9 +628,13 @@ export default function SettingsView({
 
                 <button
                   type="button"
-                  onClick={saveProfile}
-                  disabled={savingProfile}
-                  className="flex h-12 w-[190px] items-center justify-center gap-2 rounded-[4px] bg-accent text-[16px] font-bold uppercase text-[#202124] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+                  onClick={() => void saveProfile()}
+                  disabled={!dirty || savingProfile}
+                  className={`flex h-12 w-[190px] items-center justify-center gap-2 rounded-[4px] text-[16px] font-bold uppercase transition-colors ${
+                    dirty && !savingProfile
+                      ? "bg-[#f5d97b] text-[#202124] hover:bg-[#f7e3a1]"
+                      : "cursor-not-allowed bg-[#e4e4e4] text-[#909090]"
+                  }`}
                 >
                   {savingProfile && <Loader2 size={14} className="animate-spin" />}
                   Update profile
@@ -789,6 +850,47 @@ export default function SettingsView({
           </section>
         </div>
       </main>
+
+      {pendingAction && (
+        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/50 px-4" role="dialog" aria-modal="true">
+          <div className="w-full max-w-[360px] rounded-[10px] border-[0.8px] border-line bg-surface p-6">
+            <p className="text-[18px] font-bold leading-[27px] text-fg">Save your changes?</p>
+            <p className="mt-1 text-[14px] leading-[21px] text-mut">
+              You have unsaved profile changes. Save them before you leave?
+            </p>
+            <div className="mt-5 flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  resetProfile();
+                  const action = pendingAction;
+                  setPendingAction(null);
+                  action();
+                }}
+                className="flex h-10 items-center rounded-[4px] border-[0.8px] border-line px-4 text-[14px] font-bold text-fg hover:bg-raise"
+              >
+                Discard
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  const ok = await saveProfile({ refresh: false });
+                  if (!ok) return;
+                  const action = pendingAction;
+                  setPendingAction(null);
+                  action();
+                }}
+                disabled={savingProfile}
+                className="flex h-10 items-center gap-2 rounded-[4px] bg-[#f5d97b] px-4 text-[14px] font-bold text-[#202124] hover:bg-[#f7e3a1] disabled:opacity-60"
+              >
+                {savingProfile && <Loader2 size={13} className="animate-spin" />}
+                Save changes
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
     </div>
   );
 }
