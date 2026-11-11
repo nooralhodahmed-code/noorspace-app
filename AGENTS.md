@@ -553,7 +553,7 @@ global block, **32** below that the community list.
   we keep the product owner's six (Email notifications … Mentions and replies) plus the WhatsApp
   `Coming soon` badge.
 - One section per community the viewer is **in** — membership rows plus communities they created — so a new
-  join or a new community appears here by itself.
+  join or a new community appears here by itself, with the founding `noOrSpacors` always first.
 - Section header **40** tall: 40×40 avatar (radius 10, red `#df1a1a` + initial when there is no photo),
   name `16px/700` lh 24 at a 16 gap; on the right an optional `Custom` (`16px/400 #909090`) and a 40×40
   button holding Skool's **filled** 12px chevron (`viewBox 0 0 40 25`, `fill="currentColor"`, not a stroke

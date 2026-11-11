@@ -413,14 +413,17 @@ export default function SettingsView({
   });
   const switcherGroups = groups.filter((group) => prefOf(group).inSwitcher);
   const activeGroups = groups.filter((group) => group.membership_status !== "pending");
-  /* Every community you are actually in shows up here, newest join or creation included. */
-  const notificationCommunities = activeGroups.map((group) => ({
-    id: group.id,
-    slug: group.slug,
-    name: group.name,
-    avatar_url: group.avatar_url ?? null,
-    isOwner: group.creator_id === userId,
-  }));
+  /* Every community you are actually in shows up here, newest join or creation included, with the
+     founding noOrSpacors community always first. */
+  const notificationCommunities = listedGroups
+    .filter((group) => group.membership_status !== "pending")
+    .map((group) => ({
+      id: group.id,
+      slug: group.slug,
+      name: group.name,
+      avatar_url: group.avatar_url ?? null,
+      isOwner: group.creator_id === userId,
+    }));
 
   return (
     <div className="min-h-screen bg-ink">

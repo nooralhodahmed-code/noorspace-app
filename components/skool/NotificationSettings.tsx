@@ -228,16 +228,17 @@ export default function NotificationSettings({ communities }: { communities: Not
                     {custom && <span className="text-[16px] leading-6 text-mut">Custom</span>}
                     <span className="flex h-10 w-10 items-center justify-center">
                       <svg
-                        width={12}
-                        height={12}
-                        viewBox="0 0 40 25"
+                        width={14}
+                        height={14}
+                        viewBox="0 0 24 24"
                         fill="currentColor"
                         aria-hidden="true"
                         className={`transition-transform duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] ${
                           expanded ? "rotate-180" : "rotate-0"
                         }`}
                       >
-                        <path d="M4.20503 0.498479C4.47811 0.223462 4.92268 0.222676 5.19673 0.496727L19.505 14.805C19.7784 15.0784 20.2216 15.0784 20.495 14.805L34.8033 0.496728C35.0773 0.222677 35.5219 0.223462 35.795 0.498479L39.5085 4.23836C39.7802 4.51201 39.7795 4.95388 39.5068 5.22656L20.495 24.2384C20.2216 24.5117 19.7784 24.5117 19.505 24.2384L0.49323 5.22656C0.220545 4.95388 0.219764 4.51201 0.491483 4.23836L4.20503 0.498479Z" />
+                        {/* Thick, round-capped chevron drawn as one filled shape. */}
+                        <path d="M6.34 6.54 L12 12.13 L17.66 6.54 A2.9 2.9 0 0 1 21.74 10.66 L14.04 18.26 A2.9 2.9 0 0 1 9.96 18.26 L2.26 10.66 A2.9 2.9 0 0 1 6.34 6.54 Z" />
                       </svg>
                     </span>
                   </button>
