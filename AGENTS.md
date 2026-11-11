@@ -466,8 +466,16 @@ the page was full-bleed — that was measured in a 903-wide tab where 1085 could
   lh 21, action button right-aligned **40 tall, radius 4, `0.8px` hairline, `padding 0 32px`,
   `14px/700`**. Selects/inputs **52** tall, radius 4, `padding 0 14`, `16px/400 #909090`; toggles
   **52×26**.
-- Account rows: `Email`, `Password` (+ `Change password`), `Language`, `Timezone`,
-  `Log out of all devices` (+ `Log out everywhere`).
+- Account rows: `Email`, `Password` (the line under the title reads `******`; `Change password` reveals
+  the new + confirm fields), `Language`, `Log out of all devices` (+ `Log out everywhere`, which signs
+  out **every** session — `signOut({ scope: "global" })`), and `Delete account` (pale red
+  `#fdecec` / `#c0392b`, confirming dialog). One gold `UPDATE ACCOUNT` button at the end commits the
+  WhatsApp number and any typed password together; the per-field save button is gone.
+- Language is a popover (flag + name, ✓ on the active one) over the same outlined field, never a raw
+  `<select>`: the raw list showed mojibake for the flag/`العربية` pairs.
+- `POST /api/account/delete` removes the member's data (memberships, likes, follows; posts/comments
+  soft-deleted; profile anonymised) and the client signs out everywhere. The auth record itself needs
+  the service-role key, so it is left behind — do not claim a full auth deletion.
 - Communities rows (measured 1268): row **41 tall** (`gap 12` columns), avatar **40** radius 10, info flex 1
   with name `14px/700` lh 21 and `N members • <price|Pending>` at `13px #909090` lh 19.5, then a
   right cluster `gap 8`: `Settings` **132×40**, radius 4, `0.8px` hairline, `padding 0 32px`,

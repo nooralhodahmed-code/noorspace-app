@@ -11,6 +11,7 @@ import PhoneField, { countryName, guessCountry, type Country } from "./PhoneFiel
 import { parsePhoneNumberFromString } from "libphonenumber-js";
 import { createClient } from "@/utils/supabase/client";
 import CountrySelect from "./CountrySelect";
+import LanguageField from "./LanguageField";
 import NotificationPrefsForm from "./NotificationPrefsForm";
 import { useLocale } from "./LocaleProvider";
 import { COMMUNITY_PREFS_EVENT, MOTHER_COMMUNITY_SLUG, readCommunityPrefs, resolveGroupPref, writeCommunityPref, type CommunityPrefs } from "@/lib/community-prefs";
@@ -80,6 +81,9 @@ export default function SettingsView({
   const supabase = createClient();
   const { locale, setLocale } = useLocale();
   const [passwordOpen, setPasswordOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
   const [prefs, setPrefs] = useState<CommunityPrefs>({});
   useEffect(() => {
     const sync = () => setPrefs(readCommunityPrefs());
@@ -339,34 +343,60 @@ export default function SettingsView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dirty, pendingAction]);
 
-  const changePassword = async (event: React.FormEvent) => {
-    event.preventDefault();
+  /* One "Update account" action commits both the WhatsApp contact and a typed password. */
+  const applyPassword = async () => {
     setAccountMessage("");
     setAccountError("");
-
+    if (!newPassword && !confirmPassword) return true;
     if (newPassword.length < 6) {
       setAccountError("Password must be at least 6 characters.");
-      return;
+      return false;
     }
     if (newPassword !== confirmPassword) {
       setAccountError("Passwords don't match.");
-      return;
+      return false;
     }
-
     const { error } = await supabase.auth.updateUser({ password: newPassword });
     if (error) {
       setAccountError(error.message);
-      return;
+      return false;
     }
-
     setNewPassword("");
     setConfirmPassword("");
-    setAccountMessage("Password updated.");
+    return true;
+  };
+
+  const updateAccount = async () => {
+    setAccountMessage("");
+    setAccountError("");
+    const passwordOk = await applyPassword();
+    if (!passwordOk) return;
+    await saveWhatsapp();
+    setAccountMessage("Account updated.");
   };
 
   const signOut = async () => {
-    await supabase.auth.signOut();
+    await supabase.auth.signOut({ scope: "global" });
     window.location.href = "/login";
+  };
+
+  const deleteAccount = async () => {
+    setDeleting(true);
+    setDeleteError("");
+    try {
+      const response = await fetch("/api/account/delete", { method: "POST" });
+      if (!response.ok) {
+        const payload = (await response.json().catch(() => ({}))) as { error?: string };
+        setDeleteError(payload.error ?? "Could not delete the account.");
+        setDeleting(false);
+        return;
+      }
+      await supabase.auth.signOut({ scope: "global" });
+      window.location.href = "/";
+    } catch {
+      setDeleteError("Could not reach the server.");
+      setDeleting(false);
+    }
   };
 
   const [theme, setTheme] = useState<"dark" | "light">("dark");
@@ -632,44 +662,39 @@ export default function SettingsView({
 
             {tab === "Account" && (
               <div className="mt-8 flex flex-col gap-8">
-                <div className="flex items-start justify-between gap-4">
-                  <div className="min-w-0">
-                    <h3 className="text-[16px] font-bold leading-6 text-fg">Email</h3>
-                    <p className="text-[14px] leading-[21px] text-fg">{email}</p>
-                  </div>
+                <div className="min-w-0">
+                  <h3 className="text-[16px] font-bold leading-6 text-fg">Email</h3>
+                  <p className="text-[14px] leading-[21px] text-fg">{email}</p>
                 </div>
 
-                <div className="flex items-start justify-between gap-4">
-                  <div className="min-w-0">
-                    <h3 className="text-[16px] font-bold leading-6 text-fg">Password</h3>
-                    <p className="text-[14px] leading-[21px] text-fg">Change your password</p>
-                  </div>
-                  <button type="button" onClick={() => setPasswordOpen(!passwordOpen)} className={CARD_BUTTON}>
-                    Change password
-                  </button>
-                </div>
-
-                {passwordOpen && (
-                  <form onSubmit={changePassword} className="flex flex-col gap-3">
-                    <PasswordInput
-                      value={newPassword}
-                      onChange={(event) => setNewPassword(event.target.value)}
-                      placeholder="New password"
-                      className={FIELD}
-                    />
-                    <PasswordInput
-                      value={confirmPassword}
-                      onChange={(event) => setConfirmPassword(event.target.value)}
-                      placeholder="Confirm new password"
-                      className={FIELD}
-                    />
-                    {accountError && <p className="text-[13px] text-danger">{accountError}</p>}
-                    {accountMessage && <p className="text-[13px] text-ok">{accountMessage}</p>}
-                    <button type="submit" className={`${CARD_BUTTON} self-start`}>
-                      Save password
+                <div>
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="min-w-0">
+                      <h3 className="text-[16px] font-bold leading-6 text-fg">Password</h3>
+                      <p className="text-[14px] leading-[21px] text-fg">******</p>
+                    </div>
+                    <button type="button" onClick={() => setPasswordOpen(!passwordOpen)} className={CARD_BUTTON}>
+                      Change password
                     </button>
-                  </form>
-                )}
+                  </div>
+
+                  {passwordOpen && (
+                    <div className="mt-4 flex flex-col gap-3">
+                      <PasswordInput
+                        value={newPassword}
+                        onChange={(event) => setNewPassword(event.target.value)}
+                        placeholder="New password"
+                        className={FIELD}
+                      />
+                      <PasswordInput
+                        value={confirmPassword}
+                        onChange={(event) => setConfirmPassword(event.target.value)}
+                        placeholder="Confirm new password"
+                        className={FIELD}
+                      />
+                    </div>
+                  )}
+                </div>
 
                 <div>
                   <h3 className="text-[16px] font-bold leading-6 text-fg">WhatsApp</h3>
@@ -701,37 +726,52 @@ export default function SettingsView({
                     />
                     Send me community news, product updates and event announcements on WhatsApp.
                   </label>
-                  {whatsappError && <p className="mt-2 text-[13px] text-danger">{whatsappError}</p>}
-                  {whatsappMessage && <p className="mt-2 text-[13px] text-ok">{whatsappMessage}</p>}
-                  <button
-                    type="button"
-                    onClick={() => void saveWhatsapp()}
-                    disabled={whatsappSaving}
-                    className={`${CARD_BUTTON} mt-3`}
-                  >
-                    {whatsappSaving ? "Savingâ€¦" : "Save WhatsApp"}
-                  </button>
                 </div>
 
                 <div>
                   <p className="text-[16px] font-bold leading-6 text-fg">Language</p>
-                  <select
-                    value={locale}
-                    onChange={(event) => setLocale(event.target.value as "en" | "ar")}
-                    className={`${FIELD} mt-2`}
-                  >
-                    <option value="en">ðŸ‡ºðŸ‡¸ English</option>
-                    <option value="ar">ðŸ‡ªðŸ‡¬ Ø§Ù„Ø¹Ø±Ø¨ÙŠØ©</option>
-                  </select>
+                  <LanguageField value={locale} onChange={(next) => setLocale(next)} />
+                </div>
+
+                {whatsappError && <p className="text-[13px] text-danger">{whatsappError}</p>}
+                {whatsappMessage && <p className="text-[13px] text-ok">{whatsappMessage}</p>}
+
+                {accountError && <p className="text-[13px] text-danger">{accountError}</p>}
+                {accountMessage && <p className="text-[13px] text-ok">{accountMessage}</p>}
+
+                <button
+                  type="button"
+                  onClick={() => void updateAccount()}
+                  disabled={whatsappSaving}
+                  className="flex h-12 w-[190px] items-center justify-center gap-2 rounded-[4px] bg-[#f5d97b] text-[16px] font-bold uppercase text-[#202124] transition-colors hover:bg-[#f7e3a1] disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {whatsappSaving && <Loader2 size={14} className="animate-spin" />}
+                  Update account
+                </button>
+
+                <div className="flex items-start justify-between gap-4 border-t border-line pt-8">
+                  <div className="min-w-0">
+                    <h3 className="text-[16px] font-bold leading-6 text-fg">Log out of all devices</h3>
+                    <p className="text-[14px] leading-[21px] text-fg">Log out of all active sessions on all devices.</p>
+                  </div>
+                  <button type="button" onClick={() => void signOut()} className={CARD_BUTTON}>
+                    Log out everywhere
+                  </button>
                 </div>
 
                 <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0">
-                    <h3 className="text-[16px] font-bold leading-6 text-fg">Log out of this device</h3>
-                    <p className="text-[14px] leading-[21px] text-fg">Log out of all active sessions on all devices.</p>
+                    <h3 className="text-[16px] font-bold leading-6 text-fg">Delete account</h3>
+                    <p className="text-[14px] leading-[21px] text-mut">
+                      Removes your profile, posts and memberships, then signs you out everywhere. This cannot be undone.
+                    </p>
                   </div>
-                  <button type="button" onClick={signOut} className={CARD_BUTTON}>
-                    Log out everywhere
+                  <button
+                    type="button"
+                    onClick={() => setDeleteOpen(true)}
+                    className="flex h-10 shrink-0 items-center rounded-[4px] border-[0.8px] border-[#f3c9c9] bg-[#fdecec] px-8 text-[14px] font-bold text-[#c0392b] transition-colors hover:bg-[#fbe0e0]"
+                  >
+                    Delete account
                   </button>
                 </div>
               </div>
@@ -838,6 +878,39 @@ export default function SettingsView({
           </section>
         </div>
       </main>
+
+      {deleteOpen && (
+        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/50 px-4" role="dialog" aria-modal="true">
+          <div className="w-full max-w-[380px] rounded-[10px] border-[0.8px] border-line bg-surface p-6">
+            <p className="text-[18px] font-bold leading-[27px] text-fg">Delete your account?</p>
+            <p className="mt-1 text-[14px] leading-[21px] text-mut">
+              Your profile, posts and memberships are removed and every session is signed out. This cannot be undone.
+            </p>
+            {deleteError && <p className="mt-3 text-[13px] text-danger">{deleteError}</p>}
+            <div className="mt-5 flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setDeleteOpen(false);
+                  setDeleteError("");
+                }}
+                className="flex h-10 items-center rounded-[4px] border-[0.8px] border-line px-4 text-[14px] font-bold text-fg hover:bg-raise"
+              >
+                Keep account
+              </button>
+              <button
+                type="button"
+                onClick={() => void deleteAccount()}
+                disabled={deleting}
+                className="flex h-10 items-center gap-2 rounded-[4px] border-[0.8px] border-[#f3c9c9] bg-[#fdecec] px-4 text-[14px] font-bold text-[#c0392b] hover:bg-[#fbe0e0] disabled:opacity-60"
+              >
+                {deleting && <Loader2 size={13} className="animate-spin" />}
+                Delete account
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {pendingAction && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/50 px-4" role="dialog" aria-modal="true">

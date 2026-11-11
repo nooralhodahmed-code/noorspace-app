@@ -141,7 +141,7 @@ export default function PhoneField({
 
   return (
     <div className="relative" ref={rootRef}>
-      <div className="flex h-[52px] w-full items-center rounded-[6px] border border-line bg-surface-3 pl-2 pr-[14px] focus-within:border-mut">
+      <div className="flex h-[52px] w-full items-center rounded-[4px] border-[0.8px] border-line bg-surface pl-2 pr-[14px] focus-within:border-mut">
         <button
           type="button"
           onClick={() => {
